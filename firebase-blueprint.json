@@ -1,0 +1,327 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer dispatch booking submitted from the public booking intake form and managed by authorized admins.",
+      "type": "object",
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 32
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "propertyType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "service": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "urgency": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "time": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Dispatched", "Completed", "Cancelled"],
+          "maxLength": 24
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "rescheduleFrom": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "privacyAcceptedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ticketId",
+        "name",
+        "phone",
+        "propertyType",
+        "service",
+        "address",
+        "urgency",
+        "date",
+        "time",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Paperwork": {
+      "title": "Paperwork",
+      "description": "Saved Quotation, Billing Statement, Completion Report, or Certificate record created by an authorized admin.",
+      "type": "object",
+      "properties": {
+        "docType": {
+          "type": "string",
+          "enum": ["quotation", "accomplishment", "billing", "receipt", "certificate"],
+          "maxLength": 24
+        },
+        "refNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Sent", "Approved", "Paid"],
+          "maxLength": 24
+        },
+        "company": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "attention": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "service": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "docDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "bookingId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "fields": {
+          "type": "object"
+        },
+        "lineItems": {
+          "type": "array"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdByEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "docType",
+        "refNumber",
+        "status",
+        "company",
+        "totalAmount",
+        "createdByUid",
+        "createdByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PastWork": {
+      "title": "PastWork",
+      "description": "Completed field project entry displayed in the portfolio and managed by admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Septic Siphoning",
+            "Grease Trap",
+            "Declogging",
+            "Hazardous Waste",
+            "Commercial",
+            "Residential",
+            "Industrial"
+          ],
+          "maxLength": 32
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "location",
+        "category",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSetting": {
+      "title": "SiteSetting",
+      "description": "Operational copy settings and document sequence counters.",
+      "type": "object",
+      "properties": {
+        "badge": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "hotline": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "resRate": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "comRate": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "quoteSeq": {
+          "type": "integer"
+        },
+        "billingSeq": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["badge", "hotline", "resRate", "comRate", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin role registry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Owner", "Social Media Manager"],
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer bookings created publicly (write-only) and managed exclusively by authorized admins."
+    },
+    "/paperwork/{paperworkId}": {
+      "schema": { "$ref": "#/entities/Paperwork" },
+      "description": "Admin-only saved quotation, billing statement, completion report, and certificate documents."
+    },
+    "/pastWork/{workId}": {
+      "schema": { "$ref": "#/entities/PastWork" },
+      "description": "Completed field work entries managed by admins."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSetting" },
+      "description": "Site copy presets and paperwork sequence counters."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin UID registry."
+    }
+  }
+}

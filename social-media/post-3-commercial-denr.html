@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px;
+    height: 1080px;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #07182f;
+    color: #ffffff;
+    position: relative;
+  }
+  .photo-bg {
+    position: absolute;
+    inset: 0;
+    background: url('../assets/work-hazmat-tanker.jpg') center/cover no-repeat;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(7, 24, 47, 0.96) 0%, rgba(11, 37, 69, 0.88) 58%, rgba(7, 24, 47, 0.45) 100%);
+  }
+  .accent-strip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 18px;
+    background: linear-gradient(180deg, #f77f00 0%, #00a896 100%);
+    z-index: 3;
+  }
+  .wrap {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    padding: 58px 58px 54px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .denr-badge {
+    background: #f77f00;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    padding: 13px 24px;
+    border-radius: 10px;
+    text-transform: uppercase;
+  }
+  .logo-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.12);
+    padding: 8px 18px 8px 8px;
+    border-radius: 999px;
+  }
+  .logo-box img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .logo-box span {
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .main {
+    max-width: 720px;
+  }
+  .kicker {
+    color: #00e5c3;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 66px;
+    line-height: 1.05;
+    font-weight: 900;
+    margin-bottom: 22px;
+  }
+  h1 span {
+    color: #ff9f1c;
+  }
+  .sub {
+    font-size: 24px;
+    line-height: 1.42;
+    color: #e2e8f0;
+    margin-bottom: 32px;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .svc {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(0, 168, 150, 0.45);
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .footer {
+    background: rgba(11, 37, 69, 0.92);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 22px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .f-left .lbl {
+    font-size: 14px;
+    color: #00e5c3;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .f-left .val {
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .f-right {
+    text-align: right;
+  }
+  .f-right .num {
+    font-size: 26px;
+    font-weight: 900;
+    color: #ff9f1c;
+  }
+  .f-right .email {
+    font-size: 16px;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <div class="photo-bg"></div>
+  <div class="scrim"></div>
+  <div class="accent-strip"></div>
+  <div class="wrap">
+    <div class="header">
+      <div class="denr-badge">DENR / EMB Accredited</div>
+      <div class="logo-box">
+        <img src="../assets/logo.jpg" alt="Logo">
+        <span>A.M. ALIMAN</span>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="kicker">Restaurants • Hotels • Factories</div>
+      <h1>COMMERCIAL &amp; <span>INDUSTRIAL</span> WASTE HAULING</h1>
+      <p class="sub">Iwasan ang penalty, masamang amoy, at backflow. Certified compliance at night dispatch across NCR &amp; CALABARZON.</p>
+      <div class="services-grid">
+        <div class="svc">✓ Grease Trap &amp; STP Cleaning</div>
+        <div class="svc">✓ Hazardous Waste Hauling</div>
+        <div class="svc">✓ Hard Sludge &amp; Vault Cleaning</div>
+        <div class="svc">✓ High-Pressure Hydro Jetting</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="f-left">
+        <div class="lbl">Request Quotation Online</div>
+        <div class="val">malabanan-amaliman.vercel.app</div>
+      </div>
+      <div class="f-right">
+        <div class="num">0949-977-7000 | 0955-116-8000</div>
+        <div class="email">amalimanservices@gmail.com</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

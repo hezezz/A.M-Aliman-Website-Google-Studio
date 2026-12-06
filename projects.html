@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Field Portfolio &amp; Cleaning Services | A.M. Aliman Malabanan</title>
+  <meta name="description" content="Real completed septic siphoning, dirty kitchen cleaning, declogging, and hazardous waste hauling across Metro Manila & CALABARZON.">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            paper: '#f2f7fc',
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#00a896',
+              600: '#028090',
+              700: '#05668d',
+              800: '#0b2545',
+              900: '#07182f',
+              950: '#040d1a',
+            },
+            accent: {
+              400: '#fb8500',
+              500: '#f77f00',
+              600: '#e66b00',
+            }
+          },
+          boxShadow: {
+            'hotelier': '0 20px 40px -15px rgba(7, 24, 47, 0.10)',
+            'tactile': '0 6px 18px rgba(2, 128, 144, 0.20)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+    html {
+      scroll-padding-top: calc(72px + var(--sat));
+    }
+    body {
+      padding-left: var(--sal);
+      padding-right: var(--sar);
+      overflow-x: hidden;
+    }
+
+    .safe-top-header { padding-top: var(--sat); }
+    .safe-footer { padding-bottom: calc(2rem + var(--sab)); }
+
+    .thumb-btn { min-height: 44px; }
+
+    .live-pulse { animation: pulseGreen 2s infinite; }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="assets/motion.js" defer></script>
+</head>
+<body class="bg-paper text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- APPLE LIQUID GLASS 1-LINE NAVBAR -->
+  <nav class="bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-200 safe-top-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2 sm:gap-6">
+        
+        <a href="index.html" class="flex items-center gap-2 flex-shrink-0 active:scale-95 transition-transform duration-300">
+          <img src="assets/logo.jpg" alt="A.M. Aliman Logo" class="w-9 h-9 rounded-xl object-cover bg-white shadow-sm border border-slate-200/80">
+          <div class="leading-none">
+            <div class="flex items-center gap-1.5 whitespace-nowrap">
+              <span class="font-display font-extrabold text-sm sm:text-lg tracking-tight text-brand-900">A.M. Aliman</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5 whitespace-nowrap"><span class="hidden sm:inline">Siphoning &amp; Plumbing &middot; </span>Open 24/7</p>
+          </div>
+        </a>
+
+        <div id="navPillRail" class="hidden lg:flex relative items-center p-1 rounded-full bg-slate-100 text-xs font-medium text-slate-600 whitespace-nowrap">
+          <span id="navPillIndicator" class="absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-sm border border-slate-200/60 pointer-events-none transition-all duration-[420ms]" style="transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); opacity: 0;"></span>
+          <a href="index.html#stage-intake" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors flex items-center gap-1.5"><span>Book</span></a>
+          <a href="index.html#services" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors flex items-center gap-1.5"><span>Services</span></a>
+          <a href="index.html#coverage" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors flex items-center gap-1.5"><span>Areas</span></a>
+          <a href="#services-highlight" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors flex items-center gap-1.5"><span>Tanggal Barado</span></a>
+        </div>
+
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <span class="hidden md:inline-flex items-center justify-center px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-900 whitespace-nowrap" aria-current="page">
+            <span>Past Work</span>
+          </span>
+
+          <a href="tel:09499777000" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-90 transition-all duration-300 whitespace-nowrap">
+            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+            <span>Call<span class="hidden sm:inline"> now</span></span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO HEADER -->
+  <section class="pt-6 pb-4 sm:pt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-start mb-5">
+        <a data-anim href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-white text-brand-900 border border-slate-300 shadow-sm hover:bg-brand-800 hover:text-white hover:border-brand-800 active:scale-95 transition-all">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Home</span>
+        </a>
+      </div>
+      <div class="text-center">
+        <h1 data-anim class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-brand-900">Past work</h1>
+        <p data-anim class="hand text-2xl sm:text-3xl text-brand-700 mt-2 -rotate-1">totoong trabaho, totoong litrato</p>
+        <p data-anim class="mt-3 text-slate-600 text-sm sm:text-base max-w-xl mx-auto">Jobs our crew has done across Metro Manila and CALABARZON.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPLETED FIELD PROJECTS GALLERY (Curated from Declogging Photos) -->
+  <section id="completed-work" class="py-10 sm:py-12">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div class="text-left">
+          <h2 class="font-display text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Completed jobs
+          </h2>
+        </div>
+
+        <!-- Apple-Style Interactive Filter Tabs (Fits 100% On-Screen on Mobile, Zero Horizontal Slider) -->
+        <div class="w-full sm:w-auto grid grid-cols-4 sm:flex gap-1 p-1 bg-white rounded-full shadow-[0_0_0_1px_rgba(11,37,69,0.08)]">
+          <button type="button" onclick="filterCompletedWork('all', this)" class="work-filter-btn active py-2 px-1 sm:px-3 text-xs sm:text-sm font-semibold bg-brand-800 text-white shadow-sm transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95">All</button>
+          <button type="button" onclick="filterCompletedWork('residential', this)" class="work-filter-btn py-2 px-1 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95">Residential</button>
+          <button type="button" onclick="filterCompletedWork('commercial', this)" class="work-filter-btn py-2 px-1 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95">Commercial</button>
+          <button type="button" onclick="filterCompletedWork('industrial', this)" class="work-filter-btn py-2 px-1 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95">Industrial</button>
+        </div>
+      </div>
+
+      <!-- 2-Col Mobile / 3-Col Desktop Project Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6" id="completedWorkGrid">
+
+        <!-- 1: 24/7 Night Commercial Dispatch -->
+        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-night-dispatch.jpg" loading="lazy" alt="24/7 Night Emergency Commercial Siphoning" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Commercial · 24/7</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Night Restaurant Dispatch</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">After-hours vacuum siphoning so restaurant operations never pause.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Metro Manila Commercial</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2: Compliant Hazardous Tanker CBS 4939 -->
+        <div data-cat="industrial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-hazmat-tanker.jpg" loading="lazy" alt="Compliant Hazardous Waste Hauling Tanker" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Industrial · Compliant Hauling</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Hazardous Effluent Hauling</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Toxic 6, Corrosive 8 &amp; Flammable 3 compliant tanker unit with complete documentation.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Cavite &amp; Laguna Ecozones</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3: Night Grease Trap Servicing -->
+        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-grease-trap.jpg" loading="lazy" alt="Commercial Grease Trap Cleaning" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Commercial</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Commercial Grease Trap Clean</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Deep grease trap scooping, vacuuming, and drain line flushing.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">BGC, Makati &amp; QC</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4: Imus Cavite Commercial Manhole -->
+        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-cavite-commercial.jpg" loading="lazy" alt="Imus Cavite Commercial Vault Siphoning" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Commercial</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Parking &amp; Mall Vault Siphoning</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Safety-barricaded commercial septic vault inspection &amp; pumping.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Imus, Cavite</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5: Commercial Manhole Inspection -->
+        <div data-cat="industrial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-manhole-inspect.jpg" loading="lazy" alt="A.M.A. Crew Manhole & Pipeline Inspection" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Industrial</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">STP &amp; Mainline Inspection</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Uniformed A.M.A. technicians checking baffle chambers &amp; flow.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">CALABARZON Facilities</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6: Subdivision Residential Siphoning -->
+        <div data-cat="residential" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/field-residential-1.png" loading="lazy" alt="Residential Subdivision Pozo Negro Siphoning" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Residential</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Subdivision Pozo Negro</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Odorless 1-truckload vacuum siphoning for residential homes.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Parañaque &amp; Cavite</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7: Tight Street Subdivision -->
+        <div data-cat="residential" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/field-subdivision-2.png" loading="lazy" alt="Narrow Street Subdivision Hose Setup" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Residential</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Long-Hose Village Dispatch</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Clean hose routing for inner subdivision &amp; townhouse streets.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Quezon City &amp; Laguna</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8: Real Indoor Kitchen Sink & Grease Trap Declogging -->
+        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-kitchen-declog.jpg" loading="lazy" alt="A.M.A. Uniformed Crew Indoor Kitchen Sink Declogging" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Commercial</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Tile-Safe Kitchen Sink Declogging</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Motorized mechanical snake clearing under commercial sinks.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Metro Manila Kitchens</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9: Certified PPE Crew -->
+        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/field-crew-4.png?v=3" loading="lazy" alt="Certified PPE Crew with Uniform White Hard Hats" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Safety First</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Full PPE Certified Crew</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Uniformed technicians equipped for mall &amp; building compliance.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">NCR &amp; CALABARZON</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10: Motorized Mainline Rodding + Isuzu Tanker -->
+        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-rodding-fleet.jpg" loading="lazy" alt="Motorized Mainline Rodding Machine & Isuzu Tanker" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Commercial</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Motorized Mainline Rodding</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Heavy-duty root &amp; grease clearing beside tanker CBS 4939.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Metro Manila Campuses</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11: Commercial Vault Opening & Baffle Check -->
+        <div data-cat="industrial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-vault-open.jpg" loading="lazy" alt="Commercial Vault Opening & Hard Sludge Check" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Industrial</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Warehouse Vault &amp; Sludge Check</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Loading bay septic vault access &amp; heavy sediment clearing.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Industrial Logistics Hubs</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12: Via Appia Tagaytay Hotel Dispatch -->
+        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+            <img src="assets/work-tagaytay-hotel.jpg" loading="lazy" alt="Via Appia Tagaytay Hotel Night Dispatch" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Hospitality</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Via Appia Tagaytay Service</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Nighttime hotel &amp; resort septic siphoning in Tagaytay.</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+              <span class="truncate">Tagaytay City, Cavite</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIALIZED CLEANING & TANGGAL BARADO SHOWCASE (Zero Fake Names) -->
+  <section id="services-highlight" class="py-10 sm:py-12">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      
+      <div class="text-left mb-8">
+        <h2 class="font-display text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Tanggal barado: siphoning &amp; kitchen declogging
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
+          From full septic vaults to heavy grease buildup in dirty kitchens and commercial food stalls, our mechanical decloggers and vacuum tankers eliminate blockages fast with zero pipe damage.
+        </p>
+      </div>
+
+      <!-- Interactive 3-Pillar Tanggal Barado Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        
+        <!-- Pillar 1: Dirty Kitchen & Sink -->
+        <div class="card flex flex-col justify-between">
+          <div>
+            <span class="keycap mb-4"><i data-lucide="utensils" class="w-6 h-6"></i></span>
+            <h3 class="font-semibold text-base sm:text-lg text-slate-900 mb-1.5">Dirty Kitchens &amp; Sink Drains</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              Dislodges thick grease coats, food sludge, and oil clogs in residential dirty kitchens, sculleries, and lababo pipelines without harmful acid.
+            </p>
+            <div class="space-y-1.5 text-xs text-slate-700 font-medium">
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>Zero odor left behind</span></div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>Non-corrosive motorized cleaning</span></div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>Flow-tested before crew leaves</span></div>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <a href="index.html#stage-intake" class="thumb-btn w-full py-2.5 px-4 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all">
+              <span>Book kitchen declogging</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Pillar 2: Septic Tank Siphoning -->
+        <div class="card flex flex-col justify-between">
+          <div>
+            <span class="keycap keycap-accent mb-4"><i data-lucide="truck" class="w-6 h-6"></i></span>
+            <h3 class="font-semibold text-base sm:text-lg text-slate-900 mb-1.5">Pozo Negro Septic Siphoning</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              Heavy-duty vacuum tankers extract wastewater and thick bottom sludge from overflowing pozo negro tanks with long-distance sanitary hoses.
+            </p>
+            <div class="space-y-1.5 text-xs text-slate-700 font-medium">
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>24/7 Emergency 30–60 min rollout</span></div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>Per-truckload transparent volume</span></div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>Compliant waste hauling &amp; documentation</span></div>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <a href="index.html#stage-intake" class="thumb-btn w-full py-2.5 px-4 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all">
+              <span>Book septic siphoning</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Pillar 3: Mainline & Grease Trap -->
+        <div class="card flex flex-col justify-between">
+          <div>
+            <span class="keycap mb-4"><i data-lucide="workflow" class="w-6 h-6"></i></span>
+            <h3 class="font-semibold text-base sm:text-lg text-slate-900 mb-1.5">Main Sewer &amp; Grease Trap</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              High-pressure hydro-jetting and rotork declogging for restaurant grease interceptors, mall catch basins, and residential main sewer pipelines.
+            </p>
+            <div class="space-y-1.5 text-xs text-slate-700 font-medium">
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>Commercial restaurant grade</span></div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>After-hours servicing available</span></div>
+              <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-600 flex-shrink-0"></i><span>Service completion &amp; hauling documentation provided</span></div>
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <a href="index.html#stage-intake" class="thumb-btn w-full py-2.5 px-4 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all">
+              <span>Book sewer declogging</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Interactive Tanggal Barado Emergency Dispatch Banner -->
+      <div class="mt-6 bg-brand-800 text-white rounded-3xl p-5 sm:p-7 shadow-[0_20px_40px_-20px_rgba(11,37,69,0.5)] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 text-left">
+          <span class="keycap keycap-accent"><i data-lucide="phone-call" class="w-6 h-6"></i></span>
+          <div>
+            <h4 class="font-display font-extrabold text-base text-white">May barado o umapaw ngayon?</h4>
+            <p class="text-xs text-slate-300">Tawagan kami, darating ang truck sa loob ng 30&ndash;60 minuto.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+          <a href="tel:09499777000" class="thumb-btn flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 tabular-nums active:scale-95 transition-all whitespace-nowrap">
+            <i data-lucide="phone-call" class="w-4 h-4"></i>
+            <span>0949-977-7000</span>
+          </a>
+          <a href="index.html#stage-intake" class="thumb-btn flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 text-white text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-all whitespace-nowrap">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+            <span>Book online</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEDICATED CONTACT & OFFICIAL CHANNELS SECTION (Matching Booking Page) -->
+  <section id="contact" class="py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Contact</h2>
+        <p class="hand text-2xl text-brand-700 mt-1 -rotate-1">tawag lang, open 24/7</p>
+      </div>
+      <div class="mt-8 grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <a href="tel:09499777000" class="tile tile-link">
+          <span class="keycap keycap-accent"><i data-lucide="phone" class="w-6 h-6"></i></span>
+          <span class="mt-4 text-xs text-slate-500">Smart</span>
+          <span class="mt-0.5 font-semibold text-sm sm:text-base text-slate-900 tabular-nums">0949-977-7000</span>
+        </a>
+        <button type="button" onclick="openHotlineModal()" class="tile tile-link w-full cursor-pointer">
+          <span class="keycap"><i data-lucide="phone-call" class="w-6 h-6"></i></span>
+          <span class="mt-4 text-xs text-slate-500">Globe, Viber &amp; WhatsApp</span>
+          <span class="mt-0.5 font-semibold text-sm sm:text-base text-slate-900 tabular-nums">0955-116-8000</span>
+        </button>
+        <a href="https://shorturl.at/iqt68" target="_blank" rel="noopener noreferrer" class="tile tile-link">
+          <span class="keycap"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3z"/></svg></span>
+          <span class="mt-4 text-xs text-slate-500">Facebook</span>
+          <span class="mt-0.5 font-semibold text-sm sm:text-base text-slate-900">A.M. Aliman Services</span>
+        </a>
+        <a href="mailto:adrianaliman86@gmail.com" class="tile tile-link min-w-0">
+          <span class="keycap"><i data-lucide="mail" class="w-6 h-6"></i></span>
+          <span class="mt-4 text-xs text-slate-500">Owner&rsquo;s email</span>
+          <span class="mt-0.5 font-semibold text-xs sm:text-sm text-slate-900">adrianaliman86<wbr>@gmail.com</span>
+        </a>
+        <a href="mailto:amalimanservices@gmail.com" class="tile tile-link min-w-0 col-span-2 lg:col-span-1">
+          <span class="keycap"><i data-lucide="send" class="w-6 h-6"></i></span>
+          <span class="mt-4 text-xs text-slate-500">Office email</span>
+          <span class="mt-0.5 font-semibold text-xs sm:text-sm text-slate-900">amalimanservices<wbr>@gmail.com</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVELY 1-LINER FOOTER (Matches Booking Page) -->
+  <footer class="bg-brand-950 text-slate-400 text-xs pt-8 safe-footer">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/logo.jpg" alt="A.M. Aliman Logo" class="w-7 h-7 rounded-lg object-cover bg-white">
+        <span class="font-display font-extrabold text-base text-white tracking-tight">A.M. Aliman</span>
+      </div>
+      <p class="text-[11px]">&copy; 2026 A.M. Aliman &middot; Compliant waste hauling &middot; <a href="privacy.html" class="underline hover:text-white">Privacy &amp; terms</a></p>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const navPillRail = document.getElementById('navPillRail');
+    const navPillIndicator = document.getElementById('navPillIndicator');
+    const navPillLinks = document.querySelectorAll('[data-nav-pill]');
+    let activeNavLink = navPillLinks[navPillLinks.length - 1] || null;
+    function moveNavPill(linkEl) {
+      if (!navPillRail || !navPillIndicator || !linkEl) return;
+      const railRect = navPillRail.getBoundingClientRect();
+      const linkRect = linkEl.getBoundingClientRect();
+      if (railRect.width === 0) return;
+      navPillIndicator.style.width = linkRect.width + 'px';
+      navPillIndicator.style.transform = `translateX(${linkRect.left - railRect.left}px)`;
+      navPillIndicator.style.opacity = '1';
+      navPillLinks.forEach(a => a.classList.toggle('text-brand-900', a === linkEl));
+    }
+    if (navPillRail && navPillLinks.length) {
+      navPillLinks.forEach(link => {
+        link.addEventListener('mouseenter', () => moveNavPill(link));
+        link.addEventListener('click', () => { activeNavLink = link; moveNavPill(link); });
+      });
+      navPillRail.addEventListener('mouseleave', () => { if (activeNavLink) moveNavPill(activeNavLink); });
+      window.addEventListener('load', () => moveNavPill(activeNavLink));
+      window.addEventListener('resize', () => { if (activeNavLink) moveNavPill(activeNavLink); });
+    }
+
+    function filterCompletedWork(category, btn) {
+      document.querySelectorAll('.work-filter-btn').forEach(b => {
+        b.className = 'work-filter-btn py-2 px-1 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95';
+      });
+      btn.className = 'work-filter-btn active py-2 px-1 sm:px-3 text-xs sm:text-sm font-semibold bg-brand-800 text-white shadow-sm transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95';
+
+      document.querySelectorAll('#completedWorkGrid .work-card').forEach(card => {
+        if (category === 'all' || card.dataset.cat === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+      if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const shown = document.querySelectorAll('#completedWorkGrid .work-card:not(.hidden)');
+        gsap.fromTo(shown, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', stagger: 0.04, clearProps: 'transform,opacity' });
+      }
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }
+
+    // Apple-style 24/7 Dispatch Hotline Modal Functions
+    function openHotlineModal() {
+      const modal = document.getElementById('hotlineCallModal');
+      const card = document.getElementById('hotlineModalCard');
+      if (modal && card) {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        modal.classList.add('opacity-100', 'pointer-events-auto');
+        card.classList.remove('scale-95');
+        card.classList.add('scale-100');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function closeHotlineModal() {
+      const modal = document.getElementById('hotlineCallModal');
+      const card = document.getElementById('hotlineModalCard');
+      if (modal && card) {
+        modal.classList.remove('opacity-100', 'pointer-events-auto');
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        card.classList.remove('scale-100');
+        card.classList.add('scale-95');
+      }
+    }
+
+    function copyHotlineNumber(num, btn) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(num).then(() => {
+          const lbl = btn.querySelector('.copy-lbl');
+          if (lbl) {
+            lbl.textContent = 'Copied';
+            setTimeout(() => { lbl.textContent = 'Copy'; }, 2000);
+          }
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeHotlineModal();
+    });
+  </script>
+
+  <!-- APPLE-STYLE 24/7 DISPATCH CALL POPUP MODAL -->
+  <div id="hotlineCallModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300" role="dialog" aria-modal="true" aria-labelledby="hotlineModalTitle" onclick="if(event.target===this)closeHotlineModal()">
+    <div class="relative w-full max-w-sm rounded-3xl bg-[#1c1c1e]/95 border border-white/15 backdrop-blur-2xl p-5 sm:p-6 text-white shadow-2xl transform scale-95 transition-all duration-300" id="hotlineModalCard">
+      <!-- Close button -->
+      <button type="button" onclick="closeHotlineModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 flex items-center justify-center text-slate-300 hover:text-white transition-all" aria-label="Close dialog">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Header -->
+      <div class="flex items-center gap-3 mb-4 pr-8">
+        <div>
+          <h3 id="hotlineModalTitle" class="text-base font-bold text-white leading-tight">Call us</h3>
+          <p class="text-xs text-slate-400">Open 24/7</p>
+        </div>
+      </div>
+
+      <!-- Globe Hotline Box -->
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 mb-3 text-center">
+        <p class="text-xs text-slate-400 mb-0.5">Globe, Viber &amp; WhatsApp</p>
+        <div class="flex items-center justify-center gap-2 mt-1">
+          <span class="text-2xl font-bold text-white tabular-nums">0955-116-8000</span>
+          <button type="button" onclick="copyHotlineNumber('09551168000', this)" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-slate-300 hover:text-white transition-all text-xs flex items-center gap-1" title="Copy Number">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span class="copy-lbl text-[10px]">Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Actions: 1-Tap Dialing Options -->
+      <div class="space-y-2.5">
+        <!-- Call Globe Button -->
+        <a href="tel:09551168000" class="ios-spring w-full py-3 px-4 rounded-full text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 flex items-center justify-center gap-2 text-center transition-transform">
+          <i data-lucide="phone-call" class="w-4 h-4"></i>
+          <span>Call Globe (0955-116-8000)</span>
+        </a>
+
+        <!-- Call Smart Button -->
+        <a href="tel:09499777000" class="ios-spring w-full py-3 px-4 rounded-full text-sm font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/10 active:scale-95 flex items-center justify-center gap-2 text-center transition-transform">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span>Call Smart (0949-977-7000)</span>
+        </a>
+
+        <button type="button" onclick="closeHotlineModal()" class="w-full py-2 text-xs font-medium text-slate-400 hover:text-white transition-colors">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

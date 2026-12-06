@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Admin | A.M. Aliman Siphoning &amp; Plumbing Services</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            paper: '#f2f7fc',
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#00a896',
+              600: '#028090',
+              700: '#05668d',
+              800: '#0b2545',
+              900: '#07182f',
+              950: '#040d1a',
+            },
+            accent: {
+              400: '#fb8500',
+              500: '#f77f00',
+              600: '#e66b00',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .pdf-avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    .doc-top-rule { border-top: 3px solid #0b2545; border-bottom: 1px solid #d4af37; height: 6px; background: linear-gradient(90deg, #0b2545 0%, #0284c7 45%, #15803d 85%, #ca8a04 100%); opacity: 0.9; }
+    .doc-title-rule { width: 72px; height: 2px; margin: 6px auto 0; background: linear-gradient(90deg, #0b2545 0%, #15803d 65%, #ca8a04 100%); }
+    .pdf-export-mode { border: none !important; border-radius: 0 !important; box-shadow: none !important; }
+    @media print {
+      body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header, .no-print, #adminGate, #panel-bookings, #panel-pastwork, #panel-copy { display: none !important; }
+      #adminApp, #panel-billing { display: block !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      #paperworkSheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; min-width: 0 !important; width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="bg-paper text-brand-900 antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       GATE VIEW: Hidden Secret URL + Firebase Google 2-Email Allowlist
+       ========================================================= -->
+  <main id="adminGate" class="flex-1 flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md card" data-anim>
+      <div class="flex items-center gap-3.5 pb-5 border-b border-slate-200/80">
+        <div class="keycap keycap-sm">
+          <img src="assets/favicon.png" alt="A.M. Aliman" class="w-7 h-7 object-contain">
+        </div>
+        <div>
+          <h1 class="font-display text-xl font-extrabold text-brand-800 leading-tight">A.M. Aliman Admin</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Restricted to Owner &amp; Social Media Manager</p>
+        </div>
+      </div>
+
+      <div class="pt-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Sign in with your authorized Google account to manage client bookings and paperwork records.
+        </p>
+
+        <button
+          id="googleSignInBtn"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Sign in with Google</span>
+        </button>
+
+        <p id="gateError" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2" role="alert"></p>
+      </div>
+
+      <div class="pt-4 mt-5 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
+        <span>Authorized staff only</span>
+        <a href="index.html" class="font-semibold text-brand-700 hover:underline">Back to site</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       ADMIN WORKSPACE: Native A.M. Aliman House Style
+       ========================================================= -->
+  <div id="adminApp" class="hidden flex-1 flex flex-col">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="keycap keycap-sm">
+            <img src="assets/favicon.png" alt="A.M. Aliman" class="w-6 h-6 object-contain">
+          </div>
+          <div class="min-w-0">
+            <p class="font-display text-base font-extrabold text-brand-800 truncate">A.M. Aliman Admin</p>
+            <p id="sessionIdentity" class="text-xs text-slate-500 truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="index.html" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-brand-800 transition-colors inline-flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">View Site</span>
+            <span class="sm:hidden">Site</span>
+          </a>
+          <button id="signOutBtn" type="button" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+            Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <!-- Segmented Section Switcher (matches projects.html pill style) -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3" data-anim>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
+          <button type="button" role="tab" aria-selected="true" data-tab="bookings" class="admin-tab px-4 py-2 rounded-full text-xs font-semibold bg-brand-800 text-white transition-colors cursor-pointer">
+            Bookings <span id="bookingsCountLabel" class="opacity-75 tabular-nums ml-1">4</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="pastwork" class="admin-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
+            Past Work <span id="pastworkCountLabel" class="text-slate-400 tabular-nums ml-1">3</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="copy" class="admin-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
+            Site Text &amp; Rates
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="billing" class="admin-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
+            Billing &amp; Paperwork
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          <span>Firestore live sync • 2-account allowlist</span>
+        </p>
+      </div>
+
+      <div id="adminFeedbackBanner" class="hidden"></div>
+
+      <!-- =====================================================
+           TAB 1: BOOKINGS
+           ===================================================== -->
+      <section id="panel-bookings" class="admin-panel space-y-4">
+        <div class="card card-flush">
+          <!-- Summary strip with hairline dividers -->
+          <div class="grid grid-cols-3 divide-x divide-slate-200/80 border-b border-slate-200/80">
+            <div class="p-4">
+              <p class="text-xs text-slate-500">Pending</p>
+              <p id="statPending" class="font-display text-xl sm:text-2xl font-extrabold text-brand-800 tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="p-4">
+              <p class="text-xs text-slate-500">Dispatched</p>
+              <p id="statDispatched" class="font-display text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="p-4">
+              <p class="text-xs text-slate-500">Completed</p>
+              <p id="statCompleted" class="font-display text-xl sm:text-2xl font-extrabold text-slate-700 tabular-nums mt-0.5">0</p>
+            </div>
+          </div>
+
+          <!-- Filter bar + Manual Add -->
+          <div class="px-4 py-3 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-booking-filter="all" class="booking-filter px-3 py-1 rounded-full text-xs font-semibold bg-brand-800 text-white cursor-pointer">All</button>
+              <button type="button" data-booking-filter="Pending" class="booking-filter px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Pending</button>
+              <button type="button" data-booking-filter="Dispatched" class="booking-filter px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Dispatched</button>
+              <button type="button" data-booking-filter="Completed" class="booking-filter px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Completed</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="exportBookingsCsvBtn" type="button" class="px-3 py-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-brand-800 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+              </button>
+              <button id="toggleManualBookingBtn" type="button" class="px-3 py-1.5 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold cursor-pointer">+ Add Phone Booking</button>
+            </div>
+          </div>
+
+          <form id="manualBookingForm" class="hidden p-4 border-b border-slate-200/80 bg-brand-50/40 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="mbName" type="text" required placeholder="Client / Company Name" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              <input id="mbPhone" type="text" required placeholder="Mobile (e.g. 0917-555-0100)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              <input id="mbEmail" type="email" placeholder="Email (optional)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              <input id="mbService" type="text" required placeholder="Service (e.g. Septic Tank Siphoning)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              <input id="mbAddress" type="text" required placeholder="Full Address / City" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:col-span-2">
+              <select id="mbProp" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                <option value="Residential">Residential</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Industrial">Industrial</option>
+              </select>
+              <input id="mbDate" type="date" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+              <input id="mbTime" type="text" placeholder="Time (e.g. 9:00 AM)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="submit" class="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Save Booking to Firestore</button>
+            </div>
+          </form>
+
+          <!-- Hairline list rows -->
+          <div id="bookingsList" class="divide-y divide-slate-200/80"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 2: PAST WORK PHOTOS
+           ===================================================== -->
+      <section id="panel-pastwork" class="admin-panel hidden space-y-4">
+        <form id="pastWorkForm" class="card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+            <div>
+              <h2 class="font-display text-base font-bold text-brand-800">Add Field Job Photo</h2>
+              <p class="text-xs text-slate-500">Appears in Past Work once published.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pwTitle" class="block text-xs font-semibold text-brand-800 mb-1">Job Title</label>
+              <input id="pwTitle" type="text" required placeholder="e.g. Residential Septic Siphoning" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600">
+            </div>
+            <div>
+              <label for="pwLocation" class="block text-xs font-semibold text-brand-800 mb-1">City / Province</label>
+              <input id="pwLocation" type="text" required placeholder="e.g. Santa Rosa, Laguna" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600">
+            </div>
+            <div>
+              <label for="pwCategory" class="block text-xs font-semibold text-brand-800 mb-1">Category</label>
+              <select id="pwCategory" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-brand-600">
+                <option value="Septic Siphoning">Septic Siphoning</option>
+                <option value="Grease Trap">Grease Trap</option>
+                <option value="Declogging">Declogging</option>
+                <option value="Hazardous Waste">Hazardous Waste</option>
+              </select>
+            </div>
+            <div>
+              <label for="pwPhoto" class="block text-xs font-semibold text-brand-800 mb-1">Job Photo (optional on preview)</label>
+              <input id="pwPhoto" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-brand-800 hover:file:bg-slate-200 cursor-pointer">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-1">
+            <span id="pwSavedMsg" class="hidden text-xs font-semibold text-emerald-700">Photo added</span>
+            <button type="submit" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+              Add to Past Work
+            </button>
+          </div>
+        </form>
+
+        <div class="card card-flush">
+          <div class="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
+            <h2 class="font-display text-sm font-bold text-brand-800">Published Gallery Items</h2>
+            <span class="text-xs text-slate-500">Toggle visibility anytime</span>
+          </div>
+          <div id="pastWorkList" class="divide-y divide-slate-200/80"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 3: SITE TEXT & RATES
+           ===================================================== -->
+      <section id="panel-copy" class="admin-panel hidden">
+        <form id="copyForm" class="card space-y-4">
+          <div class="pb-3 border-b border-slate-200/80">
+            <h2 class="font-display text-base font-bold text-brand-800">Homepage Text &amp; Service Rates</h2>
+            <p class="text-xs text-slate-500">Updates apply to the local preview immediately.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="copyBadge" class="block text-xs font-semibold text-brand-800 mb-1">Hero Availability Line</label>
+              <input id="copyBadge" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600">
+            </div>
+            <div>
+              <label for="copyHotline" class="block text-xs font-semibold text-brand-800 mb-1">Primary Hotline Display</label>
+              <input id="copyHotline" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm tabular-nums focus:outline-none focus:border-brand-600">
+            </div>
+            <div>
+              <label for="copyResRate" class="block text-xs font-semibold text-brand-800 mb-1">Residential Siphoning Note</label>
+              <input id="copyResRate" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600">
+            </div>
+            <div>
+              <label for="copyComRate" class="block text-xs font-semibold text-brand-800 mb-1">Commercial Grease Trap Note</label>
+              <input id="copyComRate" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600">
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-3">
+            <span id="copySavedMsg" class="text-xs font-semibold text-emerald-700 opacity-0 transition-opacity">Saved to local preview</span>
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold transition-colors cursor-pointer">
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =====================================================
+           TAB 4: BILLING & PAPERWORK GENERATOR (4 DOCUMENTS)
+           ===================================================== -->
+      <section id="panel-billing" class="admin-panel hidden space-y-5">
+        <!-- Smart Paste-to-Autofill & Drag-and-Drop Zone (Zero API Key) -->
+        <div id="smartPasteDropZone" class="no-print card border-2 border-dashed border-slate-300 transition-colors space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-sm sm:text-base font-bold text-brand-800 flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+                <span>Smart Paste &amp; Drag-and-Drop Auto-Fill</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Paste full client details from Messenger, Viber, SMS, or a table—or drag a booking chip below into this box to auto-fill all 4 papers instantly (no API key needed).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="samplePasteBtn" type="button" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">Try Sample</button>
+              <button id="undoAutofillBtn" type="button" class="hidden px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold cursor-pointer">Undo</button>
+              <button id="clearPasteBtn" type="button" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 text-xs font-semibold cursor-pointer">Clear</button>
+              <button id="runAutofillBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Auto-Fill Paperwork</button>
+            </div>
+          </div>
+
+          <textarea
+            id="smartPasteInput"
+            rows="3"
+            placeholder="Paste client details here (e.g. Company, Attention, Mobile, Address, Service, Cubic Meters, Amount) or drop a booking card here..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-brand-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+          ></textarea>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p id="smartPasteStatus" class="hidden text-xs font-semibold text-emerald-700"></p>
+            <div class="space-y-1.5 w-full">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Recent Bookings (Drag onto box or click to fill)</p>
+              <div id="paperworkBookingsTray" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left: Unified Auto-Arranging Paperwork Form -->
+          <div class="no-print lg:col-span-4 card space-y-4">
+            <div class="pb-3 border-b border-slate-200/80">
+              <h2 class="font-display text-base font-bold text-brand-800">Paperwork Details</h2>
+              <p id="bwFormHint" class="text-xs text-slate-500 mt-0.5">Shared client info syncs across all 4 papers; fields below adapt to the active paper.</p>
+            </div>
+
+            <!-- Shared Fields (Always Visible) -->
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="bwDate" class="block text-xs font-semibold text-brand-800 mb-1">Date</label>
+                  <input id="bwDate" type="date" value="2026-12-03" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                </div>
+                <div>
+                  <label for="bwAttention" class="block text-xs font-semibold text-brand-800 mb-1">Attention</label>
+                  <input id="bwAttention" type="text" value="Ma'am Saira Joy Garcia" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                </div>
+              </div>
+
+              <div>
+                <label for="bwCompany" class="block text-xs font-semibold text-brand-800 mb-1">Company / Client Name</label>
+                <input id="bwCompany" type="text" value="Atlas Copco Philippines, Inc." class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+
+              <div>
+                <label for="bwLocation" class="block text-xs font-semibold text-brand-800 mb-1">Location / Address</label>
+                <textarea id="bwLocation" rows="2" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">North Main Ave L12 B2 Ph2 Laguna Technopark Brgy. Malamig Biñan Laguna</textarea>
+              </div>
+
+              <div>
+                <label for="bwProject" class="block text-xs font-semibold text-brand-800 mb-1">Project / Re:</label>
+                <input id="bwProject" type="text" value="Siphoning, Manual Cleaning &amp; Declogging Works" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+            </div>
+
+            <!-- 1. QUOTATION-SPECIFIC FIELDS -->
+            <div id="fields-quotation" class="doc-fields pt-3 border-t border-slate-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold text-brand-800">Quotation Line Items</p>
+                <button id="addQuoteRowBtn" type="button" class="px-2.5 py-1 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold cursor-pointer">+ Add Item</button>
+              </div>
+              <div id="quoteRowsEditor" class="space-y-2.5"></div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="bwVatMode" class="block text-xs font-semibold text-brand-800 mb-1">VAT Mode</label>
+                  <select id="bwVatMode" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:border-brand-600">
+                    <option value="0.12">12% VAT</option>
+                    <option value="0">Non-VAT (0%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="bwQuoteValidDays" class="block text-xs font-semibold text-brand-800 mb-1">Valid For (Days)</label>
+                  <input id="bwQuoteValidDays" type="text" value="30" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs tabular-nums focus:outline-none focus:border-brand-600">
+                </div>
+              </div>
+
+              <div>
+                <label for="bwQuoteWarranty" class="block text-xs font-semibold text-brand-800 mb-1">Warranty Note</label>
+                <input id="bwQuoteWarranty" type="text" value="Declogging 15 Days Warranty" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+
+              <div>
+                <label for="bwQuotePayTerms" class="block text-xs font-semibold text-brand-800 mb-1">Payment Terms</label>
+                <input id="bwQuotePayTerms" type="text" value="30 days upon submission of Billing Statement &amp; Completion Report" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+            </div>
+
+            <!-- 2. ACCOMPLISHMENT REPORT FIELDS -->
+            <div id="fields-accomplishment" class="doc-fields hidden pt-3 border-t border-slate-200/80 space-y-3">
+              <p class="text-xs font-bold text-brand-800">Scope of Works &amp; Progress</p>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 cursor-pointer">
+                    <input id="bwAccAOn" type="checkbox" checked class="bw-input rounded accent-brand-800"> A. Siphoning of Wastewater
+                  </label>
+                  <input id="bwAccAStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right tabular-nums" title="Completion %">
+                </div>
+                <input id="bwAccATitle" type="text" value="Septic Tank" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Sub-item label">
+                <textarea id="bwAccALines" rows="3" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">Complete siphoning and hauling of hazardous wastewater
+Full extraction and hauling using vacuum tanker
+Area left clean and odor controlled</textarea>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 cursor-pointer">
+                    <input id="bwAccBOn" type="checkbox" checked class="bw-input rounded accent-brand-800"> B. Manual Cleaning
+                  </label>
+                  <input id="bwAccBStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right tabular-nums" title="Completion %">
+                </div>
+                <input id="bwAccBTitle" type="text" value="Grease Waste Removal" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Sub-item label">
+                <textarea id="bwAccBLines" rows="3" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">Siphoning and hauling of waste
+Application of deodorizer chemicals to prevent foul odor
+Provision of cleaning materials and trash bags</textarea>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 cursor-pointer">
+                    <input id="bwAccCOn" type="checkbox" checked class="bw-input rounded accent-brand-800"> C. Declogging Works
+                  </label>
+                  <input id="bwAccCStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right tabular-nums" title="Completion %">
+                </div>
+                <input id="bwAccCArea" type="text" value="Dirty Kitchen / Main Pipeline" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Declogging area">
+                <textarea id="bwAccCLines" rows="2" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">Conducted flushing and testing to ensure free flow
+10-day service warranty for declogging works</textarea>
+              </div>
+
+              <div>
+                <label for="bwAccMaterials" class="block text-xs font-semibold text-brand-800 mb-1">Materials &amp; Equipment (1 per line)</label>
+                <textarea id="bwAccMaterials" rows="3" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">Vacuum truck with COT
+Siphoning hoses and accessories
+Deodorizer chemicals
+Cleaning materials and trash bags</textarea>
+              </div>
+
+              <div>
+                <label for="bwAccSafety" class="block text-xs font-semibold text-brand-800 mb-1">Safety &amp; Compliance (1 per line)</label>
+                <textarea id="bwAccSafety" rows="3" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">Waste handled in accordance with environmental standards
+No spillage or untoward incident recorded
+Work area turned over clean and safe</textarea>
+              </div>
+
+              <!-- Before & After Multi-Photo Uploaders -->
+              <div class="pt-2 border-t border-slate-200/80 space-y-2.5">
+                <p class="text-xs font-bold text-brand-800">Photo Documentation (Auto-Arranged)</p>
+                <div>
+                  <label for="bwAccPhotoLabel" class="block text-xs font-semibold text-brand-800 mb-1">Site / Area Label (optional)</label>
+                  <input id="bwAccPhotoLabel" type="text" placeholder="Defaults to Company Name" class="bw-input w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label for="bwBeforeInput" class="text-xs font-semibold text-brand-800">Before Photos</label>
+                    <button id="clearBeforeBtn" type="button" class="text-xs text-slate-500 hover:text-red-600 font-medium cursor-pointer">Clear</button>
+                  </div>
+                  <input id="bwBeforeInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-brand-800 file:text-white hover:file:bg-brand-900 cursor-pointer">
+                  <div id="beforeThumbs" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label for="bwAfterInput" class="text-xs font-semibold text-brand-800">After Photos</label>
+                    <button id="clearAfterBtn" type="button" class="text-xs text-slate-500 hover:text-red-600 font-medium cursor-pointer">Clear</button>
+                  </div>
+                  <input id="bwAfterInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800 cursor-pointer">
+                  <div id="afterThumbs" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <p class="text-[11px] text-slate-500">JPG, PNG, or WebP (auto-compressed for fast PDF export, up to 8 photos each).</p>
+              </div>
+            </div>
+
+            <!-- 3. ACKNOWLEDGEMENT RECEIPT FIELDS -->
+            <div id="fields-receipt" class="doc-fields hidden pt-3 border-t border-slate-200/80 space-y-2.5">
+              <p class="text-xs font-bold text-brand-800">Payment Receipt Details</p>
+
+              <div>
+                <label for="bwRecRep" class="block text-xs font-semibold text-brand-800 mb-1">Authorized Representative</label>
+                <input id="bwRecRep" type="text" placeholder="Defaults to Attention" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="bwRecAmount" class="block text-xs font-semibold text-brand-800 mb-1">Amount Received (₱)</label>
+                  <input id="bwRecAmount" type="number" step="0.01" value="12345" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs tabular-nums focus:outline-none focus:border-brand-600">
+                </div>
+                <div>
+                  <label for="bwRecQuoted" class="block text-xs font-semibold text-brand-800 mb-1">Total Quoted (₱)</label>
+                  <input id="bwRecQuoted" type="number" step="0.01" value="12345" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs tabular-nums focus:outline-none focus:border-brand-600">
+                </div>
+              </div>
+
+              <div>
+                <label for="bwRecWords" class="block text-xs font-semibold text-brand-800 mb-1">Amount in Words (Auto-filled)</label>
+                <input id="bwRecWords" type="text" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-600">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="bwRecMethod" class="block text-xs font-semibold text-brand-800 mb-1">Payment Method</label>
+                  <select id="bwRecMethod" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:border-brand-600">
+                    <option value="Cash">Cash</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Check">Check</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="bwRecRef" class="block text-xs font-semibold text-brand-800 mb-1">Ref / Check No.</label>
+                  <input id="bwRecRef" type="text" placeholder="Optional" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                </div>
+              </div>
+
+              <div id="bwRecOtherWrap" class="hidden">
+                <label for="bwRecOther" class="block text-xs font-semibold text-brand-800 mb-1">Specify Other Method</label>
+                <input id="bwRecOther" type="text" placeholder="e.g. GCash" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+
+              <div>
+                <label for="bwRecFor" class="block text-xs font-semibold text-brand-800 mb-1">Payment For</label>
+                <input id="bwRecFor" type="text" value="Siphoning Septic Tank" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+
+              <div>
+                <label for="bwRecQtnRef" class="block text-xs font-semibold text-brand-800 mb-1">Quotation Reference / Date</label>
+                <input id="bwRecQtnRef" type="text" placeholder="e.g. Quotation Date: 12/03/2026" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+            </div>
+
+            <!-- 4. CERTIFICATE OF SIPHONING FIELDS -->
+            <div id="fields-certificate" class="doc-fields hidden pt-3 border-t border-slate-200/80 space-y-2.5">
+              <p class="text-xs font-bold text-brand-800">Certificate Details</p>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="bwCertDate" class="block text-xs font-semibold text-brand-800 mb-1">Service Date</label>
+                  <input id="bwCertDate" type="date" value="2026-12-03" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                </div>
+                <div>
+                  <label for="bwCertQty" class="block text-xs font-semibold text-brand-800 mb-1">Total Quantity</label>
+                  <input id="bwCertQty" type="text" value="4.0 cubic meter" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                </div>
+              </div>
+
+              <div>
+                <label for="bwCertService" class="block text-xs font-semibold text-brand-800 mb-1">Service Conducted</label>
+                <input id="bwCertService" type="text" value="siphoning services" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              </div>
+
+              <div>
+                <label for="bwCertPurpose" class="block text-xs font-semibold text-brand-800 mb-1">Compliance Purpose</label>
+                <textarea id="bwCertPurpose" rows="2" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">This certification is issued for environmental compliance documentation and for the client's official records and reference upon completion and verification of the service details above.</textarea>
+              </div>
+            </div>
+
+            <!-- Owner E-Signature (Built-in Default + Optional Custom PNG Upload) -->
+            <div class="pt-3 border-t border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 cursor-pointer">
+                  <input id="bwShowSig" type="checkbox" checked class="bw-input rounded accent-brand-800"> Show Owner Signature
+                </label>
+                <button id="clearSigBtn" type="button" class="text-xs text-slate-500 hover:text-brand-800 font-medium cursor-pointer">Reset Default</button>
+              </div>
+              <input id="bwSigInput" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-brand-800 hover:file:bg-slate-200 cursor-pointer">
+            </div>
+          </div>
+
+          <!-- Right: 4 Paper Tabs + Separate Print & Save as PDF + Formal Document Sheet -->
+          <div class="lg:col-span-8 space-y-4 min-w-0">
+            <div class="no-print flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Paperwork type">
+                <button type="button" data-doc="quotation" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-800 text-white cursor-pointer">1. Quotation</button>
+                <button type="button" data-doc="accomplishment" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">2. Accomplishment Report</button>
+                <button type="button" data-doc="receipt" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">3. Acknowledgement Receipt</button>
+                <button type="button" data-doc="certificate" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">4. Certificate of Siphoning</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="savePaperworkRecordBtn" type="button" class="px-3.5 py-2 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                  <span>Save to Archive</span>
+                </button>
+                <button id="newPaperworkBtn" type="button" class="px-3 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">New</button>
+                <button id="printPaperworkBtn" type="button" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-brand-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Print</span>
+                </button>
+                <button id="savePdfPaperworkBtn" type="button" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Save as PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <article id="paperworkSheet" class="relative overflow-hidden bg-white border border-slate-300 shadow-sm min-w-[680px] text-slate-900">
+                <!-- Subtle Formal Blue-Green-Gold Top Rule -->
+                <div class="doc-top-rule w-full"></div>
+
+                <!-- Subtle Watermark Using Our Own Logo (Behind Text Only) -->
+                <img src="assets/favicon.png" alt="" aria-hidden="true" class="pointer-events-none select-none absolute -right-10 bottom-14 w-64 h-64 object-contain opacity-[0.05] z-0">
+
+                <div class="relative z-10 px-9 py-8 space-y-5">
+                  <!-- Formal Business Letterhead (No Email Temporarily) -->
+                  <header class="flex items-start justify-between gap-6 pb-4 border-b border-slate-300">
+                    <div class="flex items-start gap-3">
+                      <img src="assets/favicon.png" alt="A.M. Aliman Logo" class="w-12 h-12 object-contain shrink-0 mt-0.5">
+                      <div class="space-y-0.5">
+                        <h3 class="font-display text-lg font-extrabold text-brand-800 leading-tight">A.M Aliman Plumbing Services</h3>
+                        <p class="text-xs font-semibold text-emerald-700">Including Hauling Hazardous Waste Services</p>
+                        <div class="pt-1 text-[11px] text-slate-600 leading-snug space-y-0.5">
+                          <p><span class="font-semibold text-brand-800">Facebook:</span> A.M Aliman Siphoning and Plumbing Services</p>
+                          <p><span class="font-semibold text-brand-800">Website:</span> https://amalimansiphoning.com</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="text-right text-[11px] text-slate-700 leading-snug max-w-[260px] space-y-1">
+                      <div>
+                        <p class="font-bold text-brand-800">Office Address</p>
+                        <p>B10 L2 Hilltop Drive, Holiday Hills</p>
+                        <p>Brgy. San Antonio, San Pedro, Laguna</p>
+                      </div>
+                      <div class="pt-0.5 tabular-nums">
+                        <p><span class="font-semibold text-brand-800">Smart:</span> 0949-977-7000</p>
+                        <p><span class="font-semibold text-brand-800">Globe / Viber:</span> 0955-116-8000</p>
+                      </div>
+                    </div>
+                  </header>
+
+                  <!-- =================================================
+                       DOC 1: QUOTATION
+                       ================================================= -->
+                  <div id="doc-quotation" class="doc-view space-y-4">
+                    <div class="flex items-start justify-between gap-6 text-xs leading-relaxed">
+                      <div class="space-y-0.5">
+                        <p><span class="text-slate-500">Company Name:</span> <strong class="text-slate-900 v-company"></strong></p>
+                        <p><span class="text-slate-500">Location:</span> <span class="text-slate-800 v-location"></span></p>
+                        <p><span class="text-slate-500">Attention:</span> <strong class="text-slate-900 v-attention"></strong></p>
+                      </div>
+                      <p class="shrink-0 tabular-nums text-slate-700"><strong class="text-brand-800">Date:</strong> <span class="v-date"></span></p>
+                    </div>
+
+                    <div class="text-center pt-1 pb-1">
+                      <h2 class="font-display text-lg font-extrabold tracking-[0.14em] text-brand-800">QUOTATION</h2>
+                      <div class="doc-title-rule"></div>
+                    </div>
+
+                    <div class="text-xs space-y-1.5 leading-relaxed">
+                      <p class="font-bold text-brand-800">Re: <span class="v-project"></span></p>
+                      <p class="text-slate-700">Dear Ma'am &amp; Sir,<br>We are pleased to submit for your kind consideration and approval our quotation for the services detailed below:</p>
+                    </div>
+
+                    <table class="w-full text-[11px] border-collapse border border-slate-300">
+                      <thead>
+                        <tr class="bg-brand-800 text-white">
+                          <th class="py-2 px-2 text-center font-semibold border-r border-brand-700 w-10">Item</th>
+                          <th class="py-2 px-2 text-left font-semibold border-r border-brand-700">Service Description</th>
+                          <th class="py-2 px-2 text-left font-semibold border-r border-brand-700">Location / Tank</th>
+                          <th class="py-2 px-2 text-center font-semibold border-r border-brand-700 w-10">Qty</th>
+                          <th class="py-2 px-2 text-center font-semibold border-r border-brand-700 w-12">Unit</th>
+                          <th class="py-2 px-2 text-left font-semibold border-r border-brand-700">Unit Desc.</th>
+                          <th class="py-2 px-2 text-right font-semibold border-r border-brand-700">Amount</th>
+                          <th class="py-2 px-2 text-right font-semibold">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody id="quotePreviewBody" class="divide-y divide-slate-200"></tbody>
+                      <tfoot class="text-xs tabular-nums">
+                        <tr class="border-t border-slate-300 bg-slate-50">
+                          <td colspan="6" class="py-2 px-3 text-right font-semibold text-slate-600 border-r border-slate-200">Total</td>
+                          <td colspan="2" class="py-2 px-2 text-right font-bold text-slate-900 v-qSubtotal"></td>
+                        </tr>
+                        <tr class="border-t border-slate-200 bg-slate-50">
+                          <td id="qVatLabel" colspan="6" class="py-2 px-3 text-right font-semibold text-emerald-700 border-r border-slate-200">12% VAT</td>
+                          <td colspan="2" class="py-2 px-2 text-right font-bold text-emerald-700 v-qVat"></td>
+                        </tr>
+                        <tr class="border-t-2 border-brand-800 bg-amber-50/70">
+                          <td colspan="6" class="py-2.5 px-3 text-right font-extrabold text-brand-800 border-r border-amber-200/80">OVER-ALL TOTAL</td>
+                          <td colspan="2" class="py-2.5 px-2 text-right font-extrabold text-brand-900 text-sm v-qGrand"></td>
+                        </tr>
+                      </tfoot>
+                    </table>
+
+                    <p id="qWarrantyBox" class="text-xs font-semibold text-amber-800">
+                      Note: <span class="v-qWarranty"></span>
+                    </p>
+
+                    <div class="pdf-avoid-break text-[11px] text-slate-700 space-y-1 leading-relaxed pt-1">
+                      <p class="font-bold text-brand-800 text-xs">Terms &amp; Conditions:</p>
+                      <ul class="list-disc pl-5 space-y-0.5">
+                        <li>This quotation is valid for <strong class="text-slate-900 v-qValidDays">30</strong> days from the date above.</li>
+                        <li>Prices may change without prior notice after the validity period.</li>
+                        <li>Payment terms (Cash / Cheque / Bank Transfer): <strong class="text-slate-900 v-qPayTerms"></strong></li>
+                        <li>Cancellation or scope changes must be confirmed in writing.</li>
+                        <li>Billing statement will be issued upon completion; Official Receipt / Sales Invoice will be issued upon collection of payment.</li>
+                      </ul>
+                      <p class="pt-2 text-slate-600">Thank you for considering our services. We look forward to working with you.</p>
+                    </div>
+
+                    <div class="pdf-avoid-break grid grid-cols-2 gap-12 pt-6 text-xs">
+                      <div>
+                        <p class="text-slate-600 font-semibold">ACKNOWLEDGE &amp; ACCEPTED BY:</p>
+                        <div class="h-16"></div>
+                        <div class="pt-2 border-t border-slate-400">
+                          <p class="font-semibold text-slate-900">Customer Signature</p>
+                          <p class="text-[11px] text-slate-500">Signature Over Printed Name / Date</p>
+                        </div>
+                      </div>
+                      <div>
+                        <p class="text-slate-600 font-semibold">Very Truly Yours,</p>
+                        <div class="h-16 flex items-end pb-3">
+                          <img class="v-sigImg max-h-11 object-contain" alt="Owner signature">
+                        </div>
+                        <div class="pt-2 border-t border-brand-800">
+                          <p class="font-bold text-slate-900">Adrian Aliman</p>
+                          <p class="text-[11px] text-emerald-700 font-semibold">Owner</p>
+                          <p class="text-[11px] text-slate-600">A.M Aliman Siphoning Services</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- =================================================
+                       DOC 2: ACCOMPLISHMENT REPORT
+                       ================================================= -->
+                  <div id="doc-accomplishment" class="doc-view hidden space-y-4">
+                    <div class="flex items-start justify-between gap-6 text-xs leading-relaxed">
+                      <div class="space-y-0.5">
+                        <p><span class="text-slate-500">Project:</span> <strong class="text-slate-900 v-project"></strong></p>
+                        <p><span class="text-slate-500">Company Name:</span> <strong class="text-slate-900 v-company"></strong></p>
+                        <p><span class="text-slate-500">Location:</span> <span class="text-slate-800 v-location"></span></p>
+                        <p><span class="text-slate-500">Attention:</span> <strong class="text-slate-900 v-attention"></strong></p>
+                      </div>
+                      <p class="shrink-0 tabular-nums text-slate-700"><strong class="text-brand-800">Date:</strong> <span class="v-date"></span></p>
+                    </div>
+
+                    <div class="text-center pt-1 pb-1">
+                      <h2 class="font-display text-lg font-extrabold tracking-[0.12em] text-brand-800">ACCOMPLISHMENT REPORT</h2>
+                      <div class="doc-title-rule"></div>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                      <h4 class="font-display text-xs font-extrabold text-emerald-700 border-b border-slate-200 pb-1">1. Scope of Works Performed</h4>
+                      <p class="text-slate-700">The following activities were completed in accordance with the approved scope of works and client instructions:</p>
+                      <div id="accScopePreview" class="space-y-2 pl-2"></div>
+                    </div>
+
+                    <div class="pdf-avoid-break grid grid-cols-2 gap-6 pt-1 text-xs">
+                      <div class="space-y-1.5">
+                        <h4 class="font-display text-xs font-extrabold text-emerald-700 border-b border-slate-200 pb-1">2. Materials &amp; Equipment Utilized</h4>
+                        <ul id="accMaterialsPreview" class="space-y-0.5 text-[11px] text-slate-700 pl-2"></ul>
+                      </div>
+                      <div class="space-y-1.5">
+                        <h4 class="font-display text-xs font-extrabold text-emerald-700 border-b border-slate-200 pb-1">3. Safety &amp; Environmental Compliance</h4>
+                        <ul id="accSafetyPreview" class="space-y-0.5 text-[11px] text-slate-700 pl-2"></ul>
+                      </div>
+                    </div>
+
+                    <div class="pdf-avoid-break space-y-1.5 text-xs">
+                      <h4 class="font-display text-xs font-extrabold text-emerald-700 border-b border-slate-200 pb-1">4. Summary of Accomplishment</h4>
+                      <table class="w-full max-w-md text-xs border-collapse border border-slate-300">
+                        <thead>
+                          <tr class="bg-brand-800 text-white text-[11px]">
+                            <th class="py-1.5 px-3 text-left font-semibold">Item Description</th>
+                            <th class="py-1.5 px-3 text-right font-semibold w-24">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody id="accSummaryBody" class="divide-y divide-slate-200 tabular-nums"></tbody>
+                        <tfoot>
+                          <tr class="bg-amber-50/70 border-t-2 border-brand-800 font-bold text-slate-900 tabular-nums">
+                            <td class="py-1.5 px-3">Overall Accomplishment</td>
+                            <td id="accOverallPct" class="py-1.5 px-3 text-right text-emerald-700">100%</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                      <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                        <h4 class="font-display text-xs font-extrabold text-emerald-700">5. Photo Documentation</h4>
+                        <span id="accPhotoLabelPreview" class="text-[11px] font-semibold text-brand-800"></span>
+                      </div>
+
+                      <div class="pdf-avoid-break space-y-1.5">
+                        <p class="text-[11px] font-bold text-brand-800">Before</p>
+                        <div id="accBeforeGrid" class="grid grid-cols-2 gap-2.5"></div>
+                      </div>
+
+                      <div class="pdf-avoid-break space-y-1.5">
+                        <p class="text-[11px] font-bold text-emerald-800">After</p>
+                        <div id="accAfterGrid" class="grid grid-cols-2 gap-2.5"></div>
+                      </div>
+                    </div>
+
+                    <div class="pdf-avoid-break pt-5 text-xs">
+                      <p class="text-slate-600 font-semibold">Prepared by:</p>
+                      <div class="w-60">
+                        <div class="h-16 flex items-end pb-3">
+                          <img class="v-sigImg max-h-11 object-contain" alt="Owner signature">
+                        </div>
+                        <div class="pt-2 border-t border-brand-800">
+                          <p class="font-bold text-slate-900">Adrian Aliman</p>
+                          <p class="text-[11px] text-emerald-700 font-semibold">Owner</p>
+                          <p class="text-[11px] text-slate-600">A.M Aliman Siphoning Services</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- =================================================
+                       DOC 3: ACKNOWLEDGEMENT RECEIPT
+                       ================================================= -->
+                  <div id="doc-receipt" class="doc-view hidden space-y-3">
+                    <div class="flex items-start justify-between gap-6 text-xs leading-relaxed">
+                      <div class="space-y-0.5">
+                        <p><span class="text-slate-500">Company Name:</span> <strong class="text-slate-900 v-company"></strong></p>
+                        <p><span class="text-slate-500">Location:</span> <span class="text-slate-800 v-location"></span></p>
+                        <p><span class="text-slate-500">Attention:</span> <strong class="text-slate-900 v-attention"></strong></p>
+                      </div>
+                      <p class="shrink-0 tabular-nums text-slate-700"><strong class="text-brand-800">Date:</strong> <span class="v-date"></span></p>
+                    </div>
+
+                    <div class="text-center pt-0.5 pb-0.5">
+                      <h2 class="font-display text-lg font-extrabold tracking-[0.12em] text-brand-800">ACKNOWLEDGEMENT RECEIPT</h2>
+                      <div class="doc-title-rule"></div>
+                    </div>
+
+                    <div class="space-y-1">
+                      <p class="font-display text-xs font-extrabold text-emerald-700">RECEIVED FROM</p>
+                      <table class="w-full text-xs border-collapse border border-slate-300">
+                        <tbody class="divide-y divide-slate-200">
+                          <tr><td class="py-1.5 px-2.5 w-2/5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Client / Company Name</td><td class="py-1.5 px-2.5 font-semibold v-company"></td></tr>
+                          <tr><td class="py-1.5 px-2.5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Authorized Representative</td><td class="py-1.5 px-2.5 v-recRep"></td></tr>
+                          <tr><td class="py-1.5 px-2.5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Project / Location</td><td class="py-1.5 px-2.5 v-location"></td></tr>
+                          <tr class="bg-amber-50/70"><td class="py-1.5 px-2.5 font-bold border-r border-amber-200/80 text-brand-800">Amount Received (₱)</td><td class="py-1.5 px-2.5 font-extrabold text-sm text-slate-900 tabular-nums v-recAmount"></td></tr>
+                          <tr><td class="py-1.5 px-2.5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Amount in Words</td><td class="py-1.5 px-2.5 italic text-slate-800 v-recWords"></td></tr>
+                          <tr><td class="py-1.5 px-2.5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Payment Method</td><td id="recMethodBoxes" class="py-1.5 px-2.5"></td></tr>
+                          <tr><td class="py-1.5 px-2.5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Reference / Check No.</td><td class="py-1.5 px-2.5 tabular-nums v-recRef"></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="space-y-1">
+                      <p class="font-display text-xs font-extrabold text-emerald-700">PAYMENT DETAILS</p>
+                      <table class="w-full text-xs border-collapse border border-slate-300">
+                        <tbody class="divide-y divide-slate-200">
+                          <tr><td class="py-1.5 px-2.5 w-2/5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Payment For</td><td class="py-1.5 px-2.5 v-recFor"></td></tr>
+                          <tr><td class="py-1.5 px-2.5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Quotation Reference</td><td class="py-1.5 px-2.5 v-recQtnRef"></td></tr>
+                          <tr><td class="py-1.5 px-2.5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Total Quoted Amount</td><td class="py-1.5 px-2.5 tabular-nums v-recQuoted"></td></tr>
+                          <tr><td class="py-1.5 px-2.5 font-semibold bg-slate-50 border-r border-slate-200 text-brand-800">Remaining Balance</td><td class="py-1.5 px-2.5 font-bold tabular-nums v-recBalance"></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <p class="pdf-avoid-break pt-1.5 border-t border-slate-200 text-[11px] text-slate-600 text-center leading-relaxed">
+                      This is to acknowledge receipt of the amount stated above as payment for the service described. This document records only the amount actually received. <strong>It is not a substitute for a BIR-registered Official Receipt or Sales Invoice where one is required.</strong>
+                    </p>
+
+                    <p class="text-center text-xs font-semibold text-emerald-700">Thank you for choosing A.M. Aliman Plumbing Services.</p>
+
+                    <div class="pdf-avoid-break grid grid-cols-2 gap-12 pt-2 text-xs">
+                      <div>
+                        <p class="text-slate-600 font-semibold">Received by:</p>
+                        <div class="h-14 flex items-end pb-2.5">
+                          <img class="v-sigImg max-h-10 object-contain" alt="Owner signature">
+                        </div>
+                        <div class="pt-2 border-t border-brand-800">
+                          <p class="font-bold text-slate-900">Adrian Aliman</p>
+                          <p class="text-[11px] text-emerald-700 font-semibold">Owner</p>
+                          <p class="text-[11px] text-slate-600">A.M Aliman Siphoning Services</p>
+                        </div>
+                      </div>
+                      <div>
+                        <p class="text-slate-600 font-semibold">Paid / Conformed by:</p>
+                        <div class="h-14"></div>
+                        <div class="pt-2 border-t border-slate-400">
+                          <p class="font-semibold text-slate-900 v-recRep"></p>
+                          <p class="text-[11px] text-slate-500">Signature Over Printed Name / Date</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- =================================================
+                       DOC 4: CERTIFICATE OF SIPHONING
+                       ================================================= -->
+                  <div id="doc-certificate" class="doc-view hidden space-y-6">
+                    <div class="flex items-start justify-between gap-6 text-xs leading-relaxed">
+                      <div class="space-y-0.5">
+                        <p><span class="text-slate-500">Company Name:</span> <strong class="text-slate-900 v-company"></strong></p>
+                        <p><span class="text-slate-500">Location:</span> <span class="text-slate-800 v-location"></span></p>
+                        <p><span class="text-slate-500">Attention:</span> <strong class="text-slate-900 v-attention"></strong></p>
+                      </div>
+                      <p class="shrink-0 tabular-nums text-slate-700"><strong class="text-brand-800">Date:</strong> <span class="v-date"></span></p>
+                    </div>
+
+                    <div class="text-center pt-3 pb-2 space-y-1">
+                      <h2 class="font-display text-2xl font-extrabold tracking-[0.14em] text-brand-800">CERTIFICATE OF SIPHONING</h2>
+                      <div class="doc-title-rule"></div>
+                    </div>
+
+                    <div class="text-center space-y-2 pt-2">
+                      <p class="text-xs italic text-slate-600">This is to certify that</p>
+                      <p class="font-display text-xl font-extrabold text-slate-900 uppercase tracking-wide v-company"></p>
+                    </div>
+
+                    <div class="max-w-xl mx-auto text-center text-sm leading-relaxed text-slate-800 space-y-4">
+                      <p>
+                        This is to certify that <strong class="text-slate-900">A.M. ALIMAN PLUMBING SERVICES</strong>, a Compliant Hazardous and Non-Hazardous Waste Transporter, conducted and completed <span class="v-certService"></span> at <strong class="text-slate-900 v-company"></strong> located at <strong class="text-slate-900 v-location"></strong> dated <strong class="text-slate-900 tabular-nums v-certDate"></strong>, with a total quantity of <strong class="text-emerald-800 v-certQty"></strong>.
+                      </p>
+                      <p class="text-xs text-slate-700 leading-relaxed v-certPurpose"></p>
+                    </div>
+
+                    <div class="pdf-avoid-break pt-10 flex items-end justify-between gap-6 text-xs">
+                      <div class="w-60">
+                        <div class="h-16 flex items-end pb-3">
+                          <img class="v-sigImg max-h-11 object-contain" alt="Owner signature">
+                        </div>
+                        <div class="pt-2 border-t border-brand-800">
+                          <p class="font-bold text-slate-900">Adrian Aliman</p>
+                          <p class="text-[11px] text-emerald-700 font-semibold">Owner</p>
+                          <p class="text-[11px] text-slate-600">A.M Aliman Siphoning Services</p>
+                        </div>
+                      </div>
+                      <div class="text-right text-[11px] text-slate-500 tabular-nums">
+                        <p class="font-semibold text-brand-800">Date Issued</p>
+                        <p class="v-date"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Shared Formal Brand Footer -->
+                  <footer class="pdf-avoid-break pt-4 mt-4 border-t border-slate-300 text-center space-y-0.5">
+                    <p class="text-[10px] font-extrabold tracking-[0.18em] text-brand-800">RELIABLE &nbsp;|&nbsp; PROFESSIONAL &nbsp;|&nbsp; SAFE &nbsp;|&nbsp; EFFICIENT</p>
+                    <p class="text-[10px] text-slate-600">Quality you can trust &bull; Skilled and experienced team &bull; Safety is our priority &bull; Fast and effective solutions</p>
+                  </footer>
+                </div>
+              </article>
+            </div>
+
+            <!-- Bottom Quick Action Bar (Save as PDF & Print Always Accessible on Long Reports) -->
+            <div class="no-print flex flex-wrap items-center justify-between gap-2">
+              <span id="pdfSaveStatus" class="text-xs font-semibold text-emerald-700 opacity-0 transition-opacity"></span>
+              <div class="flex items-center gap-2 ml-auto">
+                <button type="button" data-action="print" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-brand-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Print</span>
+                </button>
+                <button type="button" data-action="pdf" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Save as PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Saved Paperwork Archive (Firestore) -->
+        <div class="no-print card card-flush">
+          <div class="px-4 py-3 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+            <div class="flex items-center gap-2">
+              <h3 class="font-display text-sm font-bold text-brand-800">Saved Paperwork Archive</h3>
+              <span id="archiveCountLabel" class="px-2 py-0.5 rounded-full bg-brand-800 text-white text-[11px] font-semibold tabular-nums">0</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="archiveSearchInput" type="search" placeholder="Search client or ref…" class="px-3 py-1 rounded-full border border-slate-300 bg-white text-xs focus:outline-none focus:border-brand-600">
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-archive-filter="all" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-800 text-white cursor-pointer">All</button>
+                <button type="button" data-archive-filter="Draft" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Draft</button>
+                <button type="button" data-archive-filter="Sent" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Sent</button>
+                <button type="button" data-archive-filter="Approved" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Approved</button>
+                <button type="button" data-archive-filter="Paid" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Paid</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="exportArchiveCsvBtn" type="button" class="px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-brand-800 text-[11px] font-semibold cursor-pointer">Export CSV</button>
+                <button id="exportArchiveJsonBtn" type="button" class="px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-brand-800 text-[11px] font-semibold cursor-pointer">Backup JSON</button>
+              </div>
+            </div>
+          </div>
+          <div id="paperworkArchiveList" class="divide-y divide-slate-200/80"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
+  <script type="module" src="assets/dist/admin-app.js"></script>
+</body>
+</html>

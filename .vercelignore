@@ -1,0 +1,8 @@
+# Exclude backend script source, internal docs, and local scratch files from public Vercel deployment
+google-apps-script.js
+preview.html
+DESIGN.md
+SPACING_AUDIT.md
+scratch/
+.git/
+.gitignore

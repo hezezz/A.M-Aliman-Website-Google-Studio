@@ -1,0 +1,275 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email in [
+          'adrianaliman86@gmail.com',
+          'nuevahezekiah00@gmail.com'
+        ] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'ticketId', 'name', 'phone', 'propertyType', 'service',
+          'address', 'urgency', 'date', 'time', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ticketId', 'name', 'phone', 'email', 'propertyType', 'service',
+          'address', 'urgency', 'date', 'time', 'status', 'notes',
+          'rescheduleFrom', 'privacyAcceptedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ticketId is string && data.ticketId.size() >= 4 && data.ticketId.size() <= 40 &&
+        data.ticketId.matches('^[A-Z0-9\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32 &&
+        isOptionalString(data, 'email', 120) &&
+        data.propertyType is string && data.propertyType.size() >= 2 && data.propertyType.size() <= 60 &&
+        data['service'] is string && data['service'].size() >= 2 && data['service'].size() <= 120 &&
+        data.address is string && data.address.size() >= 4 && data.address.size() <= 300 &&
+        data.urgency is string && data.urgency.size() >= 2 && data.urgency.size() <= 80 &&
+        data.date is string && data.date.size() >= 4 && data.date.size() <= 32 &&
+        data.time is string && data.time.size() >= 2 && data.time.size() <= 64 &&
+        data.status is string && data.status in ['Pending', 'Dispatched', 'Completed', 'Cancelled'] &&
+        isOptionalString(data, 'notes', 500) &&
+        isOptionalString(data, 'rescheduleFrom', 40) &&
+        isOptionalString(data, 'privacyAcceptedAt', 64) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLineItems(data) {
+      return !('lineItems' in data) || (
+        data.lineItems is list &&
+        data.lineItems.size() <= 25 &&
+        (data.lineItems.size() == 0 || data.lineItems[0] is map)
+      );
+    }
+
+    function isValidPaperwork(data) {
+      return data.keys().hasAll([
+          'docType', 'refNumber', 'status', 'company', 'totalAmount',
+          'createdByUid', 'createdByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'docType', 'refNumber', 'status', 'company', 'attention',
+          'phone', 'email', 'location', 'service', 'docDate',
+          'totalAmount', 'bookingId', 'fields', 'lineItems',
+          'createdByUid', 'createdByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        data.docType is string && data.docType in ['quotation', 'accomplishment', 'billing', 'receipt', 'certificate'] &&
+        data.refNumber is string && data.refNumber.size() >= 2 && data.refNumber.size() <= 64 &&
+        data.status is string && data.status in ['Draft', 'Sent', 'Approved', 'Paid'] &&
+        data.company is string && data.company.size() >= 1 && data.company.size() <= 160 &&
+        isOptionalString(data, 'attention', 120) &&
+        isOptionalString(data, 'phone', 32) &&
+        isOptionalString(data, 'email', 120) &&
+        isOptionalString(data, 'location', 300) &&
+        isOptionalString(data, 'service', 180) &&
+        isOptionalString(data, 'docDate', 32) &&
+        data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000000 &&
+        isOptionalString(data, 'bookingId', 128) &&
+        (!('fields' in data) || (data.fields is map && data.fields.size() <= 40)) &&
+        isValidLineItems(data) &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPastWork(data) {
+      return data.keys().hasAll([
+          'title', 'location', 'category', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'location', 'category', 'date', 'summary',
+          'published', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
+        data.category is string && data.category in [
+          'Septic Siphoning', 'Grease Trap', 'Declogging', 'Hazardous Waste',
+          'Commercial', 'Residential', 'Industrial'
+        ] &&
+        isOptionalString(data, 'date', 32) &&
+        isOptionalString(data, 'summary', 300) &&
+        data.published is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSetting(data) {
+      return data.keys().hasAll(['badge', 'hotline', 'resRate', 'comRate', 'updatedAt']) &&
+        data.keys().hasOnly(['badge', 'hotline', 'resRate', 'comRate', 'quoteSeq', 'billingSeq', 'updatedAt']) &&
+        data.badge is string && data.badge.size() >= 1 && data.badge.size() <= 120 &&
+        data.hotline is string && data.hotline.size() >= 4 && data.hotline.size() <= 40 &&
+        data.resRate is string && data.resRate.size() >= 1 && data.resRate.size() <= 120 &&
+        data.comRate is string && data.comRate.size() >= 1 && data.comRate.size() <= 120 &&
+        (!('quoteSeq' in data) || (data.quoteSeq is int && data.quoteSeq >= 0 && data.quoteSeq <= 1000000)) &&
+        (!('billingSeq' in data) || (data.billingSeq is int && data.billingSeq >= 0 && data.billingSeq <= 1000000)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.role is string && data.role in ['Owner', 'Social Media Manager'] &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Bookings: Public write-only create (Pending only); Admin-only read/update/delete
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().status == 'Pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        isAdmin() &&
+        incoming().ticketId == existing().ticketId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'email', 'propertyType', 'service',
+            'address', 'urgency', 'date', 'time', 'status', 'notes', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // 2. Paperwork Archive: Strictly Admin-Only
+    match /paperwork/{paperworkId} {
+      allow get: if isValidId(paperworkId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(paperworkId) &&
+        isValidPaperwork(incoming()) &&
+        isAdmin() &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdByEmail == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(paperworkId) &&
+        isValidPaperwork(incoming()) &&
+        isAdmin() &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdByEmail == existing().createdByEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'docType', 'refNumber', 'status', 'company', 'attention',
+            'phone', 'email', 'location', 'service', 'docDate',
+            'totalAmount', 'bookingId', 'fields', 'lineItems', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(paperworkId) && isAdmin();
+    }
+
+    // 3. Past Work Gallery: Public read of published items; Admin-only full CRUD
+    match /pastWork/{workId} {
+      allow get: if isValidId(workId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isValidId(workId) &&
+        isValidPastWork(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(workId) &&
+        isValidPastWork(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'location', 'category', 'date', 'summary', 'published', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(workId) && isAdmin();
+    }
+
+    // 4. Site Settings & Counters
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(settingId) &&
+        isValidSiteSetting(incoming()) &&
+        isAdmin() &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(settingId) &&
+        isValidSiteSetting(incoming()) &&
+        isAdmin() &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'badge', 'hotline', 'resRate', 'comRate', 'quoteSeq', 'billingSeq', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // 5. Admin Registry: Admin-only read/create; no self-escalation
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) &&
+        isValidAdminRecord(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
