@@ -72,6 +72,22 @@
           "type": "string",
           "maxLength": 64
         },
+        "dispatchedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cancelledAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "statusUpdatedBy": {
+          "type": "string",
+          "maxLength": 120
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -224,6 +240,10 @@
         "summary": {
           "type": "string",
           "maxLength": 300
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
         },
         "published": {
           "type": "boolean"

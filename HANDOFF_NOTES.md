@@ -106,7 +106,59 @@ The following improvements were applied after a full security, mobile UX, and co
 
 ---
 
-## 6. Build, Run & Environment Setup
+## 6. Security Evaluation, Admin Audit Workflow & Funnel × Booking Redesign (V3 Upgrade)
+
+### Security & Backend Evaluation (What Was Hardened vs. Intentionally Deferred)
+- **Implemented & Deployed**:
+  - **Blocked `/public/*` exposure (`server.js`)**: Express now returns `404 Not Found` for `/public` and `/public/*` so internal reference screenshots or blueprint markdown files are never served publicly.
+  - **Hardened & Deployed `firestore.rules`** (linted with zero warnings and deployed to Firebase):
+    - Enforced strict Philippine/international phone regex (`^[0-9+\-\s()]{7,32}$`) on public `bookings` creation.
+    - Blocked public booking creates from injecting non-empty internal `notes` or spoofing admin audit timestamps (`dispatchedAt`, `completedAt`, `cancelledAt`, `statusUpdatedBy`).
+    - Added action-based admin-only update validation supporting `Pending → Dispatched → Completed / Cancelled`, Manila audit timestamps, `statusUpdatedBy`, and internal dispatcher notes.
+    - Added safe URL validation (`isSafeMediaUrl`) on `pastWork.photoUrl` allowing only `''`, `https://...`, or `assets/...` (blocking `javascript:` and `data:` Base64 bloat).
+  - **Additional Security Headers (`server.js`, `_headers`)**: Added `X-Permitted-Cross-Domain-Policies: none` and `Cross-Origin-Opener-Policy: same-origin-allow-popups` (preserving Google Sign-In popup compatibility).
+  - **Tightened Photo Compression (`admin.html`)**: Reduced client-side `<canvas>` resizing for Accomplishment Report photos to **max 1200px @ JPEG quality 0.75** for faster mobile uploads and lighter A4 PDF output.
+- **Evaluated & Intentionally Deferred — Firebase Storage**:
+  - Enabling Firebase Storage on the client without first enabling the Storage bucket and deploying strict `storage.rules` in Firebase Console would cause 403/CORS upload failures or risk public bucket exposure.
+  - Meanwhile, Firestore `paperwork` documents already store **text fields and line items only** (zero Base64 images are stored in Firestore; docs remain ~2–5 KB, well below Firestore's 1 MB limit).
+  - If you later enable **Firebase Storage** in Firebase Console to persist report photos in the cloud, deploy these admin-only `storage.rules` first:
+    ```
+    rules_version = '2';
+    service firebase.storage {
+      match /b/{bucket}/o {
+        match /{allPaths=**} {
+          allow read, write: if request.auth != null
+            && request.auth.token.email_verified == true
+            && request.auth.token.email in ['adrianaliman86@gmail.com', 'nuevahezekiah00@gmail.com']
+            && request.resource.size < 5 * 1024 * 1024
+            && request.resource.contentType.matches('image/.*');
+        }
+      }
+    }
+    ```
+
+### Admin Operations Upgrades (`admin.html`, `src/admin-app.ts`)
+- **Booking Status Audit Trail & Cancellation**: Added `Cancelled` filter/action, Manila-timezone timestamps (`dispatchedAt`, `completedAt`, `cancelledAt`) + `statusUpdatedBy` email on each booking row, and an inline `+ Note` / `Edit Note` dispatcher note editor.
+- **Auto-Draft Recovery (`localStorage`)**: Paperwork text fields and line items auto-save debounced (600ms) under `amaliman_paperwork_draft_v1` with a Restore/Dismiss banner (`#draftRecoveryBanner`) after accidental reloads or tab closes.
+- **Offline / Reconnection Banner**: Displays `#adminOfflineBanner` with a manual Reconnect button whenever the browser goes offline or Firestore listeners disconnect.
+- **A4 PDF Print Protection**: Enforced `@page { size: A4 portrait; margin: 8mm; }` and `break-inside: avoid` on table rows, totals, and signature blocks so printed quotations and reports never split awkwardly across pages.
+
+### Homepage Funnel × Booking Redesign (`index.html`, `src/public-bookings.ts`)
+- **Preserved Brand Identity**: Kept A.M. Aliman's exact palette (`#f2f7fc` paper, `#0b2545` navy, `#028090` teal, `#16a34a` emerald), fonts (`Outfit`, `Plus Jakarta Sans`, `Caveat`), `.card`/`.tile`/`.keycap` surfaces, and Apple Liquid Glass navigation.
+- **Removed 3D Truck**: Deleted `/assets/truck3d.js` and removed Three.js/WebGL markup for a faster, lighter landing page.
+- **Optimized Interactive Hero Collage**: Converted the 1.72 MB hero collage into **`assets/hero-banner.webp` (191 KB)** and **`assets/hero-banner.jpg` (258 KB)** beside the Hero title, enhanced with subtle 3D hover tilt, **4 interactive scene hotspot pins** with 1-click booking prefill, and a full-size **Zoom lightbox**.
+- **Funnel Flow (No Public Pricing Section)**:
+  1. Hero + Interactive Collage
+  2. 3 Key Benefits (`24/7 Fast Dispatch`, `Proper & Compliant Disposal`, `Clean & Odorless Job`)
+  3. Problems → Solutions (`#solutions`) with 1-click `Book fix →` prefill
+  4. Easy 3-Step Process (`1. Call or Book Online → 2. On-Site Check → 3. Clean Service`)
+  5. **Our Recent Field Work (`#past-work`)**: Displays 3 random field photos (merging live published Firestore `pastWork` entries with bundled field photos), **auto-rotates every 3 minutes**, includes a subtle manual next-arrow button and **View All Past Work** link (`projects.html`).
+  6. **Why Choose A.M. Aliman vs. Brand X (`#why-us`)** comparison card
+  7. **Ultra-Simple Book Now (`#book-now`)**: 4 core fields (*Name*, *Phone #*, *Service*, *Location*) + collapsible optional schedule/property/landmark drawer, RA 10173 consent, honeypot, `sessionStorage` draft, and Live Dispatch Confirmation Card.
+
+---
+
+## 7. Build, Run & Environment Setup
 
 ### Required Environment Variables (`.env.example`)
 - `ADMIN_ROUTE_SLUG` — Secret URL path for the hidden admin portal (set in your deployment Secrets/Env panel).

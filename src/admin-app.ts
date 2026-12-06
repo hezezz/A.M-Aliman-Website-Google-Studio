@@ -38,6 +38,10 @@ interface BookingRecord {
   time: string;
   status: 'Pending' | 'Dispatched' | 'Completed' | 'Cancelled';
   notes: string;
+  dispatchedAt?: string;
+  completedAt?: string;
+  cancelledAt?: string;
+  statusUpdatedBy?: string;
 }
 
 interface PastWorkRecord {
@@ -112,6 +116,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
 };
 
 const SIG_STORAGE_KEY = 'amaliman_admin_owner_sig_v1';
+const PAPERWORK_DRAFT_KEY = 'amaliman_paperwork_draft_v1';
 const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const DEFAULT_OWNER_SIG = 'assets/owner-signature.png';
 
@@ -313,7 +318,7 @@ function isHeicFile(file: File): boolean {
   return type.includes('heic') || type.includes('heif') || name.endsWith('.heic') || name.endsWith('.heif');
 }
 
-function compressImageFile(file: File, maxDim = 1400, quality = 0.82): Promise<string> {
+function compressImageFile(file: File, maxDim = 1200, quality = 0.75): Promise<string> {
   return new Promise((resolve, reject) => {
     if (isHeicFile(file)) {
       reject(new Error('HEIC_UNSUPPORTED'));
@@ -392,6 +397,9 @@ let recWordsManual = false;
 let lastUndoSnapshot: PaperworkSnapshot | null = null;
 let pendingDeleteBookingId = '';
 let pendingDeletePaperworkId = '';
+let editingNoteBookingId = '';
+let draftSaveTimer: number | undefined;
+let draftHydratedThisSession = false;
 
 const beforePhotos: string[] = [];
 const afterPhotos: string[] = [];
@@ -468,6 +476,7 @@ function switchAdminTab(name: string): void {
     syncPaperwork();
     renderPaperworkBookingsTray();
     renderPaperworkArchive();
+    checkPaperworkDraftPrompt();
   }
   if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     window.gsap.fromTo(targetPanel, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' });
@@ -689,6 +698,11 @@ function renderBookings(): void {
             ? `<button type="button" data-advance="${esc(b.id)}" class="px-3.5 py-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-brand-800 text-xs font-semibold cursor-pointer">Mark Done</button>`
             : '<span class="text-xs text-slate-400 font-medium px-2">Done</span>';
 
+      const cancelBtn =
+        b.status === 'Pending' || b.status === 'Dispatched'
+          ? `<button type="button" data-cancel-booking="${esc(b.id)}" class="px-2.5 py-1.5 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold cursor-pointer">Cancel</button>`
+          : '';
+
       const deleteBtn =
         pendingDeleteBookingId === b.id
           ? `<button type="button" data-confirm-del-booking="${esc(b.id)}" class="px-2.5 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Confirm Delete</button>`
@@ -696,10 +710,29 @@ function renderBookings(): void {
 
       const cleanDigits = b.phone.replace(/\D/g, '');
       const scheduleLabel = [b.date, b.time].filter(Boolean).join(' • ');
+      const auditParts: string[] = [];
+      if (b.dispatchedAt) auditParts.push(`Dispatched ${b.dispatchedAt}`);
+      if (b.completedAt) auditParts.push(`Completed ${b.completedAt}`);
+      if (b.cancelledAt) auditParts.push(`Cancelled ${b.cancelledAt}`);
+      if (b.statusUpdatedBy) auditParts.push(`by ${b.statusUpdatedBy}`);
+      const auditLine = auditParts.length
+        ? `<p class="text-[11px] text-slate-400">${esc(auditParts.join(' • '))}</p>`
+        : '';
+
+      const noteSection =
+        editingNoteBookingId === b.id
+          ? `<div class="mt-2 flex flex-wrap items-center gap-1.5">` +
+              `<input type="text" data-note-input="${esc(b.id)}" value="${esc(b.notes)}" maxlength="500" placeholder="Add internal crew or dispatch note..." class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800">` +
+              `<button type="button" data-save-note="${esc(b.id)}" class="px-3 py-1.5 rounded-full bg-brand-800 text-white text-[11px] font-semibold cursor-pointer">Save Note</button>` +
+              `<button type="button" data-cancel-note="${esc(b.id)}" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-white text-slate-500 text-[11px] font-semibold cursor-pointer">Close</button>` +
+            `</div>`
+          : b.notes
+            ? `<p class="text-[11px] text-brand-700 bg-sky-50/80 border border-sky-200/70 rounded-lg px-2.5 py-1 mt-1">Note: ${esc(b.notes)}</p>`
+            : '';
 
       return (
         `<div draggable="true" data-drag-booking="${esc(b.id)}" class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors cursor-grab active:cursor-grabbing">` +
-          '<div class="space-y-1 min-w-0">' +
+          '<div class="space-y-1 min-w-0 flex-1">' +
             '<div class="flex flex-wrap items-center gap-2">' +
               `<span class="font-bold text-sm text-brand-800">${esc(b.name)}</span>` +
               `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600 tabular-nums">#${esc(b.ticketId)}</span>` +
@@ -710,10 +743,14 @@ function renderBookings(): void {
             `<p class="text-xs text-slate-500 tabular-nums">${esc(scheduleLabel)} • <a href="tel:${esc(cleanDigits)}" class="font-semibold text-brand-700 hover:underline">${esc(b.phone)}</a>` +
             (b.email ? ` • ${esc(b.email)}` : '') +
             '</p>' +
+            auditLine +
+            noteSection +
           '</div>' +
-          '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+          '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
             `<button type="button" data-paperwork="${esc(b.id)}" class="px-3 py-1.5 rounded-full border border-brand-600/30 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-semibold cursor-pointer">Load into Paperwork</button>` +
+            `<button type="button" data-edit-note="${esc(b.id)}" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold cursor-pointer">${b.notes ? 'Edit Note' : '+ Note'}</button>` +
             nextBtn +
+            cancelBtn +
             deleteBtn +
           '</div>' +
         '</div>'
@@ -740,6 +777,20 @@ function renderBookings(): void {
     });
   });
 
+  const formatManilaTimestamp = (): string => {
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        timeZone: 'Asia/Manila',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date());
+    } catch {
+      return new Date().toISOString().slice(0, 16).replace('T', ' ');
+    }
+  };
+
   container.querySelectorAll<HTMLElement>('[data-advance]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = btn.getAttribute('data-advance');
@@ -747,12 +798,75 @@ function renderBookings(): void {
       if (!match) return;
       const nextStatus = match.status === 'Pending' ? 'Dispatched' : 'Completed';
       const path = `bookings/${match.id}`;
+      const stamp = formatManilaTimestamp();
+      const actor = clamp(currentUser?.email || '', 120);
+      const updatePayload: Record<string, unknown> = {
+        status: nextStatus,
+        statusUpdatedBy: actor,
+        updatedAt: serverTimestamp(),
+      };
+      if (nextStatus === 'Dispatched') updatePayload.dispatchedAt = stamp;
+      if (nextStatus === 'Completed') updatePayload.completedAt = stamp;
+      try {
+        await updateDoc(doc(db, 'bookings', match.id), updatePayload);
+        showAdminBanner(`Ticket #${match.ticketId} marked as ${nextStatus}.`);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, path);
+      }
+    });
+  });
+
+  container.querySelectorAll<HTMLElement>('[data-cancel-booking]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-cancel-booking');
+      const match = bookingsList.find((item) => item.id === id);
+      if (!match) return;
+      const path = `bookings/${match.id}`;
       try {
         await updateDoc(doc(db, 'bookings', match.id), {
-          status: nextStatus,
+          status: 'Cancelled',
+          cancelledAt: formatManilaTimestamp(),
+          statusUpdatedBy: clamp(currentUser?.email || '', 120),
           updatedAt: serverTimestamp(),
         });
-        showAdminBanner(`Ticket #${match.ticketId} marked as ${nextStatus}.`);
+        showAdminBanner(`Ticket #${match.ticketId} marked as Cancelled.`);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, path);
+      }
+    });
+  });
+
+  container.querySelectorAll<HTMLElement>('[data-edit-note]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      editingNoteBookingId = btn.getAttribute('data-edit-note') || '';
+      renderBookings();
+      const inp = container.querySelector<HTMLInputElement>(`[data-note-input="${editingNoteBookingId}"]`);
+      inp?.focus();
+    });
+  });
+
+  container.querySelectorAll<HTMLElement>('[data-cancel-note]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      editingNoteBookingId = '';
+      renderBookings();
+    });
+  });
+
+  container.querySelectorAll<HTMLElement>('[data-save-note]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-save-note');
+      if (!id) return;
+      const inp = container.querySelector<HTMLInputElement>(`[data-note-input="${id}"]`);
+      const nextNote = clamp(inp?.value || '', 500);
+      const path = `bookings/${id}`;
+      try {
+        await updateDoc(doc(db, 'bookings', id), {
+          notes: nextNote,
+          statusUpdatedBy: clamp(currentUser?.email || '', 120),
+          updatedAt: serverTimestamp(),
+        });
+        editingNoteBookingId = '';
+        showAdminBanner('Internal booking note saved.');
       } catch (error) {
         handleFirestoreError(error, OperationType.UPDATE, path);
       }
@@ -1147,11 +1261,60 @@ async function saveCurrentPaperworkToFirestore(): Promise<void> {
         updatedAt: serverTimestamp(),
       });
       editingPaperworkId = docId;
+      clearPaperworkDraft();
       showAdminBanner(`Saved ${refNumber} (${company}) to Firestore archive.`);
     }
+    clearPaperworkDraft();
   } catch (error) {
     handleFirestoreError(error, existing ? OperationType.UPDATE : OperationType.CREATE, path);
   }
+}
+
+function schedulePaperworkDraftSave(): void {
+  if (!currentUser) return;
+  if (draftSaveTimer) window.clearTimeout(draftSaveTimer);
+  draftSaveTimer = window.setTimeout(() => {
+    try {
+      const snap = captureSnapshot();
+      localStorage.setItem(
+        PAPERWORK_DRAFT_KEY,
+        JSON.stringify({ savedAt: Date.now(), docType: activeDoc, snap })
+      );
+    } catch {
+      // Ignore quota errors
+    }
+  }, 600);
+}
+
+function clearPaperworkDraft(): void {
+  try {
+    localStorage.removeItem(PAPERWORK_DRAFT_KEY);
+  } catch {
+    // ignore
+  }
+  el('draftRecoveryBanner')?.classList.add('hidden');
+}
+
+function checkPaperworkDraftPrompt(): void {
+  if (draftHydratedThisSession) return;
+  try {
+    const raw = localStorage.getItem(PAPERWORK_DRAFT_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as { savedAt?: number; docType?: string; snap?: PaperworkSnapshot };
+    if (parsed && parsed.snap && parsed.snap.values) {
+      el('draftRecoveryBanner')?.classList.remove('hidden');
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function setOfflineBanner(show: boolean, message?: string): void {
+  const banner = el('adminOfflineBanner');
+  const txt = el('adminOfflineText');
+  if (!banner) return;
+  if (message && txt) txt.textContent = message;
+  banner.classList.toggle('hidden', !show);
 }
 
 // --- Paperwork Preview & Sync ---
@@ -1556,6 +1719,7 @@ function mountAdminListeners(): void {
     onSnapshot(
       bookingsQuery,
       (snap) => {
+        setOfflineBanner(false);
         bookingsList = snap.docs.map((d) => {
           const data = d.data();
           return {
@@ -1572,11 +1736,18 @@ function mountAdminListeners(): void {
             time: String(data.time || ''),
             status: (data.status as BookingRecord['status']) || 'Pending',
             notes: String(data.notes || ''),
+            dispatchedAt: String(data.dispatchedAt || ''),
+            completedAt: String(data.completedAt || ''),
+            cancelledAt: String(data.cancelledAt || ''),
+            statusUpdatedBy: String(data.statusUpdatedBy || ''),
           };
         });
         renderBookings();
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, 'bookings')
+      (error) => {
+        setOfflineBanner(true, 'Live bookings sync interrupted — check your internet connection and tap Retry Sync.');
+        console.error('Bookings listener error:', error);
+      }
     )
   );
 
@@ -1586,6 +1757,7 @@ function mountAdminListeners(): void {
     onSnapshot(
       paperworkQuery,
       (snap) => {
+        setOfflineBanner(false);
         paperworkList = snap.docs.map((d) => {
           const data = d.data();
           return {
@@ -1610,7 +1782,10 @@ function mountAdminListeners(): void {
         });
         renderPaperworkArchive();
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, 'paperwork')
+      (error) => {
+        setOfflineBanner(true, 'Live paperwork archive sync interrupted — check your internet connection.');
+        console.error('Paperwork listener error:', error);
+      }
     )
   );
 
@@ -1620,6 +1795,7 @@ function mountAdminListeners(): void {
     onSnapshot(
       pastWorkQuery,
       (snap) => {
+        setOfflineBanner(false);
         pastWorkList = snap.docs.map((d) => {
           const data = d.data();
           return {
@@ -1634,7 +1810,10 @@ function mountAdminListeners(): void {
         });
         renderPastWork();
       },
-      (error) => handleFirestoreError(error, OperationType.LIST, 'pastWork')
+      (error) => {
+        setOfflineBanner(true, 'Live past work sync interrupted — check your internet connection.');
+        console.error('PastWork listener error:', error);
+      }
     )
   );
 
@@ -1766,13 +1945,13 @@ function bindEvents(): void {
   el<HTMLFormElement>('manualBookingForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = clamp(inputVal('mbName'), 120);
-    const phone = clamp(inputVal('mbPhone'), 32);
+    const phone = clamp(inputVal('mbPhone').replace(/[^0-9+\-\s()]/g, ''), 32);
     const service = clamp(inputVal('mbService'), 120);
     const address = clamp(inputVal('mbAddress'), 300);
     const date = clamp(inputVal('mbDate') || getManilaTodayIso(), 32);
     const time = clamp(inputVal('mbTime') || 'Anytime', 64);
-    if (!name || !phone || !service || !address) {
-      showAdminBanner('Fill in Client Name, Phone, Service, and Address to add a booking.', true);
+    if (!name || phone.length < 7 || !service || !address) {
+      showAdminBanner('Fill in Client Name, valid Phone, Service, and Address to add a booking.', true);
       return;
     }
     const ticketId = `AMA-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -1783,7 +1962,7 @@ function bindEvents(): void {
         ticketId,
         name,
         phone,
-        email: clamp(inputVal('mbEmail'), 120),
+        email: clamp(inputVal('mbEmail'), 120).toLowerCase(),
         propertyType: clamp(inputVal('mbProp') || 'Commercial', 60),
         service,
         address,
@@ -1794,6 +1973,10 @@ function bindEvents(): void {
         notes: '',
         rescheduleFrom: '',
         privacyAcceptedAt: new Date().toISOString(),
+        dispatchedAt: '',
+        completedAt: '',
+        cancelledAt: '',
+        statusUpdatedBy: '',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -1961,7 +2144,52 @@ function bindEvents(): void {
   el('newPaperworkBtn')?.addEventListener('click', () => {
     editingPaperworkId = '';
     activeBookingId = '';
+    clearPaperworkDraft();
     showAdminBanner('Started a fresh paperwork draft (next Save creates a new archive entry).');
+  });
+
+  // Auto-Draft Recovery & Offline Reconnect controls
+  el('restoreDraftBtn')?.addEventListener('click', () => {
+    try {
+      const raw = localStorage.getItem(PAPERWORK_DRAFT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { docType?: string; snap?: PaperworkSnapshot };
+        if (parsed.snap) {
+          restoreSnapshot(parsed.snap);
+          if (parsed.docType === 'quotation' || parsed.docType === 'accomplishment' || parsed.docType === 'receipt' || parsed.docType === 'certificate') {
+            selectDocTab(parsed.docType);
+          }
+          draftHydratedThisSession = true;
+          el('draftRecoveryBanner')?.classList.add('hidden');
+          showAdminBanner('Restored your unsaved paperwork draft.');
+        }
+      }
+    } catch {
+      clearPaperworkDraft();
+    }
+  });
+
+  el('dismissDraftBtn')?.addEventListener('click', () => {
+    draftHydratedThisSession = true;
+    clearPaperworkDraft();
+  });
+
+  el('adminReconnectBtn')?.addEventListener('click', () => {
+    if (currentUser) {
+      setOfflineBanner(false);
+      mountAdminListeners();
+      showAdminBanner('Reconnecting live Firestore sync…');
+    }
+  });
+
+  window.addEventListener('offline', () => {
+    setOfflineBanner(true, 'You are currently offline — live dispatch sync will resume automatically once reconnected.');
+  });
+  window.addEventListener('online', () => {
+    if (currentUser) {
+      setOfflineBanner(false);
+      mountAdminListeners();
+    }
   });
 
   el<HTMLInputElement>('archiveSearchInput')?.addEventListener('input', (e) => {
@@ -2123,8 +2351,14 @@ function bindEvents(): void {
   });
 
   document.querySelectorAll<HTMLElement>('.bw-input').forEach((node) => {
-    node.addEventListener('input', syncPaperwork);
-    node.addEventListener('change', syncPaperwork);
+    node.addEventListener('input', () => {
+      syncPaperwork();
+      schedulePaperworkDraftSave();
+    });
+    node.addEventListener('change', () => {
+      syncPaperwork();
+      schedulePaperworkDraftSave();
+    });
   });
 
   document.querySelectorAll<HTMLElement>('.doc-tab').forEach((btn) => {

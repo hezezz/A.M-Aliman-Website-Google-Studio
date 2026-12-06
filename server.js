@@ -17,6 +17,8 @@ app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   next();
 });
 
@@ -59,7 +61,7 @@ app.get([adminPath, `${adminPath}/`], (_req, res) => {
   res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
-// Block direct /admin discovery, dev previews, internal configs, rules, social assets, and source files with 404
+// Block direct /admin discovery, dev previews, internal configs, rules, reference attachments, social assets, and source files with 404
 app.use((req, res, next) => {
   const normalized = path.posix.normalize(req.path).replace(/\/+$/, '') || '/';
   const lower = normalized.toLowerCase();
@@ -67,6 +69,7 @@ app.use((req, res, next) => {
     BLOCKED_FILES.has(lower) ||
     lower.endsWith('.md') ||
     lower.startsWith('/admin/') ||
+    lower.startsWith('/public') ||
     lower.startsWith('/social-media') ||
     lower.startsWith('/node_modules') ||
     lower.startsWith('/src') ||

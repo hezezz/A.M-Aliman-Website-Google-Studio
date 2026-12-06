@@ -42,6 +42,12 @@ service cloud.firestore {
       return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
     }
 
+    function isSafeMediaUrl(url) {
+      return url == '' ||
+        url.matches('^https://[a-zA-Z0-9._\\-/%?=&+:~]+$') ||
+        url.matches('^assets/[a-zA-Z0-9._\\-/]+$');
+    }
+
     // --- Entity Validation Blueprints ---
     function isValidBooking(data) {
       return data.keys().hasAll([
@@ -52,12 +58,15 @@ service cloud.firestore {
         data.keys().hasOnly([
           'ticketId', 'name', 'phone', 'email', 'propertyType', 'service',
           'address', 'urgency', 'date', 'time', 'status', 'notes',
-          'rescheduleFrom', 'privacyAcceptedAt', 'createdAt', 'updatedAt'
+          'rescheduleFrom', 'privacyAcceptedAt',
+          'dispatchedAt', 'completedAt', 'cancelledAt', 'statusUpdatedBy',
+          'createdAt', 'updatedAt'
         ]) &&
         data.ticketId is string && data.ticketId.size() >= 4 && data.ticketId.size() <= 40 &&
         data.ticketId.matches('^[A-Z0-9\\-]+$') &&
         data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
         data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32 &&
+        data.phone.matches('^[0-9+\\-\\s()]{7,32}$') &&
         isOptionalString(data, 'email', 120) &&
         data.propertyType is string && data.propertyType.size() >= 2 && data.propertyType.size() <= 60 &&
         data['service'] is string && data['service'].size() >= 2 && data['service'].size() <= 120 &&
@@ -69,6 +78,10 @@ service cloud.firestore {
         isOptionalString(data, 'notes', 500) &&
         isOptionalString(data, 'rescheduleFrom', 40) &&
         isOptionalString(data, 'privacyAcceptedAt', 64) &&
+        isOptionalString(data, 'dispatchedAt', 64) &&
+        isOptionalString(data, 'completedAt', 64) &&
+        isOptionalString(data, 'cancelledAt', 64) &&
+        isOptionalString(data, 'statusUpdatedBy', 120) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -117,7 +130,7 @@ service cloud.firestore {
           'title', 'location', 'category', 'published', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'title', 'location', 'category', 'date', 'summary',
+          'title', 'location', 'category', 'date', 'summary', 'photoUrl',
           'published', 'createdAt', 'updatedAt'
         ]) &&
         data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
@@ -128,6 +141,7 @@ service cloud.firestore {
         ] &&
         isOptionalString(data, 'date', 32) &&
         isOptionalString(data, 'summary', 300) &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500 && isSafeMediaUrl(data.photoUrl))) &&
         data.published is bool &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -155,7 +169,7 @@ service cloud.firestore {
 
     // --- Collection Rules ---
 
-    // 1. Bookings: Public write-only create (Pending only); Admin-only read/update/delete
+    // 1. Bookings: Public write-only create (Pending only, no spoofed audit/notes); Admin-only read/update/delete
     match /bookings/{bookingId} {
       allow get: if isValidId(bookingId) && isAdmin();
       allow list: if isAdmin();
@@ -163,6 +177,11 @@ service cloud.firestore {
       allow create: if isValidId(bookingId) &&
         isValidBooking(incoming()) &&
         incoming().status == 'Pending' &&
+        (!('notes' in incoming()) || incoming().notes == '') &&
+        (!('dispatchedAt' in incoming()) || incoming().dispatchedAt == '') &&
+        (!('completedAt' in incoming()) || incoming().completedAt == '') &&
+        (!('cancelledAt' in incoming()) || incoming().cancelledAt == '') &&
+        (!('statusUpdatedBy' in incoming()) || incoming().statusUpdatedBy == '') &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
 
@@ -173,11 +192,14 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         (
-          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'dispatchedAt', 'completedAt', 'cancelledAt', 'statusUpdatedBy', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'statusUpdatedBy', 'updatedAt']) ||
           incoming().diff(existing()).affectedKeys().hasOnly([
             'name', 'phone', 'email', 'propertyType', 'service',
-            'address', 'urgency', 'date', 'time', 'status', 'notes', 'updatedAt'
+            'address', 'urgency', 'date', 'time', 'status', 'notes',
+            'dispatchedAt', 'completedAt', 'cancelledAt', 'statusUpdatedBy', 'updatedAt'
           ])
         );
 
@@ -233,7 +255,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'location', 'category', 'date', 'summary', 'published', 'updatedAt'
+          'title', 'location', 'category', 'date', 'summary', 'photoUrl', 'published', 'updatedAt'
         ]);
 
       allow delete: if isValidId(workId) && isAdmin();
