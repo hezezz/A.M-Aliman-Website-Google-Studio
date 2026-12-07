@@ -59,7 +59,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.546.0/dist/umd/lucide.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -239,7 +239,6 @@
   <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="assets/motion.js" defer></script>
-  <script type="module" src="assets/dist/public-bookings.js"></script>
 </head>
 <body class="bg-paper text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
 
@@ -1241,18 +1240,50 @@
       startPastWorkAutoRotate();
     });
 
-    // Hydrate with live published Firestore pastWork entries (excluding legacy AI placeholder PNGs)
-    window.addEventListener('load', () => {
-      if (window.AMAlimanFirebase && typeof window.AMAlimanFirebase.fetchPublishedPastWork === 'function') {
-        window.AMAlimanFirebase.fetchPublishedPastWork().then((remoteItems) => {
-          const realRemote = (Array.isArray(remoteItems) ? remoteItems : []).filter(
-            r => r && r.photoUrl && !/assets\/field-.*\.png/i.test(r.photoUrl)
-          );
-          if (realRemote.length > 0) {
-            const seen = new Set(realRemote.map(r => r.photoUrl));
-            pastWorkPool = [...realRemote, ...BUNDLED_PAST_WORK.filter(b => !seen.has(b.photoUrl))];
+    // Lazy-load 640KB Firebase SDK only when needed (near #past-work / #book-now, form focus, or submit)
+    let firebaseReadyPromise = null;
+    let pastWorkHydrated = false;
+    function ensureFirebaseReady() {
+      if (window.AMAlimanFirebase) return Promise.resolve(window.AMAlimanFirebase);
+      if (!firebaseReadyPromise) {
+        firebaseReadyPromise = import('./assets/dist/public-bookings.js')
+          .then(() => {
+            if (!pastWorkHydrated && window.AMAlimanFirebase && typeof window.AMAlimanFirebase.fetchPublishedPastWork === 'function') {
+              pastWorkHydrated = true;
+              window.AMAlimanFirebase.fetchPublishedPastWork().then((remoteItems) => {
+                const realRemote = (Array.isArray(remoteItems) ? remoteItems : []).filter(
+                  r => r && r.photoUrl && !/assets\/field-.*\.png/i.test(r.photoUrl)
+                );
+                if (realRemote.length > 0) {
+                  const seen = new Set(realRemote.map(r => r.photoUrl));
+                  pastWorkPool = [...realRemote, ...BUNDLED_PAST_WORK.filter(b => !seen.has(b.photoUrl))];
+                }
+              }).catch(() => {});
+            }
+            return window.AMAlimanFirebase || null;
+          })
+          .catch(() => {
+            firebaseReadyPromise = null;
+            return null;
+          });
+      }
+      return firebaseReadyPromise;
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      const bookEl = document.getElementById('book-now');
+      if (bookEl) bookEl.addEventListener('focusin', () => { void ensureFirebaseReady(); }, { once: true });
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some(e => e.isIntersecting)) {
+            io.disconnect();
+            void ensureFirebaseReady();
           }
-        }).catch(() => {});
+        }, { rootMargin: '400px 0px' });
+        const pw = document.getElementById('past-work');
+        if (pw) io.observe(pw);
+        if (bookEl) io.observe(bookEl);
+      } else {
+        window.addEventListener('load', () => { void ensureFirebaseReady(); });
       }
     });
 
@@ -1459,31 +1490,29 @@
       if (retryBtn) retryBtn.classList.add('hidden');
       statusEl.textContent = 'Saving your booking securely…';
 
-      if (!window.AMAlimanFirebase || typeof window.AMAlimanFirebase.createBooking !== 'function') {
-        lastFailedBookingPayload = payload;
-        statusEl.textContent = `Connection issue — tap "Retry Saving Online" or message us on WhatsApp (#${payload.ticketId}).`;
-        if (retryBtn) retryBtn.classList.remove('hidden');
+      ensureFirebaseReady().then((fb) => {
+        if (!fb || typeof fb.createBooking !== 'function') {
+          lastFailedBookingPayload = payload;
+          statusEl.textContent = `Connection issue — tap "Retry Saving Online" or message us on WhatsApp (#${payload.ticketId}).`;
+          if (retryBtn) retryBtn.classList.remove('hidden');
+          return;
+        }
+        return fb.createBooking(payload)
+          .then(() => {
+            lastFailedBookingPayload = null;
+            clearBookingDraft();
+            statusEl.textContent = `Ticket #${payload.ticketId} saved securely • Team dispatch notified`;
+            if (retryBtn) retryBtn.classList.add('hidden');
+          })
+          .catch(() => {
+            lastFailedBookingPayload = payload;
+            statusEl.textContent = `Weak signal — couldn't save #${payload.ticketId} online yet. Tap Retry or send via WhatsApp below.`;
+            if (retryBtn) retryBtn.classList.remove('hidden');
+          });
+      }).finally(() => {
         isBookingSubmitting = false;
         if (submitBtn) submitBtn.disabled = false;
-        return;
-      }
-
-      window.AMAlimanFirebase.createBooking(payload)
-        .then(() => {
-          lastFailedBookingPayload = null;
-          clearBookingDraft();
-          statusEl.textContent = `Ticket #${payload.ticketId} saved securely • Team dispatch notified`;
-          if (retryBtn) retryBtn.classList.add('hidden');
-        })
-        .catch(() => {
-          lastFailedBookingPayload = payload;
-          statusEl.textContent = `Weak signal — couldn't save #${payload.ticketId} online yet. Tap Retry or send via WhatsApp below.`;
-          if (retryBtn) retryBtn.classList.remove('hidden');
-        })
-        .finally(() => {
-          isBookingSubmitting = false;
-          if (submitBtn) submitBtn.disabled = false;
-        });
+      });
     }
 
     function retryLastBookingSave() {

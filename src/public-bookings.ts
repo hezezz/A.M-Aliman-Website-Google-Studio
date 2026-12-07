@@ -1,5 +1,5 @@
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, testConnection } from './firebase';
+import { db, handleFirestoreError, OperationType } from './firebase';
 
 export interface PublicBookingInput {
   ticketId: string;
@@ -151,7 +151,6 @@ window.AMAlimanFirebase = {
   fetchPublishedPastWork,
 };
 
-testConnection();
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     void syncPublicSiteSettings();

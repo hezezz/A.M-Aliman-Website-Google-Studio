@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -59,6 +60,55 @@ app.get([adminPath, `${adminPath}/`], (_req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
+// Localhost-only PDF auto-save into OneDrive A.M Aliman Docs folders (allowlisted, traversal-guarded)
+const DOCS_ROOT = process.env.LOCAL_DOCS_ROOT || 'C:\\Users\\nueva\\OneDrive\\Documents\\A.M Aliman Docs';
+const FOLDER_MAP = {
+  quotation: 'Quotations',
+  accomplishment: 'Accomplishment Report',
+  receipt: 'Acknowledgment Receipt',
+  certificate: 'Certificate',
+};
+app.post('/api/local/save-pdf', express.raw({ type: 'application/pdf', limit: '25mb' }), (req, res) => {
+  const host = String(req.hostname || '').toLowerCase();
+  if (host !== 'localhost' && host !== '127.0.0.1' && host !== '::1') {
+    return res.status(404).type('text/plain').send('Not Found');
+  }
+  const docType = String(req.headers['x-doc-type'] || '').trim().toLowerCase();
+  const subfolder = FOLDER_MAP[docType];
+  if (!subfolder) return res.status(400).json({ ok: false, error: 'Unknown document type' });
+  let rawName = 'Document.pdf';
+  try {
+    rawName = decodeURIComponent(String(req.headers['x-file-name'] || 'Document.pdf'));
+  } catch {
+    // keep default
+  }
+  let safeName = rawName
+    .replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ')
+    .replace(/\.\.+/g, '.')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\.+$/, '');
+  if (!safeName) safeName = 'Document';
+  if (!/\.pdf$/i.test(safeName)) safeName += '.pdf';
+  safeName = safeName.slice(0, 140);
+
+  const targetDir = path.join(DOCS_ROOT, subfolder);
+  const targetPath = path.join(targetDir, safeName);
+  if (!path.resolve(targetPath).startsWith(path.resolve(DOCS_ROOT) + path.sep)) {
+    return res.status(403).json({ ok: false, error: 'Invalid target path' });
+  }
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    return res.status(400).json({ ok: false, error: 'Empty PDF payload' });
+  }
+  try {
+    fs.mkdirSync(targetDir, { recursive: true });
+    fs.writeFileSync(targetPath, req.body);
+    return res.json({ ok: true, folder: subfolder, filename: safeName });
+  } catch {
+    return res.status(500).json({ ok: false, error: 'Failed to save PDF' });
+  }
 });
 
 // Block direct /admin discovery, dev previews, internal configs, rules, reference attachments, social assets, and source files with 404

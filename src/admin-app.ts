@@ -20,7 +20,6 @@ import {
   googleProvider,
   handleFirestoreError,
   OperationType,
-  testConnection,
 } from './firebase';
 import { parseClientText, type ParsedClientDetails, type ParsedLineItem } from './paperwork-parser';
 
@@ -1691,15 +1690,42 @@ function triggerPdfDownload(btn: HTMLButtonElement | null): void {
       .from(sheet)
       .outputPdf('blob')
       .then((blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showPdfToast(`Downloaded ${filename}`);
+        const downloadBlob = (): void => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showPdfToast(`Downloaded ${filename}`);
+        };
+        const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (!isLocalHost) {
+          downloadBlob();
+          return;
+        }
+        return fetch('/api/local/save-pdf', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/pdf',
+            'X-Doc-Type': activeDoc,
+            'X-File-Name': encodeURIComponent(filename),
+          },
+          body: blob,
+        })
+          .then((r) => r.json())
+          .then((res: { ok?: boolean; folder?: string; filename?: string }) => {
+            if (res && res.ok) {
+              showPdfToast(`Saved to A.M Aliman Docs\\${res.folder}\\${res.filename}`);
+            } else {
+              downloadBlob();
+            }
+          })
+          .catch(() => {
+            downloadBlob();
+          });
       })
       .then(cleanup)
       .catch(() => {
@@ -2382,7 +2408,6 @@ function bindEvents(): void {
 
 // --- Bootstrap ---
 function init(): void {
-  testConnection();
   bindEvents();
   renderQuoteRowsEditor();
   renderPhotoThumbs(beforePhotos, 'beforeThumbs', 'before');
