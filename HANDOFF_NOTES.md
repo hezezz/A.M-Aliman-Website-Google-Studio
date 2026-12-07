@@ -143,18 +143,19 @@ The following improvements were applied after a full security, mobile UX, and co
 - **Offline / Reconnection Banner**: Displays `#adminOfflineBanner` with a manual Reconnect button whenever the browser goes offline or Firestore listeners disconnect.
 - **A4 PDF Print Protection**: Enforced `@page { size: A4 portrait; margin: 8mm; }` and `break-inside: avoid` on table rows, totals, and signature blocks so printed quotations and reports never split awkwardly across pages.
 
-### Homepage Funnel × Booking Redesign (`index.html`, `src/public-bookings.ts`)
-- **Preserved Brand Identity**: Kept A.M. Aliman's exact palette (`#f2f7fc` paper, `#0b2545` navy, `#028090` teal, `#16a34a` emerald), fonts (`Outfit`, `Plus Jakarta Sans`, `Caveat`), `.card`/`.tile`/`.keycap` surfaces, and Apple Liquid Glass navigation.
+### Homepage Funnel × Booking Redesign & Mobile-First Polish (`index.html`, `projects.html`, `privacy.html`, `src/public-bookings.ts`)
+- **Preserved Brand Identity & Original Hero Lockup**: Kept A.M. Aliman's palette (`#f2f7fc` paper, `#0b2545` navy, `#028090` teal, `#16a34a` emerald), fonts (`Outfit`, `Plus Jakarta Sans`, `Caveat`), and restored the original **A.M. Aliman — Siphoning & Plumbing Services** (`Including hauling hazardous waste services` + `Residential | Commercial | Industrial`) hero lockup.
+- **Solid White Navigation & Mobile-First UX**: Made the sticky navbar solid white across `index.html`, `projects.html`, and `privacy.html`, upgraded the mobile menu drawer and service dropdown to solid high-contrast white cards/buttons, added a sticky solid-white mobile bottom `Call 24/7` + `Book Now` bar, set form inputs to 16px on mobile (preventing iOS Safari zoom), and placed the booking form first on small screens.
 - **Removed 3D Truck**: Deleted `/assets/truck3d.js` and removed Three.js/WebGL markup for a faster, lighter landing page.
-- **Optimized Interactive Hero Collage**: Converted the 1.72 MB hero collage into **`assets/hero-banner.webp` (191 KB)** and **`assets/hero-banner.jpg` (258 KB)** beside the Hero title, enhanced with subtle 3D hover tilt, **4 interactive scene hotspot pins** with 1-click booking prefill, and a full-size **Zoom lightbox**.
-- **Funnel Flow (No Public Pricing Section)**:
-  1. Hero + Interactive Collage
+- **Optimized Interactive Hero Collage**: Converted the 1.72 MB hero collage into **`assets/hero-banner.webp` (191 KB)** and **`assets/hero-banner.jpg` (258 KB)** beside the Hero title with clean tap-to-zoom lightbox, subtle desktop 3D hover tilt, and 1-tap quick service shortcut buttons underneath (no numbered pins over the photo).
+- **Direct Conversion Funnel Flow (No Public Pricing Section)**:
+  1. Hero + Clean Interactive Collage
   2. 3 Key Benefits (`24/7 Fast Dispatch`, `Proper & Compliant Disposal`, `Clean & Odorless Job`)
-  3. Problems → Solutions (`#solutions`) with 1-click `Book fix →` prefill
-  4. Easy 3-Step Process (`1. Call or Book Online → 2. On-Site Check → 3. Clean Service`)
-  5. **Our Recent Field Work (`#past-work`)**: Displays 3 random field photos (merging live published Firestore `pastWork` entries with bundled field photos), **auto-rotates every 3 minutes**, includes a subtle manual next-arrow button and **View All Past Work** link (`projects.html`).
-  6. **Why Choose A.M. Aliman vs. Brand X (`#why-us`)** comparison card
-  7. **Ultra-Simple Book Now (`#book-now`)**: 4 core fields (*Name*, *Phone #*, *Service*, *Location*) + collapsible optional schedule/property/landmark drawer, RA 10173 consent, honeypot, `sessionStorage` draft, and Live Dispatch Confirmation Card.
+  3. **Problems We Fix Fast (`#solutions`)**: High-contrast Problem (rose siren badge) → Our Solution (bright emerald check badge) rows with 1-click emerald `Book fix →` prefill buttons (redundant "Book" column label removed).
+  4. **Easy 3-Step Process (`#how-it-works`)**: `Call or Book Online → On-Site Check → Clean Service`.
+  5. **Recent Field Work (`#past-work`)**: Displays 3 random **real camera field photos only** (all legacy AI-generated `assets/field-*.png` placeholders removed from both `index.html` and `projects.html`, and filtered out when hydrating Firestore `pastWork`), **auto-rotates every 3 minutes**, with a manual next-arrow button and **View All Past Work** link (`projects.html`).
+  6. **Why Choose A.M. Aliman vs. Brand X (`#why-us`)**: Highlighted **Recommended** navy-and-emerald A.M. Aliman card (with direct `Book A.M. Aliman Now` CTA) contrasted against a vivid rose-red **High Risk** Brand X card.
+  7. **Direct Book Now Form (`#book-now`)**: All fields shown directly without a hidden dropdown (*Name*, *Phone #*, *Service*, *Location*, *Property Type*, *Preferred Date*, *Preferred Time*, optional *Email* & *Landmark*), RA 10173 consent, honeypot, `sessionStorage` draft, and Live Dispatch Confirmation Card.
 
 ---
 
