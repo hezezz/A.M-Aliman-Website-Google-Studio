@@ -161,6 +161,7 @@ const SHARED_AND_DOC_INPUT_IDS = [
   'bwRecOther',
   'bwRecFor',
   'bwRecQtnRef',
+  'bwCertTitle',
   'bwCertDate',
   'bwCertQty',
   'bwCertService',
@@ -1614,7 +1615,8 @@ function syncPaperwork(): void {
       .join('');
   }
 
-  // 4. Certificate of Siphoning sync
+  // 4. Certificate sync
+  setText('v-certTitle', inputVal('bwCertTitle').trim() || 'CERTIFICATE OF');
   setText('v-certDate', fmtDateDisplay(inputVal('bwCertDate') || inputVal('bwDate')));
   setText('v-certQty', inputVal('bwCertQty'));
   setText('v-certService', inputVal('bwCertService'));
@@ -1641,11 +1643,17 @@ function triggerPdfDownload(btn: HTMLButtonElement | null): void {
     window.print();
     return;
   }
+  const certTitleClean =
+    String(inputVal('bwCertTitle') || 'Certificate')
+      .replace(/[\\/:*?"<>|]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 60) || 'Certificate';
   const docSuffixes: Record<string, string> = {
     quotation: 'Quotation',
     accomplishment: 'Accomplishment Report',
     receipt: 'Acknowledgment Receipt',
-    certificate: 'Certificate of Siphoning',
+    certificate: certTitleClean,
   };
   const clientClean = String(inputVal('bwCompany') || 'Client')
     .replace(/[\\/:*?"<>|]/g, ' ')

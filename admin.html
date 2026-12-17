@@ -578,9 +578,14 @@ Work area turned over clean and safe</textarea>
               </div>
             </div>
 
-            <!-- 4. CERTIFICATE OF SIPHONING FIELDS -->
+            <!-- 4. CERTIFICATE FIELDS -->
             <div id="fields-certificate" class="doc-fields hidden pt-3 border-t border-slate-200/80 space-y-2.5">
               <p class="text-xs font-bold text-brand-800">Certificate Details</p>
+
+              <div>
+                <label for="bwCertTitle" class="block text-xs font-semibold text-brand-800 mb-1">Certificate Header</label>
+                <input id="bwCertTitle" type="text" value="CERTIFICATE OF " placeholder="e.g. CERTIFICATE OF SIPHONING / COMPLETION / DECLOGGING" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold uppercase focus:outline-none focus:border-brand-600">
+              </div>
 
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
@@ -623,7 +628,7 @@ Work area turned over clean and safe</textarea>
                 <button type="button" data-doc="quotation" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-800 text-white cursor-pointer">1. Quotation</button>
                 <button type="button" data-doc="accomplishment" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">2. Accomplishment Report</button>
                 <button type="button" data-doc="receipt" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">3. Acknowledgement Receipt</button>
-                <button type="button" data-doc="certificate" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">4. Certificate of Siphoning</button>
+                <button type="button" data-doc="certificate" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">4. Certificate</button>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button id="savePaperworkRecordBtn" type="button" class="px-3.5 py-2 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
@@ -945,7 +950,7 @@ Work area turned over clean and safe</textarea>
                     </div>
 
                     <div class="text-center pt-3 pb-2 space-y-1">
-                      <h2 class="font-display text-2xl font-extrabold tracking-[0.14em] text-brand-800">CERTIFICATE OF SIPHONING</h2>
+                      <h2 class="font-display text-2xl font-extrabold tracking-[0.14em] text-brand-800 uppercase v-certTitle">CERTIFICATE OF</h2>
                       <div class="doc-title-rule"></div>
                     </div>
 
