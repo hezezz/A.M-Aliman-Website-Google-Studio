@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var pref = null;
+      try { pref = localStorage.getItem('color-scheme'); } catch (e) {}
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      var mode = (pref === 'light' || pref === 'dark') ? pref : 'light dark';
+      if (meta) meta.setAttribute('content', mode);
+      var isDark = pref === 'dark' || (!pref && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+    })();
+  </script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -63,6 +75,7 @@
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -99,11 +112,14 @@
 
   <style>
     :root {
+      color-scheme: light dark;
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
       --sar: env(safe-area-inset-right, 0px);
     }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
     html {
       scroll-padding-top: calc(64px + var(--sat) + 24px);
     }
@@ -132,6 +148,11 @@
       min-width: 0;
       display: block;
       margin: 0;
+    }
+    /* Keep hidden anti-bot honeypot invisible even with appearance/display resets */
+    input.hidden,
+    input[type="text"].hidden {
+      display: none !important;
     }
 
     /* Solid High-Contrast Service Dropdown (100% legible on mobile & desktop) */
@@ -193,14 +214,223 @@
       will-change: transform;
     }
 
-    /* Past Work Smooth Fade */
-    #pastWorkShowcaseGrid {
-      transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Past Work Infinite Right-to-Left Marquee (calm, smooth, layered depth) */
+    @keyframes pwMarqueeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
     }
-    #pastWorkShowcaseGrid.is-fading {
-      opacity: 0;
-      transform: translateY(6px);
+    .pw-marquee-viewport {
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
     }
+    .pw-marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 1.25rem;
+      will-change: transform;
+      animation: pwMarqueeScroll 72s linear infinite;
+    }
+    .pw-marquee-card {
+      box-shadow: 0 2px 4px rgba(11, 37, 69, 0.05), 0 12px 28px -10px rgba(11, 37, 69, 0.18), 0 22px 42px -20px rgba(11, 37, 69, 0.15);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pw-marquee-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 10px rgba(11, 37, 69, 0.06), 0 20px 38px -12px rgba(11, 37, 69, 0.28), 0 0 0 1px rgba(16, 185, 129, 0.22);
+    }
+    .pw-marquee-viewport:hover .pw-marquee-track,
+    .pw-marquee-viewport:focus-within .pw-marquee-track,
+    .pw-marquee-viewport:active .pw-marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* =================================================================
+       Booking Section: Seamless Blended Square Grid + Subtle Ambient Glow
+       ================================================================= */
+    .booking-grid-section {
+      position: relative;
+      opacity: 1;
+      background-color: #e4eef8;
+      overflow: hidden;
+    }
+    .booking-grid-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(11, 37, 69, 0.085) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(11, 37, 69, 0.085) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 56px, #000 148px, #000 calc(100% - 56px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 56px, #000 148px, #000 calc(100% - 56px), transparent 100%);
+      opacity: 1;
+    }
+    .booking-grid-section::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, #f2f7fc 0%, rgba(242, 247, 252, 0.6) 52px, rgba(242, 247, 252, 0) 144px),
+        radial-gradient(640px 420px at 78% 26%, rgba(14, 165, 233, 0.16), transparent 68%),
+        radial-gradient(560px 400px at 18% 76%, rgba(16, 185, 129, 0.14), transparent 68%);
+    }
+    html.dark .booking-grid-section {
+      background-color: #08182d;
+    }
+    html.dark .booking-grid-section::before {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.11) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 56px, #000 148px, #000 calc(100% - 64px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 56px, #000 148px, #000 calc(100% - 64px), transparent 100%);
+      opacity: 1;
+    }
+    html.dark .booking-grid-section::after {
+      background:
+        linear-gradient(to bottom, #061120 0%, rgba(6, 17, 32, 0.6) 52px, rgba(6, 17, 32, 0) 144px),
+        linear-gradient(to top, #040d1a 0%, rgba(4, 13, 26, 0) 76px),
+        radial-gradient(660px 440px at 78% 28%, rgba(14, 165, 233, 0.18), transparent 68%),
+        radial-gradient(560px 420px at 18% 78%, rgba(16, 185, 129, 0.14), transparent 68%);
+    }
+    .booking-grid-section > *:not(.sr-only) {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* =================================================================
+       Cohesive Deep-Navy Dark Mode (html.dark — WCAG-safe states)
+       ================================================================= */
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #061120; color: #e2e8f0; }
+    html.dark nav { background-color: rgba(9, 24, 44, 0.96); border-color: #1c3554; }
+    html.dark #mobileDrawer { background-color: #0b1c33; border-color: #1c3554; }
+    html.dark #navPillRail { background-color: #0f2744; border-color: #1f3f66; color: #cbd5e1; }
+    html.dark #navPillIndicator { background-color: #1f446e; border-color: #346094; }
+    html.dark #navPillRail a[data-nav-pill].text-brand-900 { color: #ffffff !important; }
+    html.dark .tile,
+    html.dark .card,
+    html.dark .pw-marquee-card {
+      background-color: #0d2038;
+      border-color: #1d3a5c;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 14px 30px -14px rgba(0, 0, 0, 0.5);
+    }
+    html.dark .pw-marquee-card:hover {
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), 0 20px 38px -12px rgba(14, 165, 233, 0.2), 0 0 0 1px rgba(56, 189, 248, 0.32);
+    }
+    html.dark .keycap {
+      color: #e0f2fe;
+      background: linear-gradient(180deg, #163354 0%, #0d223b 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(148, 163, 184, 0.18), 0 8px 16px -8px rgba(0, 0, 0, 0.6);
+    }
+    html.dark .pill-dropdown-panel,
+    html.dark #appearanceMenuPanel {
+      background-color: #0d2038;
+      border-color: #214168;
+      box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(56, 189, 248, 0.16);
+    }
+    html.dark #appearanceMenuPanel a:hover,
+    html.dark #appearanceMenuPanel a:focus-visible,
+    html.dark #appearanceMenuPanel a:active {
+      background-color: #17365b !important;
+      color: #ffffff !important;
+    }
+    html.dark #appearanceMenuPanel a:hover svg,
+    html.dark #appearanceMenuPanel a:focus-visible svg,
+    html.dark #appearanceMenuPanel a:active svg {
+      color: #e2e8f0 !important;
+    }
+    html.dark .pill-option { background-color: #0d2038; color: #e2e8f0; }
+    html.dark .pill-option:hover,
+    html.dark .pill-option:active,
+    html.dark .pill-option:focus-visible { background-color: #17365b; color: #ffffff; }
+    html.dark .pill-option.active-opt { background-color: rgba(16, 185, 129, 0.22); color: #f8fafc; }
+    html.dark .bg-white { background-color: #0d2038 !important; }
+    html.dark .bg-slate-50 { background-color: #0a192e !important; }
+    html.dark .bg-slate-100 { background-color: #112945 !important; }
+    html.dark .bg-slate-200 { background-color: #173457 !important; }
+    html.dark .bg-sky-50 { background-color: #0f2c4c !important; }
+    html.dark .bg-brand-800 { background-color: #123156 !important; }
+    html.dark .bg-brand-800\/40 { background-color: rgba(148, 163, 184, 0.45) !important; }
+    html.dark .bg-rose-50\/40 { background-color: rgba(136, 19, 55, 0.18) !important; }
+    html.dark .bg-rose-100,
+    html.dark .bg-rose-100\/80 { background-color: rgba(190, 18, 60, 0.26) !important; }
+    html.dark .bg-amber-50 { background-color: rgba(120, 53, 15, 0.3) !important; }
+    html.dark .bg-red-50 { background-color: rgba(127, 29, 29, 0.3) !important; }
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/90,
+    html.dark .border-slate-300 { border-color: #224064 !important; }
+    html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1d3a5c !important; }
+    html.dark .border-rose-200 { border-color: rgba(251, 113, 133, 0.35) !important; }
+    html.dark .border-rose-300 { border-color: rgba(251, 113, 133, 0.42) !important; }
+    html.dark .border-amber-200 { border-color: rgba(251, 191, 36, 0.38) !important; }
+    html.dark .border-red-200 { border-color: rgba(248, 113, 113, 0.38) !important; }
+    html.dark .text-brand-800,
+    html.dark .text-brand-900,
+    html.dark .text-slate-900 { color: #f1f5f9 !important; }
+    html.dark .text-brand-700 { color: #7dd3fc !important; }
+    html.dark .text-slate-800,
+    html.dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark .text-slate-600,
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 { color: #94a3b8 !important; }
+    html.dark .text-rose-600 { color: #fb7185 !important; }
+    html.dark .text-rose-700 { color: #fda4af !important; }
+    html.dark .text-emerald-600,
+    html.dark .text-emerald-700,
+    html.dark .text-green-600 { color: #34d399 !important; }
+    html.dark .text-amber-700 { color: #fcd34d !important; }
+    html.dark .text-red-700 { color: #fca5a5 !important; }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-50:active,
+    html.dark .hover\:bg-slate-50:focus-visible { background-color: #153152 !important; color: #ffffff !important; }
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-100:active,
+    html.dark .hover\:bg-slate-100:focus-visible { background-color: #1a3a61 !important; color: #f8fafc !important; }
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-slate-200:active,
+    html.dark .hover\:bg-slate-200:focus-visible { background-color: #21456f !important; color: #ffffff !important; }
+    html.dark .hover\:bg-sky-50:hover,
+    html.dark .hover\:bg-sky-50:active,
+    html.dark .hover\:bg-sky-50:focus-visible { background-color: #153459 !important; color: #ffffff !important; }
+    html.dark .hover\:bg-sky-50\/40:hover { background-color: rgba(21, 52, 89, 0.55) !important; }
+    html.dark .hover\:bg-emerald-50:hover,
+    html.dark .hover\:bg-emerald-50:active,
+    html.dark .hover\:bg-emerald-50:focus-visible { background-color: rgba(16, 185, 129, 0.16) !important; }
+    html.dark .hover\:bg-brand-800:hover,
+    html.dark .hover\:bg-brand-800:active { background-color: #1c4470 !important; color: #ffffff !important; }
+    html.dark .hover\:bg-brand-900:hover,
+    html.dark .hover\:bg-brand-900:active { background-color: #235287 !important; color: #ffffff !important; }
+    html.dark .hover\:text-brand-900:hover,
+    html.dark .hover\:text-brand-900:focus-visible,
+    html.dark .hover\:text-slate-800:hover { color: #ffffff !important; }
+    html.dark .hover\:text-emerald-800:hover { color: #6ee7b7 !important; }
+    html.dark .hover\:border-brand-800:hover { border-color: #38bdf8 !important; }
+    html.dark button:focus-visible,
+    html.dark a:focus-visible,
+    html.dark input:focus-visible,
+    html.dark select:focus-visible { outline-color: #38bdf8; }
+    html.dark input,
+    html.dark select,
+    html.dark textarea { background-color: #081629 !important; color: #f1f5f9 !important; border-color: #264870 !important; }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder { color: #64748b !important; }
+    html.dark #hotlineModalCard { background-color: #0d2038 !important; border-color: #224064 !important; color: #f1f5f9 !important; }
+    html.dark .hero-zoom-btn {
+      background-color: rgba(9, 24, 44, 0.88) !important;
+      color: #f1f5f9 !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+    }
+    html.dark .theme-seg-btn:hover:not(.is-active) { background-color: rgba(255, 255, 255, 0.08) !important; color: #f1f5f9 !important; }
+    html.dark .theme-seg-btn.is-active { background-color: #1f446e !important; color: #ffffff !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+    .theme-seg-btn.is-active { background-color: #ffffff; color: #0b2545; box-shadow: 0 1px 3px rgba(11, 37, 69, 0.14); }
+    #appearanceMenuPanel.hidden { display: none; }
 
     /* Solid White Mobile Drawer */
     #mobileDrawer {
@@ -228,10 +458,18 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .pill-dropdown-panel, .ios-spring, .thumb-btn, #mobileDrawer, #navPillIndicator, .hero-collage-card, #pastWorkShowcaseGrid {
+      .pill-dropdown-panel, .ios-spring, .thumb-btn, #mobileDrawer, #navPillIndicator, .hero-collage-card, .pw-marquee-track, .pw-marquee-card {
         animation: none !important;
         transition: none !important;
         transform: none !important;
+      }
+      .pw-marquee-viewport {
+        overflow-x: auto;
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+      .pw-marquee-dup {
+        display: none;
       }
     }
   </style>
@@ -240,8 +478,7 @@
   <script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="assets/motion.js" defer></script>
 </head>
-<body class="bg-paper text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
-
+<body class="bg-paper text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200">
   <!-- TOP BAR: Solid White Mobile-First & Desktop Navigation -->
   <nav class="bg-white sticky top-0 z-50 border-b border-slate-200 shadow-sm safe-top-header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -252,22 +489,63 @@
           <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-brand-900 whitespace-nowrap">A.M. Aliman</span>
         </a>
 
-        <!-- Zone 2: Desktop Sliding Pill Nav -->
-        <div id="navPillRail" class="hidden lg:flex relative items-center p-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-600 whitespace-nowrap">
-          <span id="navPillIndicator" class="absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-sm border border-slate-200/80 pointer-events-none transition-all duration-[360ms]" style="transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); opacity: 0;"></span>
-          <a href="#solutions" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors whitespace-nowrap shrink-0">Services</a>
-          <a href="#how-it-works" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors whitespace-nowrap shrink-0">How It Works</a>
-          <a href="#past-work" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors whitespace-nowrap shrink-0">Past Work</a>
-          <a href="#why-us" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors whitespace-nowrap shrink-0">Why Us</a>
-          <a href="#book-now" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-800 transition-colors whitespace-nowrap shrink-0">Book Now</a>
+        <!-- Zone 2: Desktop Segmented Sliding Pill Nav -->
+        <div id="navPillRail" class="hidden lg:flex relative items-center p-1 rounded-full bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-600 whitespace-nowrap">
+          <span id="navPillIndicator" class="absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-sm border border-slate-200/90 pointer-events-none transition-all duration-[280ms]" style="transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); opacity: 0;"></span>
+          <a href="#solutions" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-900 transition-colors duration-150 whitespace-nowrap shrink-0">Services</a>
+          <a href="#how-it-works" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-900 transition-colors duration-150 whitespace-nowrap shrink-0">How It Works</a>
+          <a href="#past-work" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-900 transition-colors duration-150 whitespace-nowrap shrink-0">Past Work</a>
+          <a href="#why-us" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-900 transition-colors duration-150 whitespace-nowrap shrink-0">Why Us</a>
+          <a href="#book-now" data-nav-pill class="relative z-10 px-3.5 py-1.5 rounded-full hover:text-brand-900 transition-colors duration-150 whitespace-nowrap shrink-0">Book Now</a>
         </div>
 
-        <!-- Zone 3: Call CTA + Solid Mobile Menu Trigger -->
-        <div class="flex items-center gap-2 shrink-0">
-          <a href="tel:09499777000" class="ios-spring inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 whitespace-nowrap shrink-0 shadow-sm">
+        <!-- Zone 3: Call CTA + Desktop Appearance Pop-up Menu + Solid Mobile Menu Trigger -->
+        <div class="relative flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openHotlineModal()" class="ios-spring inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 whitespace-nowrap shrink-0 shadow-sm cursor-pointer">
             <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
             <span>Call 24/7</span>
-          </a>
+          </button>
+
+          <!-- Desktop Upper-Right Pop-up Menu (Light / Dark / Auto + Quick Links) -->
+          <div class="hidden lg:block relative">
+            <button
+              id="appearanceMenuBtn"
+              type="button"
+              aria-label="Open display and quick menu"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="ios-spring w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-brand-900 flex items-center justify-center active:scale-95 cursor-pointer"
+            >
+              <i id="appearanceMenuIcon" data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </button>
+            <div id="appearanceMenuPanel" role="menu" class="hidden absolute right-0 top-full mt-2 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl p-3 space-y-2.5 z-50">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1 mb-1.5">Appearance</p>
+                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="group" aria-label="Color theme">
+                  <button type="button" data-theme-choice="light" class="theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer transition-all">
+                    <i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>
+                  </button>
+                  <button type="button" data-theme-choice="dark" class="theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer transition-all">
+                    <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>
+                  </button>
+                  <button type="button" data-theme-choice="auto" class="theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer transition-all">
+                    <i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>Auto</span>
+                  </button>
+                </div>
+              </div>
+              <div class="border-t border-slate-200 pt-2 space-y-0.5 text-xs font-semibold">
+                <a href="projects.html" role="menuitem" class="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-50 text-brand-900">
+                  <span>All Past Work</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                </a>
+                <a href="privacy.html" role="menuitem" class="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-50 text-brand-900">
+                  <span>Privacy &amp; Terms</span>
+                  <i data-lucide="shield" class="w-3.5 h-3.5 text-slate-400"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
           <button id="mobileMenuToggle" type="button" class="lg:hidden ios-spring w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-brand-900 active:scale-95 flex items-center justify-center shrink-0" aria-label="Toggle menu" aria-expanded="false">
             <i id="menuIconOpen" data-lucide="menu" class="w-5 h-5 transition-transform duration-200"></i>
           </button>
@@ -294,15 +572,29 @@
           <span>Why Choose Us</span>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
         </a>
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <span class="text-xs font-bold text-brand-900">Appearance</span>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="group" aria-label="Color theme">
+            <button type="button" data-theme-choice="light" class="theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>
+            </button>
+            <button type="button" data-theme-choice="dark" class="theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>
+            </button>
+            <button type="button" data-theme-choice="auto" class="theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
+              <i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>Auto</span>
+            </button>
+          </div>
+        </div>
         <div class="pt-1 grid grid-cols-2 gap-2">
           <a href="#book-now" class="mobile-item thumb-btn flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-sm font-bold">
             <i data-lucide="calendar-check" class="w-4 h-4"></i>
             <span>Book Now</span>
           </a>
-          <a href="tel:09499777000" class="mobile-item thumb-btn flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">
+          <button type="button" onclick="setDrawerOpen(false);openHotlineModal();" class="mobile-item thumb-btn flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer">
             <i data-lucide="phone-call" class="w-4 h-4"></i>
             <span>Call Now</span>
-          </a>
+          </button>
         </div>
       </div>
     </div>
@@ -353,10 +645,10 @@
             <i data-lucide="calendar-check" class="w-4 h-4"></i>
             <span>Book Dispatch Now</span>
           </a>
-          <a href="tel:09499777000" class="thumb-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm bg-white hover:bg-sky-50 border border-slate-300 active:scale-95 text-brand-800 whitespace-nowrap shrink-0">
+          <button type="button" onclick="openHotlineModal()" class="thumb-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm bg-white hover:bg-sky-50 border border-slate-300 active:scale-95 text-brand-800 whitespace-nowrap shrink-0 cursor-pointer shadow-sm">
             <i data-lucide="phone-call" class="w-4 h-4 text-emerald-600"></i>
             <span class="tabular-nums">0949-977-7000</span>
-          </a>
+          </button>
         </div>
 
         <p data-anim class="mt-3 text-xs font-medium text-slate-500">
@@ -386,9 +678,8 @@
                 class="w-full h-auto block object-cover select-none group-hover:scale-[1.015] transition-transform duration-300"
               >
             </picture>
-            <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-950/85 text-white text-[11px] font-semibold border border-white/20">
+            <span class="hero-zoom-btn absolute bottom-10 right-2.5 w-8 h-8 inline-flex items-center justify-center rounded-full bg-white/90 text-brand-900 shadow-sm border border-slate-200" aria-hidden="true">
               <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-              <span>Zoom</span>
             </span>
           </button>
         </div>
@@ -642,27 +933,17 @@
   <!-- ===================================================================== -->
   <section id="past-work" class="py-8 sm:py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-end justify-between gap-3">
-        <div>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-brand-800 tracking-tight">
-            Recent Field Work
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Real photos from NCR &amp; CALABARZON jobs.</p>
-        </div>
-
-        <button
-          type="button"
-          id="nextPastWorkBtn"
-          aria-label="Show 3 more random field work photos"
-          title="Next 3 field photos"
-          class="ios-spring w-10 h-10 rounded-full bg-white hover:bg-brand-800 text-brand-800 hover:text-white border border-slate-300 shadow-sm flex items-center justify-center active:scale-90 cursor-pointer shrink-0"
-        >
-          <i data-lucide="chevron-right" class="w-5 h-5"></i>
-        </button>
+      <div>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-brand-800 tracking-tight">
+          Recent Field Work
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Real photos from NCR &amp; CALABARZON jobs.</p>
       </div>
 
-      <div id="pastWorkShowcaseGrid" class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- Populated from live Firestore pastWork + authentic bundled field photos -->
+      <div id="pastWorkViewport" class="pw-marquee-viewport mt-3 py-7 -my-2" role="region" aria-label="Recent field work scrolling gallery">
+        <div id="pastWorkShowcaseGrid" class="pw-marquee-track">
+          <!-- Populated as seamless infinite right-to-left loop from Firestore + bundled photos -->
+        </div>
       </div>
 
       <div class="mt-6 text-center">
@@ -775,7 +1056,7 @@
   <!-- ===================================================================== -->
   <!-- 7. BOOK NOW SECTION (Mobile-First Form First + Visible Schedule)      -->
   <!-- ===================================================================== -->
-  <section id="book-now" class="scroll-mt-24 py-8 sm:py-14">
+  <section id="book-now" class="booking-grid-section scroll-mt-24 py-10 sm:py-16">
     <div id="stage-intake" class="sr-only" aria-hidden="true"></div>
     <div id="stage-calendar" class="sr-only" aria-hidden="true"></div>
     <div id="coverage" class="sr-only" aria-hidden="true"></div>
@@ -1029,10 +1310,10 @@
   <!-- SOLID WHITE MOBILE STICKY QUICK-ACTION BAR (Phone-first thumb access) -->
   <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-6px_20px_rgba(11,37,69,0.10)] px-3 pt-2.5" style="padding-bottom: calc(0.65rem + var(--sab));">
     <div class="grid grid-cols-2 gap-2.5 max-w-md mx-auto">
-      <a href="tel:09499777000" class="thumb-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold active:scale-95">
+      <button type="button" onclick="openHotlineModal()" class="thumb-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold active:scale-95 cursor-pointer">
         <i data-lucide="phone-call" class="w-4 h-4"></i>
         <span>Call 24/7</span>
-      </a>
+      </button>
       <a href="#book-now" class="thumb-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-sm font-bold active:scale-95">
         <i data-lucide="calendar-check" class="w-4 h-4"></i>
         <span>Book Now</span>
@@ -1054,35 +1335,35 @@
   </div>
 
   <!-- 24/7 DISPATCH HOTLINE MODAL -->
-  <div id="hotlineCallModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-200" role="dialog" aria-modal="true" aria-labelledby="hotlineModalTitle" onclick="if(event.target===this)closeHotlineModal()">
-    <div class="relative w-full max-w-sm rounded-3xl bg-[#1c1c1e]/95 border border-white/15 backdrop-blur-2xl p-5 sm:p-6 text-white shadow-2xl transform scale-95 transition-all duration-200" id="hotlineModalCard">
-      <button type="button" onclick="closeHotlineModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white cursor-pointer" aria-label="Close dialog">
+  <div id="hotlineCallModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-200" role="dialog" aria-modal="true" aria-labelledby="hotlineModalTitle" onclick="if(event.target===this)closeHotlineModal()">
+    <div class="relative w-full max-w-sm rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 text-slate-900 shadow-2xl transform scale-95 transition-all duration-200" id="hotlineModalCard">
+      <button type="button" onclick="closeHotlineModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer" aria-label="Close dialog">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
       <div class="mb-4 pr-8">
-        <h3 id="hotlineModalTitle" class="text-base font-bold text-white leading-tight">24/7 Emergency Dispatch</h3>
-        <p class="text-xs text-slate-400 mt-0.5">Metro Manila &amp; CALABARZON</p>
+        <h3 id="hotlineModalTitle" class="font-display text-base font-extrabold text-brand-800 leading-tight">24/7 Dispatch Hotline</h3>
+        <p class="text-xs text-slate-500 mt-0.5">NCR &amp; CALABARZON</p>
       </div>
-      <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 mb-3 text-center">
-        <p class="text-xs text-slate-400 mb-0.5">Globe, Viber &amp; WhatsApp</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-3.5 text-center">
+        <p class="text-xs text-slate-500 mb-0.5">Smart (Owner Direct)</p>
         <div class="flex items-center justify-center gap-2 mt-1">
-          <span class="text-2xl font-bold text-white tabular-nums">0955-116-8000</span>
-          <button type="button" onclick="copyHotlineNumber('09551168000', this)" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white text-xs flex items-center gap-1 cursor-pointer" title="Copy Number">
+          <span class="text-2xl font-bold text-brand-900 tabular-nums">0949-977-7000</span>
+          <button type="button" onclick="copyHotlineNumber('09499777000', this)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center gap-1 cursor-pointer" title="Copy Number">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span class="copy-lbl text-[10px]">Copy</span>
+            <span class="copy-lbl text-[11px] font-medium">Copy</span>
           </button>
         </div>
       </div>
-      <div class="space-y-2.5">
-        <a href="tel:09551168000" class="ios-spring w-full py-3 px-4 rounded-full text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 flex items-center justify-center gap-2">
+      <div class="space-y-2">
+        <a href="tel:09499777000" class="ios-spring w-full py-3 px-4 rounded-full text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 flex items-center justify-center gap-2 shadow-sm">
           <i data-lucide="phone-call" class="w-4 h-4"></i>
-          <span>Call Globe (0955-116-8000)</span>
-        </a>
-        <a href="tel:09499777000" class="ios-spring w-full py-3 px-4 rounded-full text-sm font-semibold bg-white/10 hover:bg-white/16 text-white border border-white/10 active:scale-95 flex items-center justify-center gap-2">
-          <i data-lucide="phone" class="w-4 h-4"></i>
           <span>Call Smart (0949-977-7000)</span>
         </a>
-        <a href="https://wa.me/639551168000" target="_blank" rel="noopener noreferrer" class="ios-spring w-full py-2.5 px-4 rounded-full text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center justify-center gap-1.5">
+        <a href="tel:09551168000" class="ios-spring w-full py-3 px-4 rounded-full text-sm font-semibold bg-white hover:bg-sky-50 text-brand-800 border border-slate-300 active:scale-95 flex items-center justify-center gap-2">
+          <i data-lucide="phone" class="w-4 h-4 text-emerald-600"></i>
+          <span>Call Globe / Viber (0955-116-8000)</span>
+        </a>
+        <a href="https://wa.me/639551168000" target="_blank" rel="noopener noreferrer" class="ios-spring w-full py-2 px-4 rounded-full text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 flex items-center justify-center gap-1.5">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
           <span>Message on WhatsApp</span>
         </a>
@@ -1109,8 +1390,9 @@
 
     const navPillRail = document.getElementById('navPillRail');
     const navPillIndicator = document.getElementById('navPillIndicator');
-    const navPillLinks = document.querySelectorAll('[data-nav-pill]');
+    const navPillLinks = Array.from(document.querySelectorAll('[data-nav-pill]'));
     let activeNavLink = navPillLinks[0] || null;
+    let spyLockUntil = 0;
     function moveNavPill(linkEl) {
       if (!navPillRail || !navPillIndicator || !linkEl) return;
       const railRect = navPillRail.getBoundingClientRect();
@@ -1119,16 +1401,46 @@
       navPillIndicator.style.width = linkRect.width + 'px';
       navPillIndicator.style.transform = `translateX(${linkRect.left - railRect.left}px)`;
       navPillIndicator.style.opacity = '1';
-      navPillLinks.forEach(a => a.classList.toggle('text-brand-900', a === linkEl));
+      navPillLinks.forEach(a => {
+        const isActive = a === linkEl;
+        a.classList.toggle('text-brand-900', isActive);
+        a.classList.toggle('hover:text-brand-900', !isActive);
+      });
     }
     if (navPillRail && navPillLinks.length) {
       navPillLinks.forEach(link => {
         link.addEventListener('mouseenter', () => moveNavPill(link));
-        link.addEventListener('click', () => { activeNavLink = link; moveNavPill(link); });
+        link.addEventListener('click', () => {
+          activeNavLink = link;
+          spyLockUntil = Date.now() + 900;
+          moveNavPill(link);
+        });
       });
       navPillRail.addEventListener('mouseleave', () => { if (activeNavLink) moveNavPill(activeNavLink); });
+      requestAnimationFrame(() => moveNavPill(activeNavLink));
       window.addEventListener('load', () => moveNavPill(activeNavLink));
       window.addEventListener('resize', () => { if (activeNavLink) moveNavPill(activeNavLink); });
+
+      // ScrollSpy: slide pill smoothly to follow the section currently in view
+      if ('IntersectionObserver' in window) {
+        const spyMap = new Map();
+        navPillLinks.forEach(link => {
+          const id = (link.getAttribute('href') || '').replace('#', '');
+          const sec = id ? document.getElementById(id) : null;
+          if (sec) spyMap.set(sec, link);
+        });
+        const spyObserver = new IntersectionObserver((entries) => {
+          if (Date.now() < spyLockUntil) return;
+          const visible = entries
+            .filter(e => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible && spyMap.has(visible.target)) {
+            activeNavLink = spyMap.get(visible.target);
+            moveNavPill(activeNavLink);
+          }
+        }, { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] });
+        spyMap.forEach((_, sec) => spyObserver.observe(sec));
+      }
     }
 
     /* --- 2. Interactive Hero Collage (Gentle 3D Tilt + Zoom Lightbox) --- */
@@ -1187,58 +1499,34 @@
         .replace(/'/g, '&#39;');
     }
 
-    function pickRandomThree(pool) {
-      const fresh = pool.filter(item => !lastShownUrls.has(item.photoUrl));
-      const source = fresh.length >= 3 ? [...fresh] : [...pool];
-      for (let i = source.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [source[i], source[j]] = [source[j], source[i]];
-      }
-      const selected = source.slice(0, 3);
-      lastShownUrls = new Set(selected.map(s => s.photoUrl));
-      return selected;
+    function buildPastWorkCard(item, isDuplicate) {
+      return `
+        <a href="projects.html"${isDuplicate ? ' aria-hidden="true" tabindex="-1"' : ''} class="${isDuplicate ? 'pw-marquee-dup ' : ''}pw-marquee-card rounded-2xl overflow-hidden w-[270px] sm:w-[320px] lg:w-[360px] shrink-0 flex flex-col group border border-slate-200/80 bg-white">
+          <div class="aspect-[4/3] w-full overflow-hidden bg-slate-200">
+            <img src="${escHtml(item.photoUrl)}" loading="lazy" referrerpolicy="no-referrer" alt="${isDuplicate ? '' : escHtml(item.title)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+          </div>
+          <div class="p-4 flex flex-col justify-center">
+            <p class="text-[11px] font-semibold text-brand-700 truncate">${escHtml(item.category)} &middot; ${escHtml(item.location)}</p>
+            <h3 class="font-display font-bold text-sm sm:text-base text-brand-800 mt-0.5 truncate">${escHtml(item.title)}</h3>
+          </div>
+        </a>
+      `;
     }
 
-    function renderPastWorkShowcase(animate) {
-      const grid = document.getElementById('pastWorkShowcaseGrid');
-      if (!grid) return;
-
-      const doPaint = () => {
-        const picks = pickRandomThree(pastWorkPool);
-        grid.innerHTML = picks.map(item => `
-          <a href="projects.html" class="card card-flush tile-link h-full flex flex-col group border border-slate-200/80">
-            <div class="aspect-[4/3] w-full overflow-hidden bg-slate-200">
-              <img src="${escHtml(item.photoUrl)}" loading="lazy" referrerpolicy="no-referrer" alt="${escHtml(item.title)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">
-            </div>
-            <div class="p-4 flex flex-col justify-center">
-              <p class="text-[11px] font-semibold text-brand-700 truncate">${escHtml(item.category)} &middot; ${escHtml(item.location)}</p>
-              <h3 class="font-display font-bold text-sm sm:text-base text-brand-800 mt-0.5 truncate">${escHtml(item.title)}</h3>
-            </div>
-          </a>
-        `).join('');
-        grid.classList.remove('is-fading');
-      };
-
-      if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        grid.classList.add('is-fading');
-        setTimeout(doPaint, 220);
-      } else {
-        doPaint();
-      }
+    function renderPastWorkShowcase() {
+      const track = document.getElementById('pastWorkShowcaseGrid');
+      if (!track) return;
+      const primaries = pastWorkPool.map(item => buildPastWorkCard(item, false)).join('');
+      const duplicates = pastWorkPool.map(item => buildPastWorkCard(item, true)).join('');
+      track.innerHTML = primaries + duplicates;
+      track.style.animationDuration = Math.max(60, pastWorkPool.length * 6.5) + 's';
     }
 
     function startPastWorkAutoRotate() {
-      if (pastWorkTimer) clearInterval(pastWorkTimer);
-      pastWorkTimer = setInterval(() => renderPastWorkShowcase(true), 180000);
+      // Handled continuously via CSS marquee animation (pwMarqueeScroll)
     }
 
-    renderPastWorkShowcase(false);
-    startPastWorkAutoRotate();
-
-    document.getElementById('nextPastWorkBtn')?.addEventListener('click', () => {
-      renderPastWorkShowcase(true);
-      startPastWorkAutoRotate();
-    });
+    renderPastWorkShowcase();
 
     // Lazy-load 640KB Firebase SDK only when needed (near #past-work / #book-now, form focus, or submit)
     let firebaseReadyPromise = null;
@@ -1257,6 +1545,7 @@
                 if (realRemote.length > 0) {
                   const seen = new Set(realRemote.map(r => r.photoUrl));
                   pastWorkPool = [...realRemote, ...BUNDLED_PAST_WORK.filter(b => !seen.has(b.photoUrl))];
+                  renderPastWorkShowcase();
                 }
               }).catch(() => {});
             }
@@ -1501,8 +1790,22 @@
           .then(() => {
             lastFailedBookingPayload = null;
             clearBookingDraft();
-            statusEl.textContent = `Ticket #${payload.ticketId} saved securely • Team dispatch notified`;
+            statusEl.textContent = `Ticket #${payload.ticketId} saved to Dispatch Dashboard • Sending email alert…`;
             if (retryBtn) retryBtn.classList.add('hidden');
+            return fetch('/api/notify-booking', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...payload, website: '' }),
+            })
+              .then((r) => r.json().catch(() => ({ ok: false })))
+              .then((res) => {
+                statusEl.textContent = res && res.ok
+                  ? `Ticket #${payload.ticketId} saved & team notified by email`
+                  : `Ticket #${payload.ticketId} saved to Dispatch Dashboard • Tap WhatsApp or Call for fastest response`;
+              })
+              .catch(() => {
+                statusEl.textContent = `Ticket #${payload.ticketId} saved to Dispatch Dashboard • Tap WhatsApp or Call for fastest response`;
+              });
           })
           .catch(() => {
             lastFailedBookingPayload = payload;
@@ -1616,7 +1919,63 @@
       smoothScrollTo('stage-confirmation');
     }
 
-    /* --- 6. Hotline Modal & Global Escape --- */
+    /* --- 6. Appearance Menu (Light / Dark / Auto) --- */
+    const appearanceBtn = document.getElementById('appearanceMenuBtn');
+    const appearancePanel = document.getElementById('appearanceMenuPanel');
+    function setAppearanceMenuOpen(open) {
+      if (!appearancePanel || !appearanceBtn) return;
+      appearancePanel.classList.toggle('hidden', !open);
+      appearanceBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    appearanceBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAppearanceMenuOpen(appearancePanel.classList.contains('hidden'));
+    });
+    document.addEventListener('click', (e) => {
+      if (appearancePanel && !appearancePanel.classList.contains('hidden') && !appearancePanel.contains(e.target) && !appearanceBtn.contains(e.target)) {
+        setAppearanceMenuOpen(false);
+      }
+    });
+
+    const mqlDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function getStoredTheme() {
+      try {
+        const v = localStorage.getItem('color-scheme');
+        return (v === 'light' || v === 'dark') ? v : 'auto';
+      } catch (e) {
+        return 'auto';
+      }
+    }
+    function applyTheme(mode, persist) {
+      const normalized = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', normalized === 'auto' ? 'light dark' : normalized);
+      const useDark = normalized === 'dark' || (normalized === 'auto' && Boolean(mqlDark && mqlDark.matches));
+      document.documentElement.classList.toggle('dark', useDark);
+      document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+        const active = btn.getAttribute('data-theme-choice') === normalized;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (persist) {
+        try {
+          if (normalized === 'auto') localStorage.removeItem('color-scheme');
+          else localStorage.setItem('color-scheme', normalized);
+        } catch (e) {}
+      }
+    }
+    document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice'), true));
+    });
+    mqlDark?.addEventListener('change', () => {
+      if (getStoredTheme() === 'auto') applyTheme('auto', false);
+    });
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'color-scheme') applyTheme(getStoredTheme(), false);
+    });
+    applyTheme(getStoredTheme(), false);
+
+    /* --- 7. Hotline Modal & Global Escape --- */
     function openHotlineModal() {
       const modal = document.getElementById('hotlineCallModal');
       const card = document.getElementById('hotlineModalCard');
@@ -1652,6 +2011,7 @@
       if (e.key === 'Escape') {
         closeAllPillMenus();
         setDrawerOpen(false);
+        setAppearanceMenuOpen(false);
         closeHotlineModal();
         closeCollageLightbox();
       }

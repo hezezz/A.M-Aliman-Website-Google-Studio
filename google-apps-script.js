@@ -1,6 +1,6 @@
 var OWNER_EMAIL = 'adrianaliman86@gmail.com';
 var SOCIAL_MEDIA_EMAIL = 'nuevahezekiah00@gmail.com';
-var BUSINESS_EMAIL = 'amalimanservices@gmail.com';
+var BUSINESS_EMAIL = 'amalimansiphoning@gmail.com';
 
 // Prevent HTML/XSS injection in Gmail notifications
 function escapeHtml(str) {

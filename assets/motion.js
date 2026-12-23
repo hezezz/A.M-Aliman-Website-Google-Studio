@@ -9,7 +9,7 @@
 
   var intro = document.querySelectorAll('[data-anim]');
   if (intro.length) {
-    gsap.from(intro, { y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07, clearProps: 'transform,opacity' });
+    gsap.from(intro, { y: 12, opacity: 0, duration: 0.42, ease: 'power2.out', stagger: 0.035, clearProps: 'transform,opacity' });
   }
 
   var ST = window.ScrollTrigger;
@@ -17,7 +17,22 @@
   gsap.registerPlugin(ST);
 
   function skip(el) {
-    return el.closest('#stage-landing') || el.closest('#stage-confirmation') || el.closest('[data-anim]') || el.closest('.hidden');
+    return el.closest('#stage-landing') || el.closest('#stage-confirmation') || el.closest('[data-anim]') || el.closest('.hidden') || el.closest('.pw-marquee-track');
+  }
+
+  // Subtle parallax glide on hero banner collage while scrolling down
+  var collageStage = document.getElementById('heroCollageStage');
+  if (collageStage) {
+    gsap.to(collageStage, {
+      y: -14,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#stage-landing',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 0.4
+      }
+    });
   }
 
   var items = [];
@@ -31,12 +46,19 @@
   });
   if (!items.length) return;
 
-  gsap.set(items, { opacity: 0, y: 28 });
+  gsap.set(items, { opacity: 0, y: 18 });
   ST.batch(items, {
     start: 'top 92%',
     once: true,
     onEnter: function (batch) {
-      gsap.to(batch, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07, clearProps: 'transform,opacity' });
+      gsap.to(batch, {
+        opacity: 1,
+        y: 0,
+        duration: 0.48,
+        ease: 'power2.out',
+        stagger: 0.05,
+        clearProps: 'transform,opacity'
+      });
     }
   });
   window.addEventListener('load', function () { ST.refresh(); });
