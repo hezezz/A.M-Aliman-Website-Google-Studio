@@ -668,13 +668,13 @@
       position: fixed;
       top: calc(64px + var(--sat));
       bottom: 0;
-      left: 0;
+      left: -6px;
       width: 132px;
       z-index: 1;
       pointer-events: none;
       user-select: none;
       overflow: hidden;
-      opacity: 0.94;
+      opacity: 0.92;
       transition: opacity 0.25s ease;
     }
     #alimanPipeCanvas {
@@ -682,16 +682,20 @@
       width: 100%;
       height: 100%;
     }
-    @media (max-width: 1279px) {
-      #alimanConduitBg {
-        left: -18px;
-        opacity: 0.68;
-      }
+    /* Reserve clean left gutter beside the glass pipe so Hero & sections never overlap it */
+    @media (min-width: 1024px) and (max-width: 1479px) {
+      body > section > .max-w-7xl { padding-left: 7.25rem; }
     }
-    @media (max-width: 767px) {
+    @media (min-width: 1024px) and (max-width: 1379px) {
+      body > section > .max-w-6xl { padding-left: 4.5rem; }
+    }
+    @media (min-width: 1024px) and (max-width: 1239px) {
+      body > section > .max-w-6xl,
+      body > section > .max-w-5xl { padding-left: 7.25rem; }
+    }
+    @media (max-width: 1023px) {
       #alimanConduitBg {
-        left: -48px;
-        opacity: 0.46;
+        display: none;
       }
     }
     @media print {
