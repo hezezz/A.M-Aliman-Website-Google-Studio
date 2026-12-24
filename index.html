@@ -1762,17 +1762,100 @@
     });
     restoreBookingDraft();
 
-    const rescheduleFromTicket = (new URLSearchParams(window.location.search).get('reschedule') || '').replace(/[^A-Za-z0-9\-]/g, '').slice(0, 24);
+    const urlParams = new URLSearchParams(window.location.search);
+    const SERVICE_LABELS = {
+      'Septic Tank Siphoning (Pozo Negro)': 'Septic Tank Siphoning (Pozo Negro)',
+      'Main Pipeline / Sewer Declogging': 'Mainline / Sewer Declogging',
+      'Kitchen Sink / Lababo Declogging': 'Kitchen Sink / Lababo Declogging',
+      'Manual Septic Vault Cleaning & Sludge': 'Hard Sludge Manual Cleaning',
+      'Grease Trap Cleaning (Commercial)': 'Grease Trap Cleaning',
+      'Re-piping / Pipeline Repair': 'Re-piping / Pipeline Repair',
+      'Hazardous / Chemical Waste Hauling': 'Compliant Hazardous Waste Hauling',
+    };
+    function decodeRescheduleToken(raw) {
+      if (!raw || raw.length > 2048) return null;
+      try {
+        const b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const obj = JSON.parse(new TextDecoder().decode(bytes));
+        return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : null;
+      } catch (_) {
+        return null;
+      }
+    }
+    const rawHash = window.location.hash || '';
+    const reschedData = rawHash.startsWith('#reschedule=')
+      ? decodeRescheduleToken(rawHash.slice('#reschedule='.length))
+      : null;
+    const rescheduleFromTicket = String(reschedData?.t || urlParams.get('reschedule') || '')
+      .replace(/[^A-Za-z0-9\-]/g, '')
+      .slice(0, 24);
+    if (reschedData) {
+      const setVal = (id, val, max) => {
+        const el = document.getElementById(id);
+        if (el && val) el.value = String(val).slice(0, max);
+      };
+      setVal('custName', reschedData.n, 100);
+      setVal('custPhone', reschedData.p, 15);
+      setVal('custEmail', reschedData.e, 120);
+      setVal('intakeAddress', reschedData.a, 220);
+      setVal('intakeLandmark', reschedData.l, 100);
+      if (['Residential', 'Commercial', 'Industrial'].includes(reschedData.pr)) {
+        const propBtn = Array.from(document.querySelectorAll('.intake-prop-btn'))
+          .find(b => b.textContent.trim() === reschedData.pr);
+        if (propBtn) setIntakeProperty(reschedData.pr, propBtn);
+      }
+      if (reschedData.s && SERVICE_LABELS[reschedData.s]) {
+        const label = SERVICE_LABELS[reschedData.s];
+        const sInp = document.getElementById('intakeService');
+        const sLbl = document.getElementById('labelIntakeService');
+        if (sInp) sInp.value = reschedData.s;
+        if (sLbl) sLbl.textContent = label;
+        document.getElementById('menuIntakeService')?.querySelectorAll('.pill-option')
+          .forEach(opt => opt.classList.toggle('active-opt', opt.textContent.trim() === label));
+      }
+      const timeSel = document.getElementById('calendarTimeInput');
+      if (timeSel && reschedData.tm && Array.from(timeSel.options).some(o => o.value === reschedData.tm)) {
+        timeSel.value = reschedData.tm;
+      }
+      if (dateInput && /^\d{4}-\d{2}-\d{2}$/.test(String(reschedData.d || '')) && reschedData.d >= todayIso) {
+        dateInput.value = reschedData.d;
+      }
+      saveBookingDraft();
+      // Remove PII fragment from address bar after populating fields
+      try {
+        history.replaceState(null, '', `${window.location.pathname}?reschedule=${encodeURIComponent(rescheduleFromTicket)}`);
+      } catch (_) {}
+    }
     if (rescheduleFromTicket) {
       const rb = document.getElementById('rescheduleBanner');
       if (rb) {
-        rb.textContent = `Rescheduling Ticket #${rescheduleFromTicket} — pick your new date & time below`;
+        rb.textContent = reschedData
+          ? `Rescheduling Ticket #${rescheduleFromTicket} — your details are filled in. Just pick your new date & time below.`
+          : `Rescheduling Ticket #${rescheduleFromTicket} — pick your new date & time below`;
         rb.classList.remove('hidden');
       }
-      window.addEventListener('load', () => setTimeout(() => smoothScrollTo('book-now'), 250));
+      window.addEventListener('load', () => setTimeout(() => {
+        smoothScrollTo('book-now');
+        if (dateInput) {
+          dateInput.classList.add('ring-2', 'ring-amber-400');
+          dateInput.focus({ preventScroll: true });
+          dateInput.addEventListener('change', () => dateInput.classList.remove('ring-2', 'ring-amber-400'), { once: true });
+        }
+      }, 280));
+    }
+    if (urlParams.get('call') === '1' || rawHash === '#hotline') {
+      const showCallPopup = () => {
+        if (typeof openHotlineModal === 'function') openHotlineModal();
+        try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
+      };
+      if (document.readyState === 'complete') setTimeout(showCallPopup, 120);
+      else window.addEventListener('load', () => setTimeout(showCallPopup, 120));
     }
 
-    function submitBookingPayloadToCloud(payload) {
+    function submitBookingPayloadToCloud(payload, emailExtra) {
       const statusEl = document.getElementById('dispatchStatusNote');
       const retryBtn = document.getElementById('retryBookingSaveBtn');
       const submitBtn = document.getElementById('bookSubmitBtn');
@@ -1795,7 +1878,7 @@
             return fetch('/api/notify-booking', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ ...payload, website: '' }),
+              body: JSON.stringify({ ...payload, ...(emailExtra || {}), website: '' }),
             })
               .then((r) => r.json().catch(() => ({ ok: false })))
               .then((res) => {
@@ -1907,7 +1990,7 @@
           time: chosenTime,
           rescheduleFrom: rescheduleFromTicket,
           privacyAcceptedAt: new Date().toISOString()
-        });
+        }, { baseAddress, landmark });
       } else {
         document.getElementById('dispatchStatusNote').textContent = `Ticket #${ticketId} ready • Tap WhatsApp or Call Hotline above`;
         isBookingSubmitting = false;
