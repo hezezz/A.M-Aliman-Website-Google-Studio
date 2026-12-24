@@ -247,11 +247,18 @@
 
     /* =================================================================
        Booking Section: Seamless Blended Square Grid + Subtle Ambient Glow
+       Transitions smoothly from the ambient mesh above into a distinct grid
        ================================================================= */
     .booking-grid-section {
       position: relative;
       opacity: 1;
-      background-color: #e4eef8;
+      background: linear-gradient(
+        to bottom,
+        rgba(228, 238, 248, 0) 0%,
+        rgba(228, 238, 248, 0.78) 68px,
+        #e4eef8 152px,
+        #e4eef8 100%
+      );
       overflow: hidden;
     }
     .booking-grid-section::before {
@@ -272,15 +279,20 @@
       content: '';
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: 0;
       pointer-events: none;
       background:
-        linear-gradient(to bottom, #f2f7fc 0%, rgba(242, 247, 252, 0.6) 52px, rgba(242, 247, 252, 0) 144px),
         radial-gradient(640px 420px at 78% 26%, rgba(14, 165, 233, 0.16), transparent 68%),
         radial-gradient(560px 400px at 18% 76%, rgba(16, 185, 129, 0.14), transparent 68%);
     }
     html.dark .booking-grid-section {
-      background-color: #08182d;
+      background: linear-gradient(
+        to bottom,
+        rgba(8, 24, 45, 0) 0%,
+        rgba(8, 24, 45, 0.78) 68px,
+        #08182d 152px,
+        #08182d 100%
+      );
     }
     html.dark .booking-grid-section::before {
       background-image:
@@ -293,7 +305,6 @@
     }
     html.dark .booking-grid-section::after {
       background:
-        linear-gradient(to bottom, #061120 0%, rgba(6, 17, 32, 0.6) 52px, rgba(6, 17, 32, 0) 144px),
         linear-gradient(to top, #040d1a 0%, rgba(4, 13, 26, 0) 76px),
         radial-gradient(660px 440px at 78% 28%, rgba(14, 165, 233, 0.18), transparent 68%),
         radial-gradient(560px 420px at 18% 78%, rgba(16, 185, 129, 0.14), transparent 68%);
@@ -316,9 +327,21 @@
     html.dark .tile,
     html.dark .card,
     html.dark .pw-marquee-card {
-      background-color: #0d2038;
-      border-color: #1d3a5c;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 14px 30px -14px rgba(0, 0, 0, 0.5);
+      background-color: rgba(13, 32, 56, 0.92);
+      border-color: rgba(56, 189, 248, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(186, 230, 253, 0.08),
+        0 4px 10px rgba(0, 0, 0, 0.32),
+        0 18px 38px -16px rgba(0, 0, 0, 0.58),
+        0 26px 52px -28px rgba(14, 165, 233, 0.12);
+    }
+    html.dark .tile-link:hover {
+      border-color: rgba(56, 189, 248, 0.30);
+      box-shadow:
+        inset 0 1px 0 rgba(186, 230, 253, 0.14),
+        0 6px 14px rgba(0, 0, 0, 0.38),
+        0 22px 44px -16px rgba(0, 0, 0, 0.64),
+        0 26px 56px -24px rgba(0, 168, 150, 0.20);
     }
     html.dark .pw-marquee-card:hover {
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), 0 20px 38px -12px rgba(14, 165, 233, 0.2), 0 0 0 1px rgba(56, 189, 248, 0.32);
@@ -457,8 +480,227 @@
       }
     }
 
+    /* =================================================================
+       Ambient Mesh Lighting & Fine Film-Grain Backdrop (Main Sections)
+       Sits at z-index: 0 behind the left-side glass pipe (z:1) and all
+       floating content (z:2), handing off smoothly to Booking's grid.
+       ================================================================= */
+    #alimanAmbientStage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+      contain: strict;
+    }
+    .ambient-orb-wrap {
+      position: absolute;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+    .ambient-orb {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      will-change: transform;
+    }
+
+    /* Orb 1: Luminous Coastal Sky (Top-Right — Hero & Services lead) */
+    .ambient-orb-wrap-1 {
+      top: -16vh;
+      right: -12vw;
+      width: min(74vw, 860px);
+      height: min(74vw, 860px);
+      opacity: 0.96;
+    }
+    .ambient-orb-1 {
+      background: radial-gradient(
+        circle at center,
+        rgba(56, 189, 248, 0.22) 0%,
+        rgba(14, 165, 233, 0.11) 38%,
+        rgba(56, 189, 248, 0.03) 60%,
+        rgba(56, 189, 248, 0) 74%
+      );
+      animation: ambientFloatA 26s ease-in-out infinite alternate;
+    }
+
+    /* Orb 2: Clean Aqua-Teal Wash (Mid-Left — Services & How It Works) */
+    .ambient-orb-wrap-2 {
+      top: 24vh;
+      left: -14vw;
+      width: min(68vw, 780px);
+      height: min(68vw, 780px);
+      opacity: 0.78;
+    }
+    .ambient-orb-2 {
+      background: radial-gradient(
+        circle at center,
+        rgba(0, 168, 150, 0.17) 0%,
+        rgba(2, 128, 144, 0.08) 40%,
+        rgba(0, 168, 150, 0.02) 62%,
+        rgba(0, 168, 150, 0) 74%
+      );
+      animation: ambientFloatB 30s ease-in-out infinite alternate;
+    }
+
+    /* Orb 3: Soft Emerald-Seafoam Glow (Lower-Right — Past Work & Why Us) */
+    .ambient-orb-wrap-3 {
+      bottom: -22vh;
+      right: -8vw;
+      width: min(72vw, 820px);
+      height: min(72vw, 820px);
+      opacity: 0.62;
+    }
+    .ambient-orb-3 {
+      background: radial-gradient(
+        circle at center,
+        rgba(16, 185, 129, 0.16) 0%,
+        rgba(0, 168, 150, 0.07) 40%,
+        rgba(16, 185, 129, 0.02) 62%,
+        rgba(16, 185, 129, 0) 74%
+      );
+      animation: ambientFloatA 28s ease-in-out -9s infinite alternate;
+    }
+
+    /* Orb 4: Deep Marine Atmospheric Counterweight (Center-Left depth shift) */
+    .ambient-orb-wrap-4 {
+      top: 52vh;
+      left: 26vw;
+      width: min(60vw, 700px);
+      height: min(60vw, 700px);
+      opacity: 0.56;
+    }
+    .ambient-orb-4 {
+      background: radial-gradient(
+        circle at center,
+        rgba(5, 102, 141, 0.12) 0%,
+        rgba(11, 37, 69, 0.045) 42%,
+        rgba(5, 102, 141, 0) 72%
+      );
+      animation: ambientFloatB 34s ease-in-out -14s infinite alternate;
+    }
+
+    /* Dark Mode Balanced Low-Luminance Mesh Pools */
+    html.dark .ambient-orb-1 {
+      background: radial-gradient(
+        circle at center,
+        rgba(14, 165, 233, 0.21) 0%,
+        rgba(2, 132, 199, 0.095) 40%,
+        rgba(14, 165, 233, 0.02) 62%,
+        rgba(14, 165, 233, 0) 74%
+      );
+    }
+    html.dark .ambient-orb-2 {
+      background: radial-gradient(
+        circle at center,
+        rgba(0, 168, 150, 0.19) 0%,
+        rgba(2, 128, 144, 0.085) 42%,
+        rgba(0, 168, 150, 0.02) 62%,
+        rgba(0, 168, 150, 0) 74%
+      );
+    }
+    html.dark .ambient-orb-3 {
+      background: radial-gradient(
+        circle at center,
+        rgba(16, 185, 129, 0.17) 0%,
+        rgba(5, 150, 105, 0.075) 42%,
+        rgba(16, 185, 129, 0.02) 62%,
+        rgba(16, 185, 129, 0) 74%
+      );
+    }
+    html.dark .ambient-orb-4 {
+      background: radial-gradient(
+        circle at center,
+        rgba(37, 99, 235, 0.16) 0%,
+        rgba(29, 78, 216, 0.065) 44%,
+        rgba(37, 99, 235, 0) 72%
+      );
+    }
+
+    /* Ultra-Fine Tiled Procedural Film Grain (Eliminates gradient banding) */
+    .ambient-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 220px 220px;
+      opacity: 0.042;
+      mix-blend-mode: multiply;
+    }
+    html.dark .ambient-grain {
+      opacity: 0.062;
+      mix-blend-mode: soft-light;
+    }
+
+    @keyframes ambientFloatA {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(-18px, 22px, 0) scale(1.045); }
+      100% { transform: translate3d(14px, -16px, 0) scale(0.975); }
+    }
+    @keyframes ambientFloatB {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(20px, -18px, 0) scale(1.04); }
+      100% { transform: translate3d(-14px, 20px, 0) scale(0.98); }
+    }
+
+    @media (max-width: 767px) {
+      .ambient-orb-wrap-1 { width: 118vw; height: 118vw; top: -12vh; right: -28vw; }
+      .ambient-orb-wrap-2 { width: 112vw; height: 112vw; top: 26vh; left: -32vw; }
+      .ambient-orb-wrap-3 { width: 114vw; height: 114vw; bottom: -16vh; right: -24vw; }
+      .ambient-orb-wrap-4 { width: 96vw; height: 96vw; top: 48vh; left: 8vw; }
+    }
+
+    /* =================================================================
+       Photorealistic Borosilicate Glass Sight-Pipe (Background Scroll Bar)
+       Strictly behind all sections, cards, nav, and footer.
+       ================================================================= */
+    body > section:not(.booking-grid-section) {
+      position: relative;
+      z-index: 2;
+    }
+    body > footer {
+      position: relative;
+      z-index: 20;
+    }
+    #alimanConduitBg {
+      position: fixed;
+      top: calc(64px + var(--sat));
+      bottom: 0;
+      left: 0;
+      width: 132px;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+      opacity: 0.94;
+      transition: opacity 0.25s ease;
+    }
+    #alimanPipeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    @media (max-width: 1279px) {
+      #alimanConduitBg {
+        left: -18px;
+        opacity: 0.68;
+      }
+    }
+    @media (max-width: 767px) {
+      #alimanConduitBg {
+        left: -48px;
+        opacity: 0.46;
+      }
+    }
+    @media print {
+      #alimanAmbientStage,
+      #alimanConduitBg { display: none !important; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .pill-dropdown-panel, .ios-spring, .thumb-btn, #mobileDrawer, #navPillIndicator, .hero-collage-card, .pw-marquee-track, .pw-marquee-card {
+      .pill-dropdown-panel, .ios-spring, .thumb-btn, #mobileDrawer, #navPillIndicator, .hero-collage-card, .pw-marquee-track, .pw-marquee-card, .ambient-orb, .ambient-orb-wrap {
         animation: none !important;
         transition: none !important;
         transform: none !important;
@@ -477,8 +719,18 @@
   <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="assets/motion.js" defer></script>
+  <script src="assets/pipe-physics.js" defer></script>
 </head>
 <body class="bg-paper text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200">
+  <!-- AMBIENT MESH LIGHTING & FINE FILM-GRAIN BACKDROP (Main sections behind pipe & cards) -->
+  <div id="alimanAmbientStage" aria-hidden="true">
+    <div class="ambient-orb-wrap ambient-orb-wrap-1" data-ambient-orb="1"><div class="ambient-orb ambient-orb-1"></div></div>
+    <div class="ambient-orb-wrap ambient-orb-wrap-2" data-ambient-orb="2"><div class="ambient-orb ambient-orb-2"></div></div>
+    <div class="ambient-orb-wrap ambient-orb-wrap-3" data-ambient-orb="3"><div class="ambient-orb ambient-orb-3"></div></div>
+    <div class="ambient-orb-wrap ambient-orb-wrap-4" data-ambient-orb="4"><div class="ambient-orb ambient-orb-4"></div></div>
+    <div class="ambient-grain"></div>
+  </div>
+
   <!-- TOP BAR: Solid White Mobile-First & Desktop Navigation -->
   <nav class="bg-white sticky top-0 z-50 border-b border-slate-200 shadow-sm safe-top-header">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -599,6 +851,11 @@
       </div>
     </div>
   </nav>
+
+  <!-- BACKGROUND PHOTOREALISTIC BOROSILICATE GLASS SIGHT-PIPE (Strictly behind all sections) -->
+  <div id="alimanConduitBg" aria-hidden="true">
+    <canvas id="alimanPipeCanvas"></canvas>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- 1. HERO SECTION: Original Brand Lockup + Clean Interactive Collage    -->

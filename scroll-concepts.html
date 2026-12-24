@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scroll Progress Bar Concepts — A.M. Aliman</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#07101f] text-slate-100 min-h-screen antialiased">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Design Preview (Temporary)</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1">Left-Side Background Scroll Progress Bar — Pick 1 of 3</h1>
+        <p class="text-sm text-slate-400 mt-1">Click any image to view full size. Reply in chat with Option 1, 2, or 3.</p>
+      </div>
+      <a href="/" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition">
+        &larr; Back to Website
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8">
+      <article class="rounded-2xl bg-[#0c1a30] border border-white/10 overflow-hidden shadow-xl">
+        <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Option 1</span>
+            <h2 class="text-lg font-bold text-white">Architectural Blueprint Conduit</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Thin precision plumbing pipe with clean 90° elbow joints and hollow node rings quietly filling with muted teal-emerald water.</p>
+          </div>
+        </div>
+        <button type="button" onclick="openZoom('assets/concepts/v1.jpg', 'Option 1 — Architectural Blueprint Conduit')" class="block w-full cursor-zoom-in">
+          <img src="assets/concepts/v1.jpg" alt="Option 1 Architectural Blueprint Conduit" referrerpolicy="no-referrer" class="w-full h-auto block">
+        </button>
+      </article>
+
+      <article class="rounded-2xl bg-[#0c1a30] border border-white/10 overflow-hidden shadow-xl">
+        <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Option 2</span>
+            <h2 class="text-lg font-bold text-white">Minimalist Water Gauge</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Sleek vertical glass capillary track with fine hairline depth ticks and a single calm water-droplet progress indicator.</p>
+          </div>
+        </div>
+        <button type="button" onclick="openZoom('assets/concepts/v2.jpg', 'Option 2 — Minimalist Water Gauge')" class="block w-full cursor-zoom-in">
+          <img src="assets/concepts/v2.jpg" alt="Option 2 Minimalist Water Gauge" referrerpolicy="no-referrer" class="w-full h-auto block">
+        </button>
+      </article>
+
+      <article class="rounded-2xl bg-[#0c1a30] border border-white/10 overflow-hidden shadow-xl">
+        <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Option 3</span>
+            <h2 class="text-lg font-bold text-white">Soft Frosted S-Curve Pipe</h2>
+            <p class="text-xs sm:text-sm text-slate-400">A recessed, low-opacity evolution of your curved pipe tucked directly behind the cards with gentle bubbles and whisper-quiet step markers.</p>
+          </div>
+        </div>
+        <button type="button" onclick="openZoom('assets/concepts/v3.jpg', 'Option 3 — Soft Frosted S-Curve Pipe')" class="block w-full cursor-zoom-in">
+          <img src="assets/concepts/v3.jpg" alt="Option 3 Soft Frosted S-Curve Pipe" referrerpolicy="no-referrer" class="w-full h-auto block">
+        </button>
+      </article>
+    </div>
+  </main>
+
+  <div id="zoomModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-sm" onclick="closeZoom()">
+    <div class="max-w-7xl w-full space-y-2" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between text-sm text-slate-200 px-1">
+        <span id="zoomTitle" class="font-semibold"></span>
+        <button type="button" onclick="closeZoom()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">Close (Esc)</button>
+      </div>
+      <img id="zoomImg" src="" alt="" referrerpolicy="no-referrer" class="w-full h-auto max-h-[88vh] object-contain rounded-xl border border-white/15">
+    </div>
+  </div>
+
+  <script>
+    function openZoom(src, title) {
+      document.getElementById('zoomImg').src = src;
+      document.getElementById('zoomTitle').textContent = title;
+      const m = document.getElementById('zoomModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeZoom() {
+      const m = document.getElementById('zoomModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
+  </script>
+</body>
+</html>

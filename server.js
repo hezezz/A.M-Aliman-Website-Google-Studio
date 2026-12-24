@@ -52,6 +52,8 @@ const BLOCKED_FILES = new Set([
   '/google-apps-script.js',
   '/vercel.json',
   '/wrangler.jsonc',
+  '/worker.js',
+  '/ops',
   '/_headers',
 ]);
 
@@ -119,6 +121,7 @@ app.use((req, res, next) => {
     BLOCKED_FILES.has(lower) ||
     lower.endsWith('.md') ||
     lower.startsWith('/admin/') ||
+    lower.startsWith('/ops/') ||
     lower.startsWith('/public') ||
     lower.startsWith('/social-media') ||
     lower.startsWith('/node_modules') ||
