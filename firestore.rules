@@ -147,11 +147,17 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    function isValidSiteSetting(data) {
-      return data.keys().hasAll(['badge', 'hotline', 'resRate', 'comRate', 'updatedAt']) &&
-        data.keys().hasOnly(['badge', 'hotline', 'resRate', 'comRate', 'quoteSeq', 'billingSeq', 'updatedAt']) &&
+    function isValidPublicSiteSetting(data) {
+      return data.keys().hasAll(['badge', 'hotline', 'updatedAt']) &&
+        data.keys().hasOnly(['badge', 'hotline', 'updatedAt']) &&
         data.badge is string && data.badge.size() >= 1 && data.badge.size() <= 120 &&
         data.hotline is string && data.hotline.size() >= 4 && data.hotline.size() <= 40 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInternalSiteSetting(data) {
+      return data.keys().hasAll(['resRate', 'comRate', 'updatedAt']) &&
+        data.keys().hasOnly(['resRate', 'comRate', 'quoteSeq', 'billingSeq', 'updatedAt']) &&
         data.resRate is string && data.resRate.size() >= 1 && data.resRate.size() <= 120 &&
         data.comRate is string && data.comRate.size() >= 1 && data.comRate.size() <= 120 &&
         (!('quoteSeq' in data) || (data.quoteSeq is int && data.quoteSeq >= 0 && data.quoteSeq <= 1000000)) &&
@@ -261,23 +267,30 @@ service cloud.firestore {
       allow delete: if isValidId(workId) && isAdmin();
     }
 
-    // 4. Site Settings & Counters
+    // 4. Site Settings: public copy strictly separated from admin-only rates/counters
     match /siteSettings/{settingId} {
       allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
       allow list: if isAdmin();
 
       allow create: if isValidId(settingId) &&
-        isValidSiteSetting(incoming()) &&
-        isAdmin() &&
-        incoming().updatedAt == request.time;
-
-      allow update: if isValidId(settingId) &&
-        isValidSiteSetting(incoming()) &&
         isAdmin() &&
         incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'badge', 'hotline', 'resRate', 'comRate', 'quoteSeq', 'billingSeq', 'updatedAt'
-        ]);
+        (
+          (settingId == 'public' && isValidPublicSiteSetting(incoming())) ||
+          (settingId == 'internal' && isValidInternalSiteSetting(incoming()))
+        );
+
+      allow update: if isValidId(settingId) &&
+        isAdmin() &&
+        incoming().updatedAt == request.time &&
+        (
+          (settingId == 'public' &&
+            isValidPublicSiteSetting(incoming()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['badge', 'hotline', 'updatedAt'])) ||
+          (settingId == 'internal' &&
+            isValidInternalSiteSetting(incoming()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['resRate', 'comRate', 'quoteSeq', 'billingSeq', 'updatedAt']))
+        );
 
       allow delete: if false;
     }

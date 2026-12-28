@@ -1851,20 +1851,22 @@ function mountAdminListeners(): void {
     )
   );
 
-  // 4. One-time read of Site Settings
-  getDoc(doc(db, 'siteSettings', 'public'))
-    .then((snap) => {
-      if (snap.exists()) {
-        const d = snap.data();
-        siteSettings = {
-          badge: String(d.badge || DEFAULT_SETTINGS.badge),
-          hotline: String(d.hotline || DEFAULT_SETTINGS.hotline),
-          resRate: String(d.resRate || DEFAULT_SETTINGS.resRate),
-          comRate: String(d.comRate || DEFAULT_SETTINGS.comRate),
-          quoteSeq: Number(d.quoteSeq || 1),
-          billingSeq: Number(d.billingSeq || 1),
-        };
-      }
+  // 4. One-time read of Site Settings (public copy + admin-only internal rates/counters)
+  Promise.all([
+    getDoc(doc(db, 'siteSettings', 'public')),
+    getDoc(doc(db, 'siteSettings', 'internal')).catch(() => null),
+  ])
+    .then(([pubSnap, intSnap]) => {
+      const pub = pubSnap.exists() ? pubSnap.data() : {};
+      const intr = intSnap && intSnap.exists() ? intSnap.data() : {};
+      siteSettings = {
+        badge: String(pub.badge || DEFAULT_SETTINGS.badge),
+        hotline: String(pub.hotline || DEFAULT_SETTINGS.hotline),
+        resRate: String(intr.resRate || pub.resRate || DEFAULT_SETTINGS.resRate),
+        comRate: String(intr.comRate || pub.comRate || DEFAULT_SETTINGS.comRate),
+        quoteSeq: Number(intr.quoteSeq ?? pub.quoteSeq ?? 1),
+        billingSeq: Number(intr.billingSeq ?? pub.billingSeq ?? 1),
+      };
       loadCopyForm();
     })
     .catch((error) => handleFirestoreError(error, OperationType.GET, 'siteSettings/public'));
@@ -2053,12 +2055,15 @@ function bindEvents(): void {
     }
   });
 
-  // Site Copy & Rates Form
+  // Site Copy & Rates Form (strictly splits public copy from admin-only rates/counters)
   el<HTMLFormElement>('copyForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const payload = {
+    const publicPayload = {
       badge: clamp(inputVal('copyBadge') || DEFAULT_SETTINGS.badge, 120),
       hotline: clamp(inputVal('copyHotline') || DEFAULT_SETTINGS.hotline, 40),
+      updatedAt: serverTimestamp(),
+    };
+    const internalPayload = {
       resRate: clamp(inputVal('copyResRate') || DEFAULT_SETTINGS.resRate, 120),
       comRate: clamp(inputVal('copyComRate') || DEFAULT_SETTINGS.comRate, 120),
       quoteSeq: siteSettings.quoteSeq || 1,
@@ -2067,8 +2072,18 @@ function bindEvents(): void {
     };
     const path = 'siteSettings/public';
     try {
-      await setDoc(doc(db, 'siteSettings', 'public'), payload);
-      siteSettings = { ...siteSettings, ...payload };
+      await Promise.all([
+        setDoc(doc(db, 'siteSettings', 'public'), publicPayload),
+        setDoc(doc(db, 'siteSettings', 'internal'), internalPayload),
+      ]);
+      siteSettings = {
+        badge: publicPayload.badge,
+        hotline: publicPayload.hotline,
+        resRate: internalPayload.resRate,
+        comRate: internalPayload.comRate,
+        quoteSeq: internalPayload.quoteSeq,
+        billingSeq: internalPayload.billingSeq,
+      };
       const msg = el('copySavedMsg');
       if (msg) {
         msg.textContent = 'Saved to Firestore';

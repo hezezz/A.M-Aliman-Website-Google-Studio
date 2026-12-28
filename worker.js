@@ -151,8 +151,28 @@ function buildAdminEmail(b) {
   return { subject, text, html };
 }
 
+function toBase64UrlUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
 function buildClientEmail(b) {
-  const reschedUrl = `https://amalimansiphoning.com/?reschedule=${encodeURIComponent(b.ticketId)}#book-now`;
+  const prefill = toBase64UrlUtf8(JSON.stringify({
+    t: b.ticketId,
+    n: b.name,
+    p: b.phone,
+    e: b.email || '',
+    pr: b.propertyType,
+    s: b.service,
+    a: b.baseAddress || b.address,
+    l: b.landmark || '',
+    d: b.date,
+    tm: b.time,
+  }));
+  const callUrl = 'https://amalimansiphoning.com/?call=1#hotline';
+  const reschedUrl = `https://amalimansiphoning.com/?reschedule=${encodeURIComponent(b.ticketId)}#reschedule=${prefill}`;
   const subject = `Booking Confirmed #${b.ticketId} - A.M. Aliman Services`;
   const text = [
     `A.M. ALIMAN DISPATCH CONFIRMATION — Booking Confirmed!`,
@@ -160,7 +180,8 @@ function buildClientEmail(b) {
     '',
     ...buildBookingRowsText(b),
     '',
-    'Call Dispatcher: tel:09499777000',
+    `Call Dispatcher (24/7 Hotline): ${callUrl}`,
+    `Phone: 0949-977-7000 (Smart) | 0955-116-8000 (Globe / Viber)`,
     `Reschedule Slot: ${reschedUrl}`,
   ].join('\n');
   const html =
@@ -173,7 +194,7 @@ function buildClientEmail(b) {
     `<div style="padding:20px 24px 24px;background:#ffffff;color:#1e293b;">` +
     `<table style="width:100%;border-collapse:collapse;font-size:14px;">${buildBookingRowsHtml(b)}</table>` +
     `<div style="margin-top:22px;text-align:center;">` +
-    `<a href="tel:09499777000" style="display:inline-block;background:#059669;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700;font-size:13px;margin:4px;">Call Dispatcher</a>` +
+    `<a href="${callUrl}" style="display:inline-block;background:#059669;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700;font-size:13px;margin:4px;">Call Dispatcher</a>` +
     `<a href="${reschedUrl}" style="display:inline-block;background:#0b2545;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700;font-size:13px;margin:4px;">Reschedule Slot</a>` +
     `</div></div></div>`;
   return { subject, text, html };
@@ -195,7 +216,7 @@ async function handleNotifyBooking(request, env) {
     return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
   }
   const origin = request.headers.get('Origin') || '';
-  if (origin && !ALLOWED_ORIGINS.has(origin.toLowerCase())) {
+  if (!origin || !ALLOWED_ORIGINS.has(origin.toLowerCase())) {
     return jsonResponse({ ok: false, error: 'Forbidden' }, 403);
   }
   if (!env.RESEND_API_KEY) {
@@ -251,6 +272,8 @@ async function handleNotifyBooking(request, env) {
     propertyType: cleanText(data.propertyType || 'Residential', 40),
     service,
     address,
+    baseAddress: cleanText(data.baseAddress || address, 220),
+    landmark: cleanText(data.landmark || '', 120),
     urgency: cleanText(data.urgency || 'Scheduled Dispatch', 60),
     date: cleanText(data.date, 32),
     time: cleanText(data.time, 64),
@@ -312,7 +335,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
-    const path = url.pathname.toLowerCase();
+    let path = url.pathname.toLowerCase();
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      return new Response('Bad Request', { status: 400 });
+    }
+    path = path.replace(/\/{2,}/g, '/');
 
     if (host !== 'ops.amalimansiphoning.com' && path === '/api/notify-booking') {
       return handleNotifyBooking(request, env);
@@ -345,7 +374,8 @@ export default {
       path === '/admin.html' ||
       path.startsWith('/admin/') ||
       path === '/ops' ||
-      path.startsWith('/ops/')
+      path.startsWith('/ops/') ||
+      path === '/assets/owner-signature.png'
     ) {
       return new Response('Not Found', { status: 404 });
     }

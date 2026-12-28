@@ -15,13 +15,16 @@
       document.documentElement.classList.toggle('dark', isDark);
     })();
   </script>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <title>A.M. Aliman | 24/7 Septic Tank Siphoning &amp; Plumbing Services</title>
-  <meta name="description" content="Fast, clean 24/7 septic tank siphoning, pozo negro cleaning, declogging, and proper & compliant waste hauling across Metro Manila & CALABARZON.">
-  <meta property="og:title" content="A.M. Aliman | 24/7 Septic Tank Siphoning &amp; Plumbing Services">
-  <meta property="og:description" content="Trusted 24/7 residential, commercial & industrial septic siphoning, declogging, and proper & compliant disposal across NCR & CALABARZON.">
+  <title>A.M. Aliman | 24/7 Malabanan Septic Tank Siphoning, Grease Trap &amp; Plumbing — NCR, Cavite &amp; Laguna</title>
+  <meta name="description" content="24/7 Malabanan septic tank siphoning, pozo negro cleaning, grease trap cleaning, and plumbing services across Metro Manila, Cavite &amp; Laguna. 15 years experience, BIR &amp; DTI registered, Official Invoice.">
+  <link rel="canonical" href="https://amalimansiphoning.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://amalimansiphoning.com/">
+  <meta property="og:title" content="A.M. Aliman | 24/7 Malabanan Septic Tank Siphoning, Grease Trap &amp; Plumbing — NCR, Cavite &amp; Laguna">
+  <meta property="og:description" content="Trusted 24/7 residential, commercial &amp; industrial septic tank siphoning, grease trap cleaning, and declogging across NCR, Cavite &amp; Laguna. 15 years experience, BIR &amp; DTI registered, Official Invoice.">
+  <meta property="og:image" content="https://amalimansiphoning.com/assets/hero-banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://amalimansiphoning.com/assets/hero-banner.jpg">
   <link rel="icon" href="assets/favicon.png" type="image/png">
 
   <!-- Local Business Schema.org JSON-LD -->
@@ -31,6 +34,7 @@
     "@type": "PlumbingService",
     "name": "A.M. Aliman Siphoning & Plumbing Services",
     "alternateName": ["A.M. Aliman Malabanan Services", "Malabanan Siphoning Metro Manila"],
+    "description": "24/7 residential, commercial, and industrial septic tank siphoning, pozo negro cleaning, grease trap cleaning, and mainline declogging across Metro Manila, Cavite, Laguna, Batangas, and Rizal. 15 years experience, BIR & DTI registered, Official Invoice.",
     "image": "https://amalimansiphoning.com/assets/hero-banner.jpg",
     "telephone": "+639499777000",
     "priceRange": "₱₱",
@@ -52,7 +56,19 @@
     "hasCredential": [
       {
         "@type": "EducationalOccupationalCredential",
-        "name": "Proper & Compliant Environmental Waste Disposal Documentation"
+        "name": "BIR Registered (VAT)"
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        "name": "DTI National Registration"
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        "name": "15 Years Experience"
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        "name": "Official Invoice"
       }
     ],
     "serviceType": [
@@ -60,7 +76,7 @@
       "Pozo Negro Cleaning",
       "Mainline Sewer Declogging",
       "Grease Trap Cleaning",
-      "Hazardous Waste Hauling"
+      "Plumbing & Pipeline Repair"
     ],
     "url": "https://amalimansiphoning.com"
   }
@@ -155,19 +171,14 @@
       display: none !important;
     }
 
-    /* Solid High-Contrast Service Dropdown (100% legible on mobile & desktop) */
+    /* Solid High-Contrast Service Dropdown (Apple Popover) */
     .pill-dropdown-panel {
-      background: #ffffff;
       border-radius: 16px;
       padding: 6px;
       max-height: min(60vh, 340px);
       overflow-y: auto;
       overscroll-behavior: contain;
-      box-shadow: 0 20px 44px -10px rgba(7, 24, 47, 0.24), 0 0 0 1px rgba(11, 37, 69, 0.12);
-      transform-origin: top center;
-      animation: glassMenuIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .pill-dropdown-panel.hidden { display: none; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
       outline: 2px solid #028090;
       outline-offset: 2px;
@@ -241,13 +252,13 @@
     }
     .pw-marquee-viewport:hover .pw-marquee-track,
     .pw-marquee-viewport:focus-within .pw-marquee-track,
-    .pw-marquee-viewport:active .pw-marquee-track {
+    .pw-marquee-viewport:active .pw-marquee-track,
+    .pw-marquee-viewport.is-offscreen .pw-marquee-track {
       animation-play-state: paused;
     }
 
     /* =================================================================
-       Booking Section: Seamless Blended Square Grid + Subtle Ambient Glow
-       Transitions smoothly from the ambient mesh above into a distinct grid
+       Booking Section: Restored Blended Square Grid + Subtle Ambient Glow
        ================================================================= */
     .booking-grid-section {
       position: relative;
@@ -259,7 +270,8 @@
         #e4eef8 152px,
         #e4eef8 100%
       );
-      overflow: hidden;
+      overflow-x: clip;
+      overflow-y: visible;
     }
     .booking-grid-section::before {
       content: '';
@@ -378,6 +390,9 @@
     html.dark .bg-slate-100 { background-color: #112945 !important; }
     html.dark .bg-slate-200 { background-color: #173457 !important; }
     html.dark .bg-sky-50 { background-color: #0f2c4c !important; }
+    html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16) !important; }
+    html.dark .border-emerald-200\/80 { border-color: rgba(52, 211, 153, 0.34) !important; }
+    html.dark .border-sky-200\/80 { border-color: rgba(56, 189, 248, 0.34) !important; }
     html.dark .bg-brand-800 { background-color: #123156 !important; }
     html.dark .bg-brand-800\/40 { background-color: rgba(148, 163, 184, 0.45) !important; }
     html.dark .bg-rose-50\/40 { background-color: rgba(136, 19, 55, 0.18) !important; }
@@ -450,10 +465,9 @@
       color: #f1f5f9 !important;
       border-color: rgba(148, 163, 184, 0.35) !important;
     }
-    html.dark .theme-seg-btn:hover:not(.is-active) { background-color: rgba(255, 255, 255, 0.08) !important; color: #f1f5f9 !important; }
-    html.dark .theme-seg-btn.is-active { background-color: #1f446e !important; color: #ffffff !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
-    .theme-seg-btn.is-active { background-color: #ffffff; color: #0b2545; box-shadow: 0 1px 3px rgba(11, 37, 69, 0.14); }
-    #appearanceMenuPanel.hidden { display: none; }
+    html.dark .theme-seg-btn:hover:not(.is-active) { color: #f1f5f9 !important; }
+    html.dark .theme-seg-btn.is-active { color: #ffffff !important; font-weight: 700; }
+    .theme-seg-btn.is-active { color: #0b2545; font-weight: 700; }
 
     /* Solid White Mobile Drawer */
     #mobileDrawer {
@@ -473,12 +487,7 @@
       pointer-events: auto;
     }
 
-    /* Keep mobile footer clear of fixed bottom CTA bar */
-    @media (max-width: 1023px) {
-      .safe-footer {
-        padding-bottom: calc(5.75rem + var(--sab));
-      }
-    }
+    /* Extra footer padding no longer needed after removing sticky bottom mobile bar */
 
     /* =================================================================
        Ambient Mesh Lighting & Fine Film-Grain Backdrop (Main Sections)
@@ -618,32 +627,9 @@
       );
     }
 
-    /* Ultra-Fine Tiled Procedural Film Grain (Eliminates gradient banding) */
-    .ambient-grain {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-      background-repeat: repeat;
-      background-size: 220px 220px;
-      opacity: 0.042;
-      mix-blend-mode: multiply;
-    }
-    html.dark .ambient-grain {
-      opacity: 0.062;
-      mix-blend-mode: soft-light;
-    }
-
-    @keyframes ambientFloatA {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      50%  { transform: translate3d(-18px, 22px, 0) scale(1.045); }
-      100% { transform: translate3d(14px, -16px, 0) scale(0.975); }
-    }
-    @keyframes ambientFloatB {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      50%  { transform: translate3d(20px, -18px, 0) scale(1.04); }
-      100% { transform: translate3d(-14px, 20px, 0) scale(0.98); }
-    }
+    /* Static lightweight ambient glow (no SVG feTurbulence / mix-blend-mode scroll lag) */
+    .ambient-orb { animation: none !important; }
+    .ambient-grain { display: none !important; }
 
     @media (max-width: 767px) {
       .ambient-orb-wrap-1 { width: 118vw; height: 118vw; top: -12vh; right: -28vw; }
@@ -664,6 +650,10 @@
       position: relative;
       z-index: 20;
     }
+    /* Keep heavy background orbs off for fast scrolling, while keeping the glass pipe progress bar visible */
+    #alimanAmbientStage {
+      display: none !important;
+    }
     #alimanConduitBg {
       position: fixed;
       top: calc(64px + var(--sat));
@@ -675,6 +665,9 @@
       user-select: none;
       overflow: hidden;
       opacity: 0.92;
+      contain: layout paint style;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
       transition: opacity 0.25s ease;
     }
     #alimanPipeCanvas {
@@ -725,7 +718,7 @@
   <script src="assets/motion.js" defer></script>
   <script src="assets/pipe-physics.js" defer></script>
 </head>
-<body class="bg-paper text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200">
+<body class="bg-paper text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
   <!-- AMBIENT MESH LIGHTING & FINE FILM-GRAIN BACKDROP (Main sections behind pipe & cards) -->
   <div id="alimanAmbientStage" aria-hidden="true">
     <div class="ambient-orb-wrap ambient-orb-wrap-1" data-ambient-orb="1"><div class="ambient-orb ambient-orb-1"></div></div>
@@ -757,7 +750,7 @@
 
         <!-- Zone 3: Call CTA + Desktop Appearance Pop-up Menu + Solid Mobile Menu Trigger -->
         <div class="relative flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openHotlineModal()" class="ios-spring inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 whitespace-nowrap shrink-0 shadow-sm cursor-pointer">
+          <button type="button" onclick="openHotlineModal()" class="apple-btn ios-spring inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 whitespace-nowrap shrink-0 cursor-pointer">
             <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
             <span>Call 24/7</span>
           </button>
@@ -774,17 +767,18 @@
             >
               <i id="appearanceMenuIcon" data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             </button>
-            <div id="appearanceMenuPanel" role="menu" class="hidden absolute right-0 top-full mt-2 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl p-3 space-y-2.5 z-50">
+            <div id="appearanceMenuPanel" role="menu" class="apple-popover absolute right-0 top-full mt-2 w-60 rounded-2xl border border-slate-200/80 p-3 space-y-2.5 z-50">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1 mb-1.5">Appearance</p>
-                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="group" aria-label="Color theme">
-                  <button type="button" data-theme-choice="light" class="theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer transition-all">
+                <div class="apple-seg-rail grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80" data-theme-rail role="group" aria-label="Color theme">
+                  <span class="apple-seg-pill" data-theme-pill aria-hidden="true"></span>
+                  <button type="button" data-theme-choice="light" class="apple-seg-btn theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
                     <i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>
                   </button>
-                  <button type="button" data-theme-choice="dark" class="theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer transition-all">
+                  <button type="button" data-theme-choice="dark" class="apple-seg-btn theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
                     <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>
                   </button>
-                  <button type="button" data-theme-choice="auto" class="theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer transition-all">
+                  <button type="button" data-theme-choice="auto" class="apple-seg-btn theme-seg-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
                     <i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>Auto</span>
                   </button>
                 </div>
@@ -830,14 +824,15 @@
         </a>
         <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
           <span class="text-xs font-bold text-brand-900">Appearance</span>
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80" role="group" aria-label="Color theme">
-            <button type="button" data-theme-choice="light" class="theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
+          <div class="apple-seg-rail grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80" data-theme-rail role="group" aria-label="Color theme">
+            <span class="apple-seg-pill" data-theme-pill aria-hidden="true"></span>
+            <button type="button" data-theme-choice="light" class="apple-seg-btn theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
               <i data-lucide="sun" class="w-3.5 h-3.5"></i><span>Light</span>
             </button>
-            <button type="button" data-theme-choice="dark" class="theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
+            <button type="button" data-theme-choice="dark" class="apple-seg-btn theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
               <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>Dark</span>
             </button>
-            <button type="button" data-theme-choice="auto" class="theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
+            <button type="button" data-theme-choice="auto" class="apple-seg-btn theme-seg-btn py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
               <i data-lucide="monitor" class="w-3.5 h-3.5"></i><span>Auto</span>
             </button>
           </div>
@@ -867,57 +862,52 @@
   <section id="stage-landing" class="overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pt-10 sm:pb-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
 
-      <!-- Left: Original A.M. Aliman Hero Lockup & Direct CTAs -->
+      <!-- Left: Clean Editorial Hero + Instant Dispatch Bar + Clickable 3D Logo -->
       <div class="lg:col-span-6 text-center lg:text-left">
-        <p data-anim class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600">
-          <span id="liveHeroBadgeText">Open 24/7 in NCR &amp; CALABARZON</span>
-          <span class="w-2 h-2 rounded-full bg-green-500 shrink-0"></span>
-        </p>
-
-        <!-- Original A.M. Aliman Brand Lockup -->
-        <div data-anim class="mt-4 flex flex-col items-center lg:items-start">
-          <div class="flex flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
-            <span class="keycap w-12 h-12 sm:w-14 sm:h-14 p-1.5 rounded-[14px] flex-shrink-0">
-              <img src="assets/logo.jpg" alt="A.M. Aliman logo" class="w-full h-full object-cover rounded-[10px]">
-            </span>
-            <div class="text-left">
-              <h1 class="font-display font-extrabold text-brand-800 text-3xl sm:text-5xl xl:text-6xl tracking-tight leading-[0.95]">A.M. Aliman</h1>
-              <p class="mt-1 font-display font-extrabold text-green-600 text-sm sm:text-2xl leading-tight">Siphoning &amp; Plumbing Services</p>
+        <div data-anim class="flex items-center justify-center lg:justify-start gap-3">
+          <div id="heroLogoStage" class="hero-logo-stage">
+            <div class="hero-logo-glow" aria-hidden="true"></div>
+            <div class="hero-logo-float">
+              <button type="button" id="heroLogo3d" onclick="openHotlineModal()" aria-label="A.M. Aliman — click to view contact info" title="Click for contact info" class="hero-logo-3d w-12 h-12 sm:w-14 sm:h-14 !rounded-[16px] !p-1">
+                <img src="assets/logo.jpg" alt="A.M. Aliman logo" class="w-full h-full object-cover rounded-[11px] select-none pointer-events-none">
+              </button>
             </div>
           </div>
+          <p class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.09em] text-slate-500">
+            <span id="liveHeroBadgeText">24/7 Dispatch &middot; Metro Manila, Cavite &amp; Laguna</span>
+          </p>
         </div>
 
-        <p data-anim class="mt-4 inline-block bg-brand-800 text-white font-semibold text-xs sm:text-base px-4 py-1.5 rounded-lg">
-          Including hauling hazardous waste services
+        <h1 data-anim class="mt-4 font-display font-extrabold text-brand-800 text-3xl sm:text-5xl xl:text-[54px] tracking-tight leading-[1.04]">
+          Fast, odorless septic &amp; plumbing dispatch.<span class="sr-only"> A.M. Aliman Siphoning &amp; Plumbing Services</span>
+        </h1>
+
+        <p data-anim class="hand text-3xl sm:text-4xl text-brand-700 mt-1.5 leading-none">
+          mabilis at malinis!
         </p>
 
-        <p data-anim class="mt-3 flex items-center justify-center lg:justify-start text-brand-800 font-semibold text-sm sm:text-base">
-          <span>Residential</span><span class="mx-2.5 h-4 w-px bg-brand-800/40"></span><span>Commercial</span><span class="mx-2.5 h-4 w-px bg-brand-800/40"></span><span>Industrial</span>
+        <p data-anim class="mt-3.5 text-slate-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto lg:mx-0">
+          15 years serving Filipino homes, restaurants, hospitals, and malls. BIR &amp; DTI registered with Official Invoice.
         </p>
 
-        <p data-anim class="mt-3 text-slate-600 text-sm sm:text-base max-w-md mx-auto lg:mx-0">
-          Fast pozo negro siphoning &amp; declogging.
-          <span class="hand text-2xl text-brand-700 ml-1 whitespace-nowrap">mabilis at malinis!</span>
-        </p>
-
-        <!-- Thumb-Friendly Mobile-First & Desktop CTAs -->
-        <div data-anim class="mt-5 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
-          <a href="#book-now" class="thumb-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full font-bold text-sm bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-sm whitespace-nowrap shrink-0">
-            <i data-lucide="calendar-check" class="w-4 h-4"></i>
-            <span>Book Dispatch Now</span>
+        <!-- Direct Action CTAs (Natural White Handwritten Book Dispatch Now + Official Messenger) -->
+        <div data-anim class="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
+          <a href="#book-now" class="hero-hand-cta thumb-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full whitespace-nowrap shrink-0">
+            <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i>
+            <span class="hand text-[19px] leading-none">Book Dispatch Now</span>
           </a>
-          <button type="button" onclick="openHotlineModal()" class="thumb-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm bg-white hover:bg-sky-50 border border-slate-300 active:scale-95 text-brand-800 whitespace-nowrap shrink-0 cursor-pointer shadow-sm">
-            <i data-lucide="phone-call" class="w-4 h-4 text-emerald-600"></i>
-            <span class="tabular-nums">0949-977-7000</span>
-          </button>
+          <a href="https://m.me/102974715972425" target="_blank" rel="noopener noreferrer" class="thumb-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-bold text-sm bg-[#0084FF] hover:bg-[#0073E6] active:scale-95 text-white shadow-sm whitespace-nowrap shrink-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2zm1.006 12.463-2.547-2.716-4.969 2.716 5.466-5.802 2.61 2.716 4.906-2.716-5.466 5.802z"/></svg>
+            <span>Messenger</span>
+          </a>
         </div>
 
-        <p data-anim class="mt-3 text-xs font-medium text-slate-500">
-          30&ndash;60 min dispatch &middot; Proper &amp; Compliant Disposal &middot; No hidden fees
+        <p data-anim class="mt-3.5 text-xs font-semibold text-slate-500 flex flex-wrap items-center justify-center lg:justify-start gap-x-2.5 gap-y-1">
+          <span>Residential</span><span aria-hidden="true">&middot;</span><span>Commercial</span><span aria-hidden="true">&middot;</span><span>Industrial</span>
         </p>
       </div>
 
-      <!-- Right: Clean Interactive Optimized Hero Collage (No Numbers) -->
+      <!-- Right: Existing Real A.M. Aliman Field Banner Photo (Zero AI images) -->
       <div data-anim class="lg:col-span-6 space-y-2.5">
         <div id="heroCollageStage" class="hero-collage-stage relative">
           <button
@@ -939,7 +929,11 @@
                 class="w-full h-auto block object-cover select-none group-hover:scale-[1.015] transition-transform duration-300"
               >
             </picture>
-            <span class="hero-zoom-btn absolute bottom-10 right-2.5 w-8 h-8 inline-flex items-center justify-center rounded-full bg-white/90 text-brand-900 shadow-sm border border-slate-200" aria-hidden="true">
+            <span class="hero-standby-pill absolute bottom-3 left-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span>Standby Fleet &middot; 30&ndash;60 min arrival</span>
+            </span>
+            <span class="hero-zoom-btn absolute bottom-3 right-3 w-8 h-8 inline-flex items-center justify-center rounded-full bg-white/90 text-brand-900 shadow-sm border border-slate-200" aria-hidden="true">
               <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
             </span>
           </button>
@@ -956,8 +950,8 @@
           <button type="button" onclick="quickSelectService('Grease Trap Cleaning (Commercial)', 'Grease Trap Cleaning')" class="ios-spring py-2.5 px-3 rounded-xl bg-white hover:bg-brand-800 text-brand-800 hover:text-white border border-slate-200 text-xs font-bold shadow-sm active:scale-95 cursor-pointer text-center">
             Grease Trap
           </button>
-          <button type="button" onclick="quickSelectService('Hazardous / Chemical Waste Hauling', 'Compliant Hazardous Waste Hauling')" class="ios-spring py-2.5 px-3 rounded-xl bg-white hover:bg-brand-800 text-brand-800 hover:text-white border border-slate-200 text-xs font-bold shadow-sm active:scale-95 cursor-pointer text-center">
-            Waste Hauling
+          <button type="button" onclick="quickSelectService('Re-piping / Pipeline Repair', 'Re-piping / Pipeline Repair')" class="ios-spring py-2.5 px-3 rounded-xl bg-white hover:bg-brand-800 text-brand-800 hover:text-white border border-slate-200 text-xs font-bold shadow-sm active:scale-95 cursor-pointer text-center">
+            Plumbing Repair
           </button>
         </div>
       </div>
@@ -992,6 +986,59 @@
             <p class="mt-0.5 text-xs sm:text-sm text-slate-600">Sealed hoses, deodorized finish, zero mess left behind.</p>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2B. TRUSTED PROOF LEDGER (Unvibed Single Card + Hairline Client Row)  -->
+  <!-- ===================================================================== -->
+  <section id="trusted-clients" class="py-5 sm:py-7">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="card !p-5 sm:!p-6">
+        <div class="flex flex-col lg:flex-row lg:items-baseline lg:justify-between gap-2 pb-4 border-b border-slate-200">
+          <div>
+            <h2 class="font-display font-extrabold text-lg sm:text-xl text-brand-800 tracking-tight">
+              <span class="tabular-nums">15</span> years trusted by homes &amp; commercial facilities
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Hospitals, malls, condos &amp; homes across NCR and South Luzon.</p>
+          </div>
+          <p class="text-xs sm:text-[13px] font-medium text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0">
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>BIR &amp; DTI Registered</span>
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>Official Invoice</span>
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>24/7 Dispatch</span>
+          </p>
+        </div>
+        <ul class="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-y-4 lg:gap-y-0 lg:divide-x divide-slate-200" aria-label="Verified commercial and residential clients">
+          <li class="px-3 first:pl-0 flex flex-col justify-center">
+            <span class="font-semibold text-[13px] text-brand-800 leading-snug">San Pedro Doctors</span>
+            <span class="text-xs text-slate-500 mt-0.5">San Pedro, Laguna</span>
+          </li>
+          <li class="px-3 flex flex-col justify-center">
+            <span class="font-semibold text-[13px] text-brand-800 leading-snug">Gentri Doctors</span>
+            <span class="text-xs text-slate-500 mt-0.5">Gen. Trias, Cavite</span>
+          </li>
+          <li class="px-3 flex flex-col justify-center">
+            <span class="font-semibold text-[13px] text-brand-800 leading-snug">City Mall Cavite</span>
+            <span class="text-xs text-slate-500 mt-0.5">Cavite</span>
+          </li>
+          <li class="px-3 flex flex-col justify-center">
+            <span class="font-semibold text-[13px] text-brand-800 leading-snug">Central Mall</span>
+            <span class="text-xs text-slate-500 mt-0.5">Cavite &amp; Bi&ntilde;an</span>
+          </li>
+          <li class="px-3 flex flex-col justify-center">
+            <span class="font-semibold text-[13px] text-brand-800 leading-snug">Pine Suites</span>
+            <span class="text-xs text-slate-500 mt-0.5">Tagaytay City</span>
+          </li>
+          <li class="px-3 flex flex-col justify-center">
+            <span class="font-semibold text-[13px] text-brand-800 leading-snug">Pearl Residences</span>
+            <span class="text-xs text-slate-500 mt-0.5">Para&ntilde;aque, NCR</span>
+          </li>
+          <li class="px-3 last:pr-0 col-span-2 sm:col-span-2 lg:col-span-1 flex flex-col justify-center">
+            <span class="font-semibold text-[13px] text-brand-800 leading-snug">Molave Tower</span>
+            <span class="text-xs text-slate-500 mt-0.5">Metro Manila</span>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -1115,7 +1162,7 @@
             </span>
             <div class="min-w-0">
               <span class="md:hidden block text-[11px] font-extrabold uppercase tracking-wider text-rose-600 leading-none mb-0.5">Problem</span>
-              <h3 class="font-display font-extrabold text-base sm:text-[17px] text-slate-900 leading-snug">Commercial &amp; Industrial Waste</h3>
+              <h3 class="font-display font-extrabold text-base sm:text-[17px] text-slate-900 leading-snug">Commercial &amp; Industrial Tanks</h3>
             </div>
           </div>
           <div class="md:col-span-5 flex items-center gap-3.5">
@@ -1124,11 +1171,11 @@
             </span>
             <div class="min-w-0">
               <span class="md:hidden block text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 leading-none mb-0.5">Our Solution</span>
-              <p class="font-display font-extrabold text-base sm:text-[17px] text-brand-800 leading-snug">Proper &amp; Compliant Hauling</p>
+              <p class="font-display font-extrabold text-base sm:text-[17px] text-brand-800 leading-snug">Commercial &amp; Industrial Tank Siphoning</p>
             </div>
           </div>
           <div class="md:col-span-2 flex md:justify-end pt-1 md:pt-0">
-            <button type="button" onclick="quickSelectService('Hazardous / Chemical Waste Hauling', 'Compliant Hazardous Waste Hauling')" class="thumb-btn w-full md:w-auto px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+            <button type="button" onclick="quickSelectService('Commercial & Industrial Tank Siphoning', 'Commercial & Industrial Tank Siphoning')" class="thumb-btn w-full md:w-auto px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
               <span>Book fix</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </button>
@@ -1230,83 +1277,79 @@
       </div>
 
       <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
-        <!-- A.M. Aliman Column (Clear Winner Card) -->
-        <div class="card !p-0 overflow-hidden border-2 border-emerald-500 shadow-[0_20px_44px_-16px_rgba(22,163,74,0.28)] flex flex-col">
-          <div class="bg-gradient-to-r from-brand-800 via-brand-800 to-brand-700 px-5 py-4 text-white flex items-center justify-between gap-2">
+        <!-- A.M. Aliman Column (Grounded High-Trust Card) -->
+        <div class="card !p-0 overflow-hidden border border-brand-800/20 flex flex-col">
+          <div class="bg-brand-800 px-5 py-4 text-white flex items-center justify-between gap-2">
             <div>
-              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500 text-white mb-1">Recommended</span>
               <h3 class="font-display font-extrabold text-lg sm:text-xl leading-tight">A.M. Aliman</h3>
+              <p class="text-xs text-slate-300 mt-0.5">15 years field-proven &middot; BIR &amp; DTI registered</p>
             </div>
-            <span class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
-              <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400"></i>
-            </span>
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400 shrink-0"></i>
           </div>
           <ul class="p-5 space-y-3.5 text-sm sm:text-[15px] text-slate-900 flex-1 bg-white">
-            <li class="flex items-center gap-3 font-bold">
-              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3 font-semibold">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0" stroke-width="2.5"></i>
               <span>24/7 Rapid Dispatch (30&ndash;60 mins)</span>
             </li>
-            <li class="flex items-center gap-3 font-bold">
-              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3 font-semibold">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0" stroke-width="2.5"></i>
               <span>Proper &amp; Compliant Disposal</span>
             </li>
-            <li class="flex items-center gap-3 font-bold">
-              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3 font-semibold">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0" stroke-width="2.5"></i>
               <span>Clear Quote &mdash; No Hidden Fees</span>
             </li>
-            <li class="flex items-center gap-3 font-bold">
-              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3 font-semibold">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0" stroke-width="2.5"></i>
               <span>Clean, Sealed &amp; Odorless Equipment</span>
             </li>
-            <li class="flex items-center gap-3 font-bold">
-              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3 font-semibold">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0" stroke-width="2.5"></i>
               <span>Official Receipts &amp; Certificates</span>
             </li>
           </ul>
           <div class="px-5 pb-5 pt-1 bg-white">
-            <a href="#book-now" class="thumb-btn w-full py-3 px-5 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm">
+            <a href="#book-now" class="thumb-btn w-full py-3 px-5 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-sm font-bold flex items-center justify-center gap-2">
               <span>Book A.M. Aliman Now</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
           </div>
         </div>
 
-        <!-- Brand X Column (Lively Crimson/Rose Risk Contrast) -->
-        <div class="card !p-0 overflow-hidden border-2 border-rose-200 bg-rose-50/40 flex flex-col">
-          <div class="bg-gradient-to-r from-rose-700 to-rose-600 px-5 py-4 text-white flex items-center justify-between gap-2">
+        <!-- Typical Unverified Crew Column (Quiet Neutral Contrast) -->
+        <div class="card !p-0 overflow-hidden border border-slate-200 bg-slate-50 flex flex-col">
+          <div class="bg-slate-100 border-b border-slate-200 px-5 py-4 text-slate-800 flex items-center justify-between gap-2">
             <div>
-              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 text-white mb-1">High Risk</span>
-              <h3 class="font-display font-extrabold text-lg sm:text-xl leading-tight">Brand X</h3>
+              <h3 class="font-display font-extrabold text-lg sm:text-xl leading-tight">Unverified Operators</h3>
+              <p class="text-xs text-slate-500 mt-0.5">What homeowners &amp; restos usually risk</p>
             </div>
-            <span class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-              <i data-lucide="alert-octagon" class="w-6 h-6 text-rose-100"></i>
-            </span>
+            <i data-lucide="minus-circle" class="w-5 h-5 text-slate-400 shrink-0"></i>
           </div>
-          <ul class="p-5 space-y-3.5 text-sm sm:text-[15px] text-slate-700 flex-1">
-            <li class="flex items-center gap-3 font-medium">
-              <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-600 border border-rose-300 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+          <ul class="p-5 space-y-3.5 text-sm sm:text-[15px] text-slate-600 flex-1">
+            <li class="flex items-center gap-3">
+              <i data-lucide="x" class="w-4 h-4 text-slate-400 shrink-0" stroke-width="2.2"></i>
               <span>Limited Hours &amp; Slow Reply</span>
             </li>
-            <li class="flex items-center gap-3 font-medium">
-              <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-600 border border-rose-300 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3">
+              <i data-lucide="x" class="w-4 h-4 text-slate-400 shrink-0" stroke-width="2.2"></i>
               <span>Unverified Waste Disposal</span>
             </li>
-            <li class="flex items-center gap-3 font-medium">
-              <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-600 border border-rose-300 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3">
+              <i data-lucide="x" class="w-4 h-4 text-slate-400 shrink-0" stroke-width="2.2"></i>
               <span>Surprise Add-On Charges</span>
             </li>
-            <li class="flex items-center gap-3 font-medium">
-              <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-600 border border-rose-300 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3">
+              <i data-lucide="x" class="w-4 h-4 text-slate-400 shrink-0" stroke-width="2.2"></i>
               <span>Messy Manual Cleanup &amp; Odor</span>
             </li>
-            <li class="flex items-center gap-3 font-medium">
-              <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-600 border border-rose-300 flex items-center justify-center shrink-0"><i data-lucide="x" class="w-3.5 h-3.5" stroke-width="3"></i></span>
+            <li class="flex items-center gap-3">
+              <i data-lucide="x" class="w-4 h-4 text-slate-400 shrink-0" stroke-width="2.2"></i>
               <span>No Receipts or Paperwork</span>
             </li>
           </ul>
           <div class="px-5 pb-5 pt-1">
-            <p class="text-center text-xs font-semibold text-rose-700 bg-rose-100/80 border border-rose-200 rounded-xl py-2.5 px-3">
-              Don&rsquo;t risk messy rework or hidden fees.
+            <p class="text-center text-xs font-medium text-slate-500 py-2.5 px-3">
+              Avoid messy rework and surprise fees.
             </p>
           </div>
         </div>
@@ -1318,27 +1361,29 @@
   <!-- 7. BOOK NOW SECTION (Mobile-First Form First + Visible Schedule)      -->
   <!-- ===================================================================== -->
   <section id="book-now" class="booking-grid-section scroll-mt-24 py-10 sm:py-16">
+    <div id="book" class="sr-only" aria-hidden="true"></div>
     <div id="stage-intake" class="sr-only" aria-hidden="true"></div>
     <div id="stage-calendar" class="sr-only" aria-hidden="true"></div>
     <div id="coverage" class="sr-only" aria-hidden="true"></div>
     <div id="contact" class="sr-only" aria-hidden="true"></div>
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-xl mx-auto mb-6 sm:mb-8">
-        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-brand-800 tracking-tight">
-          Book Now
+      <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-brand-800 tracking-tight inline-flex flex-wrap items-baseline justify-center gap-x-2.5">
+          <span>Book Dispatch Now</span>
+          <span class="hand text-2xl sm:text-3xl text-brand-700 font-semibold">sagot agad, 24/7!</span>
         </h2>
-        <p class="text-xs sm:text-sm text-slate-600 mt-1">Fill out below &mdash; our team confirms fast.</p>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">Fill out below &mdash; our nearest crew confirms fast with a clear upfront rate.</p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
 
-        <!-- Left on Desktop / Second on Mobile: Trust Points + 24/7 Hotline -->
+        <!-- Left on Desktop / Second on Mobile: Trust Points + 24/7 Direct Hotline -->
         <div class="order-2 lg:order-1 lg:col-span-5 space-y-4">
           <div class="rounded-3xl bg-brand-800 text-white p-5 sm:p-6 shadow-[0_18px_36px_-18px_rgba(11,37,69,0.5)] space-y-4">
             <div>
               <p class="text-xs font-semibold text-emerald-400">Need a truck right away?</p>
-              <h3 class="font-display font-extrabold text-xl text-white mt-0.5">24/7 Hotline</h3>
+              <h3 class="font-display font-extrabold text-xl text-white mt-0.5">24/7 Direct Hotline</h3>
             </div>
             <div class="space-y-2.5">
               <a href="tel:09499777000" class="thumb-btn w-full px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/16 border border-white/15 flex items-center justify-between gap-2 transition-colors">
@@ -1346,7 +1391,7 @@
                   <i data-lucide="phone-call" class="w-4 h-4 text-emerald-400"></i>
                   <span class="font-bold text-base tabular-nums">0949-977-7000</span>
                 </span>
-                <span class="text-xs text-slate-300">Smart</span>
+                <span class="text-xs text-slate-300">Smart Hotline</span>
               </a>
               <button type="button" onclick="openHotlineModal()" class="thumb-btn w-full px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/16 border border-white/15 flex items-center justify-between gap-2 transition-colors cursor-pointer text-left">
                 <span class="flex items-center gap-2.5">
@@ -1355,13 +1400,17 @@
                 </span>
                 <span class="text-xs text-slate-300">Globe / Viber / WA</span>
               </button>
+              <a href="https://m.me/102974715972425" target="_blank" rel="noopener noreferrer" class="thumb-btn w-full px-4 py-3 rounded-2xl bg-[#0084FF] hover:bg-[#0073E6] border border-white/15 flex items-center justify-between gap-2 transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2zm1.006 12.463-2.547-2.716-4.969 2.716 5.466-5.802 2.61 2.716 4.906-2.716-5.466 5.802z"/></svg>
+                  <span class="font-bold text-base">Message on Facebook</span>
+                </span>
+                <span class="text-xs text-slate-100">Messenger</span>
+              </a>
             </div>
-            <div class="pt-3 border-t border-white/15 flex items-center justify-between text-xs text-slate-300">
-              <span>1. Book</span>
-              <span aria-hidden="true">&rarr;</span>
-              <span>2. Check</span>
-              <span aria-hidden="true">&rarr;</span>
-              <span>3. Service</span>
+            <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-slate-300">
+              <span>1. Book &rarr; 2. Check &rarr; 3. Service</span>
+              <a href="mailto:amalimansiphoning@gmail.com" class="hover:text-white transition-colors">amalimansiphoning@gmail.com</a>
             </div>
           </div>
 
@@ -1378,7 +1427,7 @@
               </li>
               <li class="flex items-center gap-2 font-medium">
                 <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                <span>Official Receipts &amp; Certificates available</span>
+                <span>15 Years Experience &middot; BIR &amp; DTI Registered &middot; Official Invoice</span>
               </li>
             </ul>
           </div>
@@ -1387,76 +1436,115 @@
         <!-- Right on Desktop / FIRST on Mobile: Direct Full Booking Form -->
         <div class="order-1 lg:order-2 lg:col-span-7">
           <div class="card !p-5 sm:!p-7 overflow-visible">
-            <div class="mb-4">
-              <h3 class="font-display text-lg sm:text-2xl font-extrabold text-brand-800">
-                Request a Free Quote
-              </h3>
-              <p id="rescheduleBanner" class="hidden mt-2 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></p>
-            </div>
+            <p id="rescheduleBanner" class="hidden mb-4 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></p>
 
             <form id="calendarBookingForm" onsubmit="lockScheduleAndConfirm(event)" class="space-y-3.5">
 
               <!-- Name & Phone -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label for="custName" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Name *</label>
-                  <input type="text" id="custName" required maxlength="100" placeholder="Your name or company" class="w-full h-12 px-3.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600">
+                  <label for="custName" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Full Name *</label>
+                  <input type="text" id="custName" required maxlength="100" placeholder="Your name or company" class="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600">
                 </div>
                 <div>
-                  <label for="custPhone" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Phone # *</label>
-                  <input type="tel" id="custPhone" required maxlength="15" placeholder="09XX XXX XXXX" class="w-full h-12 px-3.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-600">
+                  <label for="custPhone" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Mobile Number *</label>
+                  <input type="tel" id="custPhone" required maxlength="15" placeholder="09XX XXX XXXX" class="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-600">
                 </div>
               </div>
 
-              <!-- Service (Solid High-Contrast Picker) -->
-              <div class="relative dropdown-wrapper">
-                <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Service *</label>
-                <button type="button" onclick="togglePillMenu('menuIntakeService')" aria-haspopup="listbox" aria-expanded="false" aria-controls="menuIntakeService" class="ios-spring w-full h-12 px-3.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl font-semibold text-base sm:text-sm text-brand-900 flex items-center justify-between gap-2 shadow-sm active:scale-[0.99]">
-                  <span id="labelIntakeService" class="truncate">Septic Tank Siphoning (Pozo Negro)</span>
-                  <i data-lucide="chevrons-up-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
-                </button>
-                <input type="hidden" id="intakeService" value="Septic Tank Siphoning (Pozo Negro)">
-                <div id="menuIntakeService" class="pill-dropdown-panel hidden absolute left-0 right-0 mt-2 z-50">
-                  <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Septic Tank Siphoning (Pozo Negro)', 'Septic Tank Siphoning (Pozo Negro)', 'menuIntakeService')" class="pill-option active-opt"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Septic Tank Siphoning (Pozo Negro)</span></span><i data-lucide="truck" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
-                  <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Main Pipeline / Sewer Declogging', 'Mainline / Sewer Declogging', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Mainline / Sewer Declogging</span></span><i data-lucide="git-merge" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
-                  <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Kitchen Sink / Lababo Declogging', 'Kitchen Sink / Lababo Declogging', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Kitchen Sink / Lababo Declogging</span></span><i data-lucide="utensils" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
-                  <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Manual Septic Vault Cleaning & Sludge', 'Hard Sludge Manual Cleaning', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Hard Sludge Manual Cleaning</span></span><i data-lucide="shovel" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
-                  <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Grease Trap Cleaning (Commercial)', 'Grease Trap Cleaning', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Grease Trap Cleaning</span></span><i data-lucide="drum" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
-                  <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Re-piping / Pipeline Repair', 'Re-piping / Pipeline Repair', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Re-piping / Pipeline Repair</span></span><i data-lucide="wrench" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
-                  <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Hazardous / Chemical Waste Hauling', 'Compliant Hazardous Waste Hauling', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Compliant Hazardous Waste Hauling</span></span><i data-lucide="biohazard" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
+              <!-- Service & Location (Clean 2-Column Row Matching Image 3) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="relative dropdown-wrapper">
+                  <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Service *</label>
+                  <button type="button" onclick="togglePillMenu('menuIntakeService')" aria-haspopup="listbox" aria-expanded="false" aria-controls="menuIntakeService" class="ios-spring w-full h-11 px-3.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl font-semibold text-base sm:text-sm text-brand-900 flex items-center justify-between gap-2 shadow-sm active:scale-[0.99] cursor-pointer">
+                    <span id="labelIntakeService" class="truncate">Septic Tank Siphoning (Pozo Negro)</span>
+                    <i data-lucide="chevrons-up-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                  </button>
+                  <input type="hidden" id="intakeService" value="Septic Tank Siphoning (Pozo Negro)">
+                  <div id="menuIntakeService" class="pill-dropdown-panel apple-popover origin-top absolute left-0 right-0 sm:w-[320px] mt-2 z-50">
+                    <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Septic Tank Siphoning (Pozo Negro)', 'Septic Tank Siphoning (Pozo Negro)', 'menuIntakeService')" class="pill-option active-opt"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Septic Tank Siphoning (Pozo Negro)</span></span><i data-lucide="truck" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
+                    <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Main Pipeline / Sewer Declogging', 'Mainline / Sewer Declogging', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Mainline / Sewer Declogging</span></span><i data-lucide="git-merge" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
+                    <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Kitchen Sink / Lababo Declogging', 'Kitchen Sink / Lababo Declogging', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Kitchen Sink / Lababo Declogging</span></span><i data-lucide="utensils" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
+                    <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Manual Septic Vault Cleaning & Sludge', 'Hard Sludge Manual Cleaning', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Hard Sludge Manual Cleaning</span></span><i data-lucide="shovel" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
+                    <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Grease Trap Cleaning (Commercial)', 'Grease Trap Cleaning', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Grease Trap Cleaning</span></span><i data-lucide="drum" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
+                    <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Re-piping / Pipeline Repair', 'Re-piping / Pipeline Repair', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Re-piping / Pipeline Repair</span></span><i data-lucide="wrench" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
+                    <button type="button" onclick="pickIntakePill('intakeService', 'labelIntakeService', 'Commercial & Industrial Tank Siphoning', 'Commercial & Industrial Tank Siphoning', 'menuIntakeService')" class="pill-option"><span class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Commercial &amp; Industrial Tank Siphoning</span></span><i data-lucide="truck" class="w-4 h-4 text-brand-700 shrink-0"></i></button>
+                  </div>
                 </div>
-              </div>
-
-              <!-- Location -->
-              <div>
-                <label for="intakeAddress" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Location (Barangay &amp; City) *</label>
-                <input type="text" id="intakeAddress" required maxlength="220" placeholder="e.g. Brgy. Commonwealth, Quezon City" class="w-full h-12 px-3.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600">
+                <div>
+                  <label for="intakeAddress" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Location (Barangay &amp; City) *</label>
+                  <input type="text" id="intakeAddress" required maxlength="220" placeholder="e.g. Brgy. Pacita, San Pedro" class="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600">
+                </div>
               </div>
 
               <!-- Directly Visible Property Type, Schedule, Email & Landmark -->
               <div class="pt-2 border-t border-slate-200 space-y-3.5">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1.5">Property Type</label>
-                  <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100">
-                    <button type="button" onclick="setIntakeProperty('Residential', this)" class="intake-prop-btn ios-spring active py-2.5 px-2 rounded-lg font-bold text-xs bg-white text-brand-900 shadow-sm cursor-pointer">Residential</button>
-                    <button type="button" onclick="setIntakeProperty('Commercial', this)" class="intake-prop-btn ios-spring py-2.5 px-2 rounded-lg font-semibold text-xs text-slate-600 hover:text-brand-900 cursor-pointer">Commercial</button>
-                    <button type="button" onclick="setIntakeProperty('Industrial', this)" class="intake-prop-btn ios-spring py-2.5 px-2 rounded-lg font-semibold text-xs text-slate-600 hover:text-brand-900 cursor-pointer">Industrial</button>
+                  <div id="propPillRail" class="apple-seg-rail grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70" role="radiogroup" aria-label="Property Type">
+                    <span id="propPillIndicator" class="apple-seg-pill" aria-hidden="true"></span>
+                    <button type="button" onclick="setIntakeProperty('Residential', this)" aria-pressed="true" class="intake-prop-btn apple-seg-btn active py-2.5 px-2 rounded-lg font-bold text-xs text-brand-900 cursor-pointer">Residential</button>
+                    <button type="button" onclick="setIntakeProperty('Commercial', this)" aria-pressed="false" class="intake-prop-btn apple-seg-btn py-2.5 px-2 rounded-lg font-semibold text-xs text-slate-600 hover:text-brand-900 cursor-pointer">Commercial</button>
+                    <button type="button" onclick="setIntakeProperty('Industrial', this)" aria-pressed="false" class="intake-prop-btn apple-seg-btn py-2.5 px-2 rounded-lg font-semibold text-xs text-slate-600 hover:text-brand-900 cursor-pointer">Industrial</button>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="calendarDateInput" class="block text-xs font-semibold text-slate-600 mb-1">Preferred Date</label>
-                    <input type="date" id="calendarDateInput" class="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-800">
+                  <div class="relative dropdown-wrapper">
+                    <label for="calendarDateTrigger" class="block text-xs font-semibold text-slate-600 mb-1">Preferred Date</label>
+                    <input type="hidden" id="calendarDateInput" value="">
+                    <button id="calendarDateTrigger" type="button" onclick="toggleCalendarPopover()" aria-haspopup="dialog" aria-expanded="false" aria-controls="menuIntakeDate" class="ios-spring w-full h-11 px-3.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl font-semibold text-base sm:text-sm text-brand-900 flex items-center justify-between gap-2 shadow-sm active:scale-[0.99] cursor-pointer">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="calendar-days" class="w-4 h-4 text-sky-600 shrink-0"></i>
+                        <span id="labelIntakeDate" class="truncate">Today</span>
+                      </span>
+                      <i data-lucide="chevrons-up-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                    </button>
+                    <div id="menuIntakeDate" role="dialog" aria-label="Choose preferred date" class="pill-dropdown-panel apple-popover origin-top-left absolute left-0 mt-2 z-50 w-[300px] sm:w-[316px] max-w-[calc(100vw-3rem)] rounded-2xl p-3.5 select-none">
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <button type="button" id="calPrevMonth" class="cal-nav-btn" aria-label="Previous month">
+                          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <span id="calMonthLabel" class="font-display font-extrabold text-sm text-brand-800 tracking-tight"></span>
+                        <button type="button" id="calNextMonth" class="cal-nav-btn" aria-label="Next month">
+                          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-7 gap-1 text-center mb-1.5" aria-hidden="true">
+                        <span class="text-[11px] font-bold text-slate-400">Su</span>
+                        <span class="text-[11px] font-bold text-slate-400">Mo</span>
+                        <span class="text-[11px] font-bold text-slate-400">Tu</span>
+                        <span class="text-[11px] font-bold text-slate-400">We</span>
+                        <span class="text-[11px] font-bold text-slate-400">Th</span>
+                        <span class="text-[11px] font-bold text-slate-400">Fr</span>
+                        <span class="text-[11px] font-bold text-slate-400">Sa</span>
+                      </div>
+                      <div id="calDaysGrid" class="grid grid-cols-7 gap-1"></div>
+                      <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-1.5">
+                        <button type="button" class="cal-chip" data-cal-offset="0">Today</button>
+                        <button type="button" class="cal-chip" data-cal-offset="1">Tomorrow</button>
+                        <button type="button" class="cal-chip" data-cal-offset="7">+1 Week</button>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label for="calendarTimeInput" class="block text-xs font-semibold text-slate-600 mb-1">Preferred Time</label>
-                    <select id="calendarTimeInput" class="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm font-medium text-slate-800">
+                  <div class="relative dropdown-wrapper">
+                    <label for="calendarTimeTrigger" class="block text-xs font-semibold text-slate-600 mb-1">Preferred Time</label>
+                    <button id="calendarTimeTrigger" type="button" onclick="togglePillMenu('menuIntakeTime')" aria-haspopup="listbox" aria-expanded="false" aria-controls="menuIntakeTime" class="ios-spring w-full h-11 px-3.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl font-semibold text-base sm:text-sm text-brand-900 flex items-center justify-between gap-2 shadow-sm active:scale-[0.99] cursor-pointer">
+                      <span id="labelIntakeTime" class="truncate">ASAP (Today)</span>
+                      <i data-lucide="chevrons-up-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                    </button>
+                    <select id="calendarTimeInput" class="hidden" aria-hidden="true" tabindex="-1">
                       <option value="ASAP (Today)">ASAP (Today)</option>
                       <option value="Morning (8AM - 12PM)">Morning (8AM &ndash; 12PM)</option>
                       <option value="Afternoon (1PM - 5PM)">Afternoon (1PM &ndash; 5PM)</option>
                       <option value="Evening / Night Dispatch">Evening / Night</option>
                     </select>
+                    <div id="menuIntakeTime" class="pill-dropdown-panel apple-popover origin-top absolute left-0 right-0 mt-2 z-50">
+                      <button type="button" onclick="pickIntakePill('calendarTimeInput', 'labelIntakeTime', 'ASAP (Today)', 'ASAP (Today)', 'menuIntakeTime')" class="pill-option active-opt"><span class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>ASAP (Today)</span></span><i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i></button>
+                      <button type="button" onclick="pickIntakePill('calendarTimeInput', 'labelIntakeTime', 'Morning (8AM - 12PM)', 'Morning (8AM – 12PM)', 'menuIntakeTime')" class="pill-option"><span class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Morning (8AM &ndash; 12PM)</span></span><i data-lucide="sunrise" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i></button>
+                      <button type="button" onclick="pickIntakePill('calendarTimeInput', 'labelIntakeTime', 'Afternoon (1PM - 5PM)', 'Afternoon (1PM – 5PM)', 'menuIntakeTime')" class="pill-option"><span class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Afternoon (1PM &ndash; 5PM)</span></span><i data-lucide="sun" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i></button>
+                      <button type="button" onclick="pickIntakePill('calendarTimeInput', 'labelIntakeTime', 'Evening / Night Dispatch', 'Evening / Night', 'menuIntakeTime')" class="pill-option"><span class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 opt-check"></i><span>Evening / Night</span></span><i data-lucide="moon" class="w-3.5 h-3.5 text-brand-700 shrink-0"></i></button>
+                    </div>
                   </div>
                 </div>
 
@@ -1526,10 +1614,14 @@
           </dl>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <a id="confirmWaBtn" href="https://wa.me/639551168000" target="_blank" rel="noopener noreferrer" class="thumb-btn py-2.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center justify-center gap-1.5 active:scale-95">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
             <span>Send via WhatsApp</span>
+          </a>
+          <a href="https://m.me/102974715972425" target="_blank" rel="noopener noreferrer" class="thumb-btn py-2.5 px-4 rounded-full bg-[#0084FF] hover:bg-[#0073E6] text-white text-sm font-bold flex items-center justify-center gap-1.5 active:scale-95">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2zm1.006 12.463-2.547-2.716-4.969 2.716 5.466-5.802 2.61 2.716 4.906-2.716-5.466 5.802z"/></svg>
+            <span>Facebook Messenger</span>
           </a>
           <button type="button" onclick="openHotlineModal()" class="thumb-btn py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/18 text-white text-sm font-bold flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer">
             <i data-lucide="phone-call" class="w-4 h-4"></i>
@@ -1551,36 +1643,36 @@
   <!-- QUIET FOOTER                                                          -->
   <!-- ===================================================================== -->
   <footer class="bg-brand-950 text-slate-400 text-xs pt-8 safe-footer">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-      <div class="flex items-center gap-2.5">
-        <img src="assets/logo.jpg" alt="A.M. Aliman Logo" class="w-7 h-7 rounded-lg object-cover bg-white">
-        <span class="font-display font-extrabold text-base text-white tracking-tight">A.M. Aliman</span>
-        <span class="text-slate-500">&middot;</span>
-        <span>Proper &amp; Compliant Disposal</span>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+      <div class="pb-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-center sm:text-left">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300 shrink-0">Service Areas &amp; Specialized Services</p>
+        <div role="navigation" aria-label="Service areas and specialized services" class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1.5 text-[11px] font-medium text-slate-300">
+          <a href="septic-siphoning-metro-manila.html" class="hover:text-white transition-colors">Metro Manila Siphoning</a>
+          <a href="malabanan-cavite.html" class="hover:text-white transition-colors">Malabanan Cavite</a>
+          <a href="malabanan-laguna.html" class="hover:text-white transition-colors">Malabanan Laguna</a>
+          <a href="grease-trap-cleaning.html" class="hover:text-white transition-colors">Grease Trap Cleaning</a>
+          <a href="septic-tank-siphoning.html" class="hover:text-white transition-colors">Septic Tank Siphoning</a>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px]">
-        <a href="projects.html" class="hover:text-white transition-colors">Past Work</a>
-        <a href="https://shorturl.at/iqt68" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Facebook</a>
-        <a href="mailto:amalimansiphoning@gmail.com" class="hover:text-white transition-colors">amalimansiphoning@gmail.com</a>
-        <a href="privacy.html" class="underline hover:text-white transition-colors">Privacy &amp; Terms</a>
-        <span class="text-slate-500">&copy; 2026 A.M. Aliman</span>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <div class="flex items-center gap-2.5">
+          <img src="assets/logo.jpg" alt="A.M. Aliman Logo" class="w-7 h-7 rounded-lg object-cover bg-white">
+          <span class="font-display font-extrabold text-base text-white tracking-tight">A.M. Aliman</span>
+          <span class="text-slate-500">&middot;</span>
+          <span>15 Years &middot; BIR &amp; DTI Registered</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px]">
+          <a href="projects.html" class="hover:text-white transition-colors">Past Work</a>
+          <a href="https://m.me/102974715972425" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Messenger</a>
+          <a href="https://wa.me/639551168000" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">WhatsApp</a>
+          <a href="https://shorturl.at/iqt68" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Facebook</a>
+          <a href="mailto:amalimansiphoning@gmail.com" class="hover:text-white transition-colors">amalimansiphoning@gmail.com</a>
+          <a href="privacy.html" class="underline hover:text-white transition-colors">Privacy &amp; Terms</a>
+          <span class="text-slate-500">&copy; 2026 A.M. Aliman</span>
+        </div>
       </div>
     </div>
   </footer>
-
-  <!-- SOLID WHITE MOBILE STICKY QUICK-ACTION BAR (Phone-first thumb access) -->
-  <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-6px_20px_rgba(11,37,69,0.10)] px-3 pt-2.5" style="padding-bottom: calc(0.65rem + var(--sab));">
-    <div class="grid grid-cols-2 gap-2.5 max-w-md mx-auto">
-      <button type="button" onclick="openHotlineModal()" class="thumb-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold active:scale-95 cursor-pointer">
-        <i data-lucide="phone-call" class="w-4 h-4"></i>
-        <span>Call 24/7</span>
-      </button>
-      <a href="#book-now" class="thumb-btn flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-sm font-bold active:scale-95">
-        <i data-lucide="calendar-check" class="w-4 h-4"></i>
-        <span>Book Now</span>
-      </a>
-    </div>
-  </div>
 
   <!-- COLLAGE LIGHTBOX MODAL -->
   <div id="collageLightboxModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-200" role="dialog" aria-modal="true" aria-label="Full field operations collage" onclick="if(event.target===this)closeCollageLightbox()">
@@ -1595,38 +1687,73 @@
     </div>
   </div>
 
-  <!-- 24/7 DISPATCH HOTLINE MODAL -->
-  <div id="hotlineCallModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-200" role="dialog" aria-modal="true" aria-labelledby="hotlineModalTitle" onclick="if(event.target===this)closeHotlineModal()">
-    <div class="relative w-full max-w-sm rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 text-slate-900 shadow-2xl transform scale-95 transition-all duration-200" id="hotlineModalCard">
-      <button type="button" onclick="closeHotlineModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer" aria-label="Close dialog">
+  <!-- 24/7 CONTACT & DISPATCH HOTLINE MODAL (Opened by Call 24/7 & Hero 3D Logo) -->
+  <div id="hotlineCallModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-250" role="dialog" aria-modal="true" aria-labelledby="hotlineModalTitle" onclick="if(event.target===this)closeHotlineModal()">
+    <div class="relative w-full max-w-md rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 text-slate-900 shadow-2xl transform scale-95 transition-all duration-250 max-h-[90vh] overflow-y-auto" id="hotlineModalCard">
+      <button type="button" onclick="closeHotlineModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer transition-colors" aria-label="Close contact info">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
-      <div class="mb-4 pr-8">
-        <h3 id="hotlineModalTitle" class="font-display text-base font-extrabold text-brand-800 leading-tight">24/7 Dispatch Hotline</h3>
-        <p class="text-xs text-slate-500 mt-0.5">NCR &amp; CALABARZON</p>
+      <div class="flex items-center gap-3 mb-4 pr-8">
+        <img src="assets/logo.jpg" alt="A.M. Aliman Logo" class="w-11 h-11 rounded-2xl object-cover bg-white border border-slate-200 shadow-sm shrink-0">
+        <div>
+          <h3 id="hotlineModalTitle" class="font-display text-lg font-extrabold text-brand-800 leading-tight">A.M. Aliman Contact Info</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Open 24/7 &middot; NCR &amp; CALABARZON</p>
+        </div>
       </div>
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-3.5 text-center">
-        <p class="text-xs text-slate-500 mb-0.5">Smart (Owner Direct)</p>
-        <div class="flex items-center justify-center gap-2 mt-1">
-          <span class="text-2xl font-bold text-brand-900 tabular-nums">0949-977-7000</span>
-          <button type="button" onclick="copyHotlineNumber('09499777000', this)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center gap-1 cursor-pointer" title="Copy Number">
+
+      <!-- Phone Numbers -->
+      <div class="space-y-2 mb-3.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Smart (Owner Direct)</p>
+            <a href="tel:09499777000" class="text-base sm:text-lg font-extrabold text-brand-900 tabular-nums hover:underline">0949-977-7000</a>
+          </div>
+          <button type="button" onclick="copyHotlineNumber('09499777000', this)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center gap-1 cursor-pointer shrink-0" title="Copy Smart number">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span class="copy-lbl text-[11px] font-medium">Copy</span>
+            <span class="copy-lbl text-[11px] font-semibold">Copy</span>
+          </button>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Globe / Viber / WhatsApp</p>
+            <a href="tel:09551168000" class="text-base sm:text-lg font-extrabold text-brand-900 tabular-nums hover:underline">0955-116-8000</a>
+          </div>
+          <button type="button" onclick="copyHotlineNumber('09551168000', this)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center gap-1 cursor-pointer shrink-0" title="Copy Globe number">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span class="copy-lbl text-[11px] font-semibold">Copy</span>
+          </button>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Work Email</p>
+            <a href="mailto:amalimansiphoning@gmail.com" class="text-xs sm:text-sm font-bold text-brand-800 truncate block hover:underline">amalimansiphoning@gmail.com</a>
+          </div>
+          <button type="button" onclick="copyHotlineNumber('amalimansiphoning@gmail.com', this)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs flex items-center gap-1 cursor-pointer shrink-0" title="Copy email">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span class="copy-lbl text-[11px] font-semibold">Copy</span>
           </button>
         </div>
       </div>
-      <div class="space-y-2">
-        <a href="tel:09499777000" class="ios-spring w-full py-3 px-4 rounded-full text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 flex items-center justify-center gap-2 shadow-sm">
+
+      <!-- Direct Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5">
+        <a href="tel:09499777000" class="thumb-btn w-full py-2.5 px-4 rounded-full text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2">
           <i data-lucide="phone-call" class="w-4 h-4"></i>
-          <span>Call Smart (0949-977-7000)</span>
+          <span>Call Smart</span>
         </a>
-        <a href="tel:09551168000" class="ios-spring w-full py-3 px-4 rounded-full text-sm font-semibold bg-white hover:bg-sky-50 text-brand-800 border border-slate-300 active:scale-95 flex items-center justify-center gap-2">
-          <i data-lucide="phone" class="w-4 h-4 text-emerald-600"></i>
-          <span>Call Globe / Viber (0955-116-8000)</span>
+        <a href="https://m.me/102974715972425" target="_blank" rel="noopener noreferrer" class="thumb-btn w-full py-2.5 px-4 rounded-full text-sm font-bold bg-[#0084FF] hover:bg-[#0073E6] text-white flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2zm1.006 12.463-2.547-2.716-4.969 2.716 5.466-5.802 2.61 2.716 4.906-2.716-5.466 5.802z"/></svg>
+          <span>Messenger</span>
         </a>
-        <a href="https://wa.me/639551168000" target="_blank" rel="noopener noreferrer" class="ios-spring w-full py-2 px-4 rounded-full text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 flex items-center justify-center gap-1.5">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <a href="https://wa.me/639551168000" target="_blank" rel="noopener noreferrer" class="ios-spring py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-xs font-bold text-emerald-700 flex items-center justify-center gap-1.5">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-          <span>Message on WhatsApp</span>
+          <span>WhatsApp</span>
+        </a>
+        <a href="https://shorturl.at/iqt68" target="_blank" rel="noopener noreferrer" class="ios-spring py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200/80 text-xs font-bold text-brand-700 flex items-center justify-center gap-1.5">
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3z"/></svg>
+          <span>Facebook Page</span>
         </a>
       </div>
     </div>
@@ -1645,6 +1772,7 @@
       mobileDrawer.classList.toggle('drawer-open', open);
       if (mobileToggle) mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (menuIconOpen) menuIconOpen.style.transform = open ? 'rotate(90deg) scale(0.9)' : 'rotate(0deg) scale(1)';
+      if (open) requestAnimationFrame(syncThemePills);
     }
     mobileToggle?.addEventListener('click', () => setDrawerOpen(!mobileDrawer.classList.contains('drawer-open')));
     document.querySelectorAll('.mobile-item').forEach(el => el.addEventListener('click', () => setDrawerOpen(false)));
@@ -1704,7 +1832,21 @@
       }
     }
 
-    /* --- 2. Interactive Hero Collage (Gentle 3D Tilt + Zoom Lightbox) --- */
+    /* --- 2. Interactive 3D Hero Logo & Hero Collage (Gentle 3D Tilt + Zoom Lightbox) --- */
+    const heroLogoStage = document.getElementById('heroLogoStage');
+    const heroLogo3d = document.getElementById('heroLogo3d');
+    if (heroLogoStage && heroLogo3d && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(pointer: fine)').matches) {
+      heroLogoStage.addEventListener('mousemove', (e) => {
+        const rect = heroLogoStage.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        heroLogo3d.style.transform = `rotateX(${(-y * 22).toFixed(1)}deg) rotateY(${(x * 22).toFixed(1)}deg) scale(1.07)`;
+      });
+      heroLogoStage.addEventListener('mouseleave', () => {
+        heroLogo3d.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      });
+    }
+
     const collageStage = document.getElementById('heroCollageStage');
     const collageCard = document.getElementById('heroCollageCard');
     if (collageStage && collageCard && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(pointer: fine)').matches) {
@@ -1735,7 +1877,7 @@
     /* --- 3. Auto-Rotating Past Work Showcase (Real Field Photos Only, 3 Random Every 3 Min) --- */
     const BUNDLED_PAST_WORK = [
       { title: 'Night Restaurant Dispatch', location: 'Metro Manila', category: 'Commercial', photoUrl: 'assets/work-night-dispatch.jpg' },
-      { title: 'Hazardous Effluent Hauling', location: 'Cavite & Laguna', category: 'Industrial', photoUrl: 'assets/work-hazmat-tanker.jpg' },
+      { title: 'Industrial Wastewater & Sludge Cleaning', location: 'Cavite & Laguna', category: 'Industrial', photoUrl: 'assets/work-hazmat-tanker.jpg' },
       { title: 'Commercial Grease Trap Clean', location: 'BGC, Makati & QC', category: 'Commercial', photoUrl: 'assets/work-grease-trap.jpg' },
       { title: 'Mall & Parking Vault Siphoning', location: 'Imus, Cavite', category: 'Commercial', photoUrl: 'assets/work-cavite-commercial.jpg' },
       { title: 'STP & Mainline Inspection', location: 'CALABARZON', category: 'Industrial', photoUrl: 'assets/work-manhole-inspect.jpg' },
@@ -1762,13 +1904,9 @@
 
     function buildPastWorkCard(item, isDuplicate) {
       return `
-        <a href="projects.html"${isDuplicate ? ' aria-hidden="true" tabindex="-1"' : ''} class="${isDuplicate ? 'pw-marquee-dup ' : ''}pw-marquee-card rounded-2xl overflow-hidden w-[270px] sm:w-[320px] lg:w-[360px] shrink-0 flex flex-col group border border-slate-200/80 bg-white">
-          <div class="aspect-[4/3] w-full overflow-hidden bg-slate-200">
-            <img src="${escHtml(item.photoUrl)}" loading="lazy" referrerpolicy="no-referrer" alt="${isDuplicate ? '' : escHtml(item.title)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
-          </div>
-          <div class="p-4 flex flex-col justify-center">
-            <p class="text-[11px] font-semibold text-brand-700 truncate">${escHtml(item.category)} &middot; ${escHtml(item.location)}</p>
-            <h3 class="font-display font-bold text-sm sm:text-base text-brand-800 mt-0.5 truncate">${escHtml(item.title)}</h3>
+        <a href="projects.html"${isDuplicate ? ' aria-hidden="true" tabindex="-1"' : ''} aria-label="${isDuplicate ? '' : escHtml(item.title) + ' — view full details in Past Work'}" class="${isDuplicate ? 'pw-marquee-dup ' : ''}pw-marquee-card rounded-2xl overflow-hidden w-[270px] sm:w-[320px] lg:w-[360px] shrink-0 block group border border-slate-200/80 bg-slate-200">
+          <div class="aspect-[4/3] w-full overflow-hidden">
+            <img src="${escHtml(item.photoUrl)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${isDuplicate ? '' : escHtml(item.title)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
           </div>
         </a>
       `;
@@ -1781,6 +1919,16 @@
       const duplicates = pastWorkPool.map(item => buildPastWorkCard(item, true)).join('');
       track.innerHTML = primaries + duplicates;
       track.style.animationDuration = Math.max(60, pastWorkPool.length * 6.5) + 's';
+    }
+
+    // Pause Past Work marquee animation when offscreen so it uses zero GPU compositing during scroll
+    if ('IntersectionObserver' in window) {
+      const pwViewport = document.querySelector('.pw-marquee-viewport');
+      if (pwViewport) {
+        new IntersectionObserver((entries) => {
+          entries.forEach((e) => pwViewport.classList.toggle('is-offscreen', !e.isIntersecting));
+        }, { rootMargin: '120px 0px' }).observe(pwViewport);
+      }
     }
 
     function startPastWorkAutoRotate() {
@@ -1822,19 +1970,16 @@
     window.addEventListener('DOMContentLoaded', () => {
       const bookEl = document.getElementById('book-now');
       if (bookEl) bookEl.addEventListener('focusin', () => { void ensureFirebaseReady(); }, { once: true });
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-          if (entries.some(e => e.isIntersecting)) {
-            io.disconnect();
-            void ensureFirebaseReady();
-          }
-        }, { rootMargin: '400px 0px' });
-        const pw = document.getElementById('past-work');
-        if (pw) io.observe(pw);
-        if (bookEl) io.observe(bookEl);
-      } else {
-        window.addEventListener('load', () => { void ensureFirebaseReady(); });
-      }
+      // Defer 640KB Firebase bundle load to genuine browser idle (never mid-scroll!)
+      const warmWhenIdle = () => {
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(() => { void ensureFirebaseReady(); }, { timeout: 5000 });
+        } else {
+          setTimeout(() => { void ensureFirebaseReady(); }, 3500);
+        }
+      };
+      if (document.readyState === 'complete') warmWhenIdle();
+      else window.addEventListener('load', warmWhenIdle, { once: true });
     });
 
     /* --- 4. Smooth Scrolling & Dropdowns --- */
@@ -1875,7 +2020,7 @@
 
     function closeAllPillMenus() {
       document.querySelectorAll('.pill-dropdown-panel').forEach(p => {
-        p.classList.add('hidden');
+        p.classList.remove('is-open');
         const trigger = document.querySelector(`[aria-controls="${p.id}"]`);
         if (trigger) trigger.setAttribute('aria-expanded', 'false');
       });
@@ -1883,10 +2028,10 @@
     function togglePillMenu(menuId) {
       const target = document.getElementById(menuId);
       if (!target) return;
-      const isHidden = target.classList.contains('hidden');
+      const isClosed = !target.classList.contains('is-open');
       closeAllPillMenus();
-      if (isHidden) {
-        target.classList.remove('hidden');
+      if (isClosed) {
+        target.classList.add('is-open');
         const trigger = document.querySelector(`[aria-controls="${menuId}"]`);
         if (trigger) trigger.setAttribute('aria-expanded', 'true');
       }
@@ -1905,14 +2050,36 @@
 
     /* --- 5. 4-Field Booking Form Logic, Manila Timezone & Draft Recovery --- */
     let intakeProp = 'Residential';
+    function positionSlidingPill(railEl, pillEl, activeBtn) {
+      if (!railEl || !pillEl || !activeBtn) return;
+      const railRect = railEl.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      if (!railRect.width || !btnRect.width) return;
+      pillEl.style.width = `${btnRect.width}px`;
+      pillEl.style.transform = `translate3d(${btnRect.left - railRect.left}px, 0, 0)`;
+      pillEl.style.opacity = '1';
+    }
+    function syncPropPill() {
+      const rail = document.getElementById('propPillRail');
+      const pill = document.getElementById('propPillIndicator');
+      const active = rail?.querySelector('.intake-prop-btn.active') || rail?.querySelector('.intake-prop-btn');
+      positionSlidingPill(rail, pill, active);
+    }
     function setIntakeProperty(prop, btn) {
       intakeProp = prop;
       document.querySelectorAll('.intake-prop-btn').forEach(b => {
-        b.className = 'intake-prop-btn ios-spring py-2.5 px-2 rounded-lg font-semibold text-xs text-slate-600 hover:text-brand-900 cursor-pointer';
+        const isOn = b === btn;
+        b.className = isOn
+          ? 'intake-prop-btn apple-seg-btn active py-2.5 px-2 rounded-lg font-bold text-xs text-brand-900 cursor-pointer'
+          : 'intake-prop-btn apple-seg-btn py-2.5 px-2 rounded-lg font-semibold text-xs text-slate-600 hover:text-brand-900 cursor-pointer';
+        b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
       });
-      btn.className = 'intake-prop-btn ios-spring active py-2.5 px-2 rounded-lg font-bold text-xs bg-white text-brand-900 shadow-sm cursor-pointer';
+      syncPropPill();
       saveBookingDraft();
     }
+    requestAnimationFrame(syncPropPill);
+    window.addEventListener('load', syncPropPill);
+    window.addEventListener('resize', syncPropPill, { passive: true });
 
     function quickSelectService(val, label) {
       const inp = document.getElementById('intakeService');
@@ -1940,11 +2107,113 @@
     }
 
     const dateInput = document.getElementById('calendarDateInput');
+    const dateTrigger = document.getElementById('calendarDateTrigger');
+    const dateLabel = document.getElementById('labelIntakeDate');
+    const calMenu = document.getElementById('menuIntakeDate');
+    const calMonthLabel = document.getElementById('calMonthLabel');
+    const calDaysGrid = document.getElementById('calDaysGrid');
+    const calPrevBtn = document.getElementById('calPrevMonth');
+    const calNextBtn = document.getElementById('calNextMonth');
     const todayIso = getManilaTodayIso();
-    if (dateInput) {
-      dateInput.min = todayIso;
-      dateInput.value = todayIso;
+    const [todayY, todayM] = todayIso.split('-').map(Number);
+    let calViewYear = todayY;
+    let calViewMonth = todayM - 1;
+
+    function addDaysIso(iso, delta) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + delta));
+      return dt.toISOString().slice(0, 10);
     }
+    function formatDateLabel(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'Pick a date';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const pretty = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      if (iso === todayIso) return `Today · ${pretty}`;
+      if (iso === addDaysIso(todayIso, 1)) return `Tomorrow · ${pretty}`;
+      const dow = dt.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+      return `${dow}, ${pretty}`;
+    }
+    function setSelectedBookingDate(iso, closeMenu) {
+      if (!dateInput) return;
+      const safeIso = (/^\d{4}-\d{2}-\d{2}$/.test(iso) && iso >= todayIso) ? iso : todayIso;
+      dateInput.value = safeIso;
+      if (dateLabel) dateLabel.textContent = formatDateLabel(safeIso);
+      const [y, m] = safeIso.split('-').map(Number);
+      calViewYear = y;
+      calViewMonth = m - 1;
+      renderCalendarGrid();
+      if (dateTrigger) dateTrigger.classList.remove('ring-2', 'ring-amber-400');
+      if (closeMenu) closeAllPillMenus();
+    }
+    function renderCalendarGrid() {
+      if (!calDaysGrid || !calMonthLabel) return;
+      const monthDt = new Date(Date.UTC(calViewYear, calViewMonth, 1));
+      calMonthLabel.textContent = monthDt.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      if (calPrevBtn) calPrevBtn.disabled = (calViewYear < todayY) || (calViewYear === todayY && calViewMonth <= todayM - 1);
+      const firstDow = monthDt.getUTCDay();
+      const daysInMonth = new Date(Date.UTC(calViewYear, calViewMonth + 1, 0)).getUTCDate();
+      const selectedIso = dateInput?.value || todayIso;
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        const dayNum = i - firstDow + 1;
+        const dt = new Date(Date.UTC(calViewYear, calViewMonth, dayNum));
+        const iso = dt.toISOString().slice(0, 10);
+        const inMonth = dayNum >= 1 && dayNum <= daysInMonth;
+        const disabled = iso < todayIso;
+        const isToday = iso === todayIso;
+        const isSel = iso === selectedIso;
+        const cls = ['cal-day-btn'];
+        if (!inMonth) cls.push('is-other-month');
+        if (isToday) cls.push('is-today');
+        if (isSel) cls.push('is-selected');
+        const label = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+        cells.push(`<button type="button" class="${cls.join(' ')}" data-iso="${iso}" aria-label="${label}"${disabled ? ' disabled' : ''}${isSel ? ' aria-pressed="true"' : ''}>${dt.getUTCDate()}</button>`);
+      }
+      calDaysGrid.innerHTML = cells.join('');
+    }
+    function toggleCalendarPopover() {
+      if (!calMenu) return;
+      const isClosed = !calMenu.classList.contains('is-open');
+      closeAllPillMenus();
+      if (isClosed) {
+        renderCalendarGrid();
+        if (dateTrigger) {
+          const rect = dateTrigger.getBoundingClientRect();
+          const footer = document.querySelector('footer');
+          const bottomLimit = footer ? Math.min(window.innerHeight, footer.getBoundingClientRect().top) : window.innerHeight;
+          const spaceBelow = bottomLimit - rect.bottom;
+          const spaceAbove = rect.top - 72;
+          calMenu.classList.toggle('cal-open-up', window.innerWidth >= 640 && spaceBelow < 410 && spaceAbove >= 395);
+        }
+        calMenu.classList.add('is-open');
+        dateTrigger?.setAttribute('aria-expanded', 'true');
+      }
+    }
+    calPrevBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      calViewMonth -= 1;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; }
+      renderCalendarGrid();
+    });
+    calNextBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      calViewMonth += 1;
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; }
+      renderCalendarGrid();
+    });
+    calDaysGrid?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-iso]');
+      if (!btn || btn.disabled) return;
+      setSelectedBookingDate(btn.dataset.iso, true);
+    });
+    calMenu?.querySelectorAll('[data-cal-offset]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const offset = Number(chip.getAttribute('data-cal-offset') || 0);
+        setSelectedBookingDate(addDaysIso(todayIso, offset), true);
+      });
+    });
+    setSelectedBookingDate(todayIso, false);
 
     // Live Philippine Mobile Number formatting
     const phoneInput = document.getElementById('custPhone');
@@ -2023,7 +2292,52 @@
     });
     restoreBookingDraft();
 
+    let heroServiceState = {
+      value: 'Septic Tank Siphoning (Pozo Negro)',
+      shortLabel: 'Septic Tank Siphoning',
+      fullLabel: 'Septic Tank Siphoning (Pozo Negro)'
+    };
+    function pickHeroService(val, shortLabel, fullLabel) {
+      heroServiceState = { value: val, shortLabel, fullLabel };
+      const heroLbl = document.getElementById('labelHeroService');
+      if (heroLbl) heroLbl.textContent = shortLabel;
+      document.getElementById('menuHeroService')?.querySelectorAll('.pill-option').forEach(opt => {
+        opt.classList.toggle('active-opt', opt.textContent.trim() === shortLabel);
+      });
+      const inp = document.getElementById('intakeService');
+      const lbl = document.getElementById('labelIntakeService');
+      if (inp) inp.value = val;
+      if (lbl) lbl.textContent = fullLabel;
+      document.getElementById('menuIntakeService')?.querySelectorAll('.pill-option').forEach(opt => {
+        opt.classList.toggle('active-opt', opt.textContent.trim() === fullLabel);
+      });
+      closeAllPillMenus();
+      saveBookingDraft();
+    }
+    function launchHeroDispatch() {
+      const cityVal = document.getElementById('heroCityInput')?.value.trim() || '';
+      const inp = document.getElementById('intakeService');
+      const lbl = document.getElementById('labelIntakeService');
+      if (inp) inp.value = heroServiceState.value;
+      if (lbl) lbl.textContent = heroServiceState.fullLabel;
+      if (cityVal) {
+        const addr = document.getElementById('intakeAddress');
+        if (addr) addr.value = cityVal;
+      }
+      saveBookingDraft();
+      smoothScrollTo('book-now');
+      setTimeout(() => document.getElementById('custName')?.focus(), 520);
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
+    const prefillCity = (urlParams.get('city') || '').trim().slice(0, 120);
+    if (prefillCity) {
+      const addr = document.getElementById('intakeAddress');
+      if (addr) addr.value = prefillCity;
+      const heroCity = document.getElementById('heroCityInput');
+      if (heroCity) heroCity.value = prefillCity;
+      saveBookingDraft();
+    }
     const SERVICE_LABELS = {
       'Septic Tank Siphoning (Pozo Negro)': 'Septic Tank Siphoning (Pozo Negro)',
       'Main Pipeline / Sewer Declogging': 'Mainline / Sewer Declogging',
@@ -2031,7 +2345,7 @@
       'Manual Septic Vault Cleaning & Sludge': 'Hard Sludge Manual Cleaning',
       'Grease Trap Cleaning (Commercial)': 'Grease Trap Cleaning',
       'Re-piping / Pipeline Repair': 'Re-piping / Pipeline Repair',
-      'Hazardous / Chemical Waste Hauling': 'Compliant Hazardous Waste Hauling',
+      'Commercial & Industrial Tank Siphoning': 'Commercial & Industrial Tank Siphoning',
     };
     function decodeRescheduleToken(raw) {
       if (!raw || raw.length > 2048) return null;
@@ -2082,7 +2396,7 @@
         timeSel.value = reschedData.tm;
       }
       if (dateInput && /^\d{4}-\d{2}-\d{2}$/.test(String(reschedData.d || '')) && reschedData.d >= todayIso) {
-        dateInput.value = reschedData.d;
+        setSelectedBookingDate(reschedData.d, false);
       }
       saveBookingDraft();
       // Remove PII fragment from address bar after populating fields
@@ -2100,10 +2414,9 @@
       }
       window.addEventListener('load', () => setTimeout(() => {
         smoothScrollTo('book-now');
-        if (dateInput) {
-          dateInput.classList.add('ring-2', 'ring-amber-400');
-          dateInput.focus({ preventScroll: true });
-          dateInput.addEventListener('change', () => dateInput.classList.remove('ring-2', 'ring-amber-400'), { once: true });
+        if (dateTrigger) {
+          dateTrigger.classList.add('ring-2', 'ring-amber-400');
+          dateTrigger.focus({ preventScroll: true });
         }
       }, 280));
     }
@@ -2263,20 +2576,28 @@
       smoothScrollTo('stage-confirmation');
     }
 
-    /* --- 6. Appearance Menu (Light / Dark / Auto) --- */
+    /* --- 6. Appearance Menu (Apple Frosted Popover + Sliding Pill + Circular Morph) --- */
     const appearanceBtn = document.getElementById('appearanceMenuBtn');
     const appearancePanel = document.getElementById('appearanceMenuPanel');
+    function syncThemePills() {
+      document.querySelectorAll('[data-theme-rail]').forEach((rail) => {
+        const pill = rail.querySelector('[data-theme-pill]');
+        const active = rail.querySelector('[data-theme-choice].is-active');
+        positionSlidingPill(rail, pill, active);
+      });
+    }
     function setAppearanceMenuOpen(open) {
       if (!appearancePanel || !appearanceBtn) return;
-      appearancePanel.classList.toggle('hidden', !open);
+      appearancePanel.classList.toggle('is-open', open);
       appearanceBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) requestAnimationFrame(syncThemePills);
     }
     appearanceBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
-      setAppearanceMenuOpen(appearancePanel.classList.contains('hidden'));
+      setAppearanceMenuOpen(!appearancePanel.classList.contains('is-open'));
     });
     document.addEventListener('click', (e) => {
-      if (appearancePanel && !appearancePanel.classList.contains('hidden') && !appearancePanel.contains(e.target) && !appearanceBtn.contains(e.target)) {
+      if (appearancePanel && appearancePanel.classList.contains('is-open') && !appearancePanel.contains(e.target) && !appearanceBtn.contains(e.target)) {
         setAppearanceMenuOpen(false);
       }
     });
@@ -2290,8 +2611,7 @@
         return 'auto';
       }
     }
-    function applyTheme(mode, persist) {
-      const normalized = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+    function commitThemeDOM(normalized, persist) {
       const meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.setAttribute('content', normalized === 'auto' ? 'light dark' : normalized);
       const useDark = normalized === 'dark' || (normalized === 'auto' && Boolean(mqlDark && mqlDark.matches));
@@ -2307,9 +2627,37 @@
           else localStorage.setItem('color-scheme', normalized);
         } catch (e) {}
       }
+      requestAnimationFrame(syncThemePills);
+    }
+    function applyTheme(mode, persist, triggerEl) {
+      const normalized = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+      const targetDark = normalized === 'dark' || (normalized === 'auto' && Boolean(mqlDark && mqlDark.matches));
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!triggerEl || targetDark === currentlyDark || reduced) {
+        commitThemeDOM(normalized, persist);
+        return;
+      }
+
+      if (typeof document.startViewTransition === 'function') {
+        const rect = triggerEl.getBoundingClientRect();
+        const x = Math.round(rect.left + rect.width / 2);
+        const y = Math.round(rect.top + rect.height / 2);
+        const maxR = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 200);
+        const root = document.documentElement;
+        root.style.setProperty('--theme-x', `${x}px`);
+        root.style.setProperty('--theme-y', `${y}px`);
+        root.style.setProperty('--theme-max-r', `${maxR}px`);
+        document.startViewTransition(() => commitThemeDOM(normalized, persist));
+      } else {
+        document.documentElement.classList.add('theme-morph-fallback');
+        commitThemeDOM(normalized, persist);
+        setTimeout(() => document.documentElement.classList.remove('theme-morph-fallback'), 440);
+      }
     }
     document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
-      btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice'), true));
+      btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice'), true, btn));
     });
     mqlDark?.addEventListener('change', () => {
       if (getStoredTheme() === 'auto') applyTheme('auto', false);
@@ -2317,6 +2665,7 @@
     window.addEventListener('storage', (e) => {
       if (e.key === 'color-scheme') applyTheme(getStoredTheme(), false);
     });
+    window.addEventListener('resize', syncThemePills, { passive: true });
     applyTheme(getStoredTheme(), false);
 
     /* --- 7. Hotline Modal & Global Escape --- */

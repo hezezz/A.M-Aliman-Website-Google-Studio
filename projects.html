@@ -7,7 +7,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Field Portfolio &amp; Cleaning Services | A.M. Aliman Malabanan</title>
-  <meta name="description" content="Real completed septic siphoning, dirty kitchen cleaning, declogging, and hazardous waste hauling across Metro Manila & CALABARZON.">
+  <meta name="description" content="Real completed septic siphoning, dirty kitchen cleaning, declogging, and commercial &amp; industrial tank siphoning across Metro Manila &amp; CALABARZON.">
   <link rel="icon" href="assets/favicon.png" type="image/png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,7 +80,9 @@
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
   </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="assets/site.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="assets/motion.js" defer></script>
@@ -115,7 +117,7 @@
             <span>Past Work</span>
           </span>
 
-          <a href="tel:09499777000" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-90 transition-all duration-300 whitespace-nowrap">
+          <a href="tel:09499777000" class="apple-btn inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white whitespace-nowrap">
             <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
             <span>Call<span class="hidden sm:inline"> now</span></span>
           </a>
@@ -137,13 +139,126 @@
       <div class="text-center">
         <h1 data-anim class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-brand-900">Past work</h1>
         <p data-anim class="hand text-2xl sm:text-3xl text-brand-700 mt-2 -rotate-1">totoong trabaho, totoong litrato</p>
-        <p data-anim class="mt-3 text-slate-600 text-sm sm:text-base max-w-xl mx-auto">Jobs our crew has done across Metro Manila and CALABARZON.</p>
+        <p data-anim class="mt-3 text-slate-600 text-sm sm:text-base max-w-xl mx-auto">Jobs our crew has done across Metro Manila and CALABARZON. Tap any real job photo below to locate it on the map.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE PHILIPPINE SERVICE COVERAGE MAP + TRANSPARENT PRICING -->
+  <section id="coverage-map" class="py-6 sm:py-8 scroll-mt-20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+
+        <!-- Left: Live Interactive Satellite Map + Client City/Address Distance & ETA Finder -->
+        <div class="lg:col-span-7 ph-map-card flex flex-col justify-between min-h-[510px] sm:min-h-[500px]">
+          <!-- Top Map Controls & Live City/Address ETA Search Bar -->
+          <div class="relative z-[400] p-4 sm:p-5 pb-6 ph-map-overlay-top pointer-events-none space-y-2.5 sm:space-y-3">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <p class="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-emerald-300 flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span class="truncate"><span class="hidden sm:inline">Live Satellite Map &middot; </span>Dispatch HQ: San Pedro</span>
+                </p>
+                <h2 class="mt-0.5 font-display text-base sm:text-2xl font-extrabold text-white leading-tight drop-shadow-sm">
+                  Check truck distance &amp; arrival time
+                </h2>
+              </div>
+              <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
+                <button type="button" id="mapLayerToggleBtn" onclick="toggleSatelliteLayer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/95 hover:bg-white text-brand-900 border border-white/80 shadow-sm active:scale-95 transition-all cursor-pointer" title="Switch between Satellite and Street map">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 text-brand-700"></i>
+                  <span id="mapLayerToggleText">Street View</span>
+                </button>
+                <button type="button" onclick="resetCoverageMapView()" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-bold bg-brand-900/80 hover:bg-brand-900 text-white border border-white/25 shadow-sm active:scale-95 transition-all cursor-pointer" title="Reset full Greater Manila &amp; CALABARZON view">
+                  <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  <span class="hidden sm:inline">Full Map</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Client City / Barangay / Address ETA Search -->
+            <form id="etaSearchForm" onsubmit="handleEtaSearch(event)" class="pointer-events-auto ph-map-search-bar rounded-2xl sm:rounded-full p-1.5 pl-3 flex items-center gap-2">
+              <i data-lucide="search" class="w-4 h-4 text-brand-700 shrink-0"></i>
+              <label for="etaAddressInput" class="sr-only">Enter your city or barangay to check distance and truck arrival time</label>
+              <input id="etaAddressInput" type="text" maxlength="120" autocomplete="street-address" placeholder="Enter your city or address (e.g. Imus, BGC, Calamba)..." class="flex-1 min-w-0 h-9 text-xs sm:text-sm font-medium text-brand-900 placeholder:text-slate-400">
+              <button type="submit" id="etaSearchBtn" class="apple-btn px-3.5 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap cursor-pointer">
+                <span id="etaSearchBtnLabel">Check ETA</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
+            <p id="etaSearchStatus" class="hidden text-[11px] font-semibold text-white/95 bg-brand-950/75 px-3 py-1 rounded-full w-fit pointer-events-auto"></p>
+          </div>
+
+          <!-- Real Interactive Leaflet Satellite Map Container -->
+          <div id="phSatelliteMap" class="ph-map-leaflet-canvas absolute inset-0" role="region" aria-label="Interactive satellite coverage map showing distance from San Pedro Laguna headquarters"></div>
+
+          <!-- Bottom Frosted Live Distance, ETA & Real Job Preview Bar -->
+          <div class="relative z-[400] p-3.5 sm:p-4 mt-auto pointer-events-none">
+            <div id="phMapJobBar" class="ph-map-glass-bar pointer-events-auto rounded-2xl p-2.5 sm:p-3 flex items-center gap-3">
+              <img id="phMapThumb" src="assets/work-night-dispatch.jpg" alt="Selected past work photo" class="w-14 h-12 sm:w-16 sm:h-12 rounded-xl object-cover shrink-0 border border-slate-200/80 shadow-sm">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="phMapCityLabel" class="text-xs sm:text-sm font-extrabold text-brand-900 truncate">Makati &amp; Metro Manila</span>
+                  <span id="phMapDistBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200/90 shrink-0 tabular-nums">~25 km away</span>
+                  <span id="phMapEtaBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0 tabular-nums">Est. 45&ndash;75 min</span>
+                </div>
+                <p id="phMapJobTitle" class="text-[11px] sm:text-xs text-slate-600 truncate mt-0.5">Night Restaurant Dispatch &middot; From San Pedro, Laguna HQ</p>
+              </div>
+              <a id="phMapBookLink" href="index.html?city=Makati%20%26%20Metro%20Manila#book-now" class="apple-btn hidden sm:inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0 whitespace-nowrap">
+                <span>Book Here</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Transparent Pricing 3-Step Panel (Matching Redesign Concept) -->
+        <div class="lg:col-span-5 card flex flex-col justify-between !p-6 sm:!p-7">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Transparent Pricing</p>
+            <h2 class="mt-1.5 font-display text-2xl sm:text-[28px] font-extrabold text-brand-900 tracking-tight leading-snug">
+              No hidden fees. Flat rates agreed upfront.
+            </h2>
+
+            <ol class="mt-6 divide-y divide-slate-200/90 border-t border-slate-200/90">
+              <li class="py-4 flex items-start gap-3.5">
+                <span class="font-display font-extrabold text-base text-brand-800 tabular-nums shrink-0 mt-0.5">1.</span>
+                <div>
+                  <h3 class="font-bold text-sm sm:text-base text-brand-900 leading-snug">Free inspection</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">On-site assessment before any commitment</p>
+                </div>
+              </li>
+              <li class="py-4 flex items-start gap-3.5">
+                <span class="font-display font-extrabold text-base text-brand-800 tabular-nums shrink-0 mt-0.5">2.</span>
+                <div>
+                  <h3 class="font-bold text-sm sm:text-base text-brand-900 leading-snug">Clear upfront quote</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Fixed pricing, no surprise add-ons</p>
+                </div>
+              </li>
+              <li class="py-4 pb-2 flex items-start gap-3.5">
+                <span class="font-display font-extrabold text-base text-brand-800 tabular-nums shrink-0 mt-0.5">3.</span>
+                <div>
+                  <h3 class="font-bold text-sm sm:text-base text-brand-900 leading-snug">Clean, odorless finish</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Thorough vacuuming with deodorized cleanup</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-200/80 space-y-2.5">
+            <a id="phPricingBookCta" href="index.html?city=Makati%20%26%20Metro%20Manila#book-now" class="thumb-btn w-full py-3 px-5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-all">
+              <span id="phPricingBookLabel">Book Dispatch in Makati &amp; Metro Manila</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
+            </a>
+            <p class="text-[11px] text-center text-slate-500">15 Years Experience &middot; BIR &amp; DTI Registered &middot; Official Invoice</p>
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
 
   <!-- COMPLETED FIELD PROJECTS GALLERY (Curated from Declogging Photos) -->
-  <section id="completed-work" class="py-10 sm:py-12">
+  <section id="completed-work" class="py-8 sm:py-10">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -151,14 +266,16 @@
           <h2 class="font-display text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Completed jobs
           </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Select any project photo to pinpoint its exact location on the map above.</p>
         </div>
 
-        <!-- Apple-Style Interactive Filter Tabs (Fits 100% On-Screen on Mobile, Zero Horizontal Slider) -->
-        <div class="w-full sm:w-auto grid grid-cols-4 sm:flex gap-1 p-1 bg-white rounded-full shadow-[0_0_0_1px_rgba(11,37,69,0.08)]">
-          <button type="button" onclick="filterCompletedWork('all', this)" class="work-filter-btn active py-2 px-1 sm:px-3 text-xs sm:text-sm font-semibold bg-brand-800 text-white shadow-sm transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95">All</button>
-          <button type="button" onclick="filterCompletedWork('residential', this)" class="work-filter-btn py-2 px-1 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95">Residential</button>
-          <button type="button" onclick="filterCompletedWork('commercial', this)" class="work-filter-btn py-2 px-1 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95">Commercial</button>
-          <button type="button" onclick="filterCompletedWork('industrial', this)" class="work-filter-btn py-2 px-1 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95">Industrial</button>
+        <!-- Apple-Style Interactive Sliding Pill Filter Tabs -->
+        <div id="workFilterRail" class="apple-seg-rail w-full sm:w-auto grid grid-cols-4 sm:flex gap-1 p-1 bg-white rounded-full border border-slate-200/80 shadow-sm" role="tablist" aria-label="Filter completed jobs">
+          <span id="workFilterPill" class="apple-seg-pill work-filter-pill" aria-hidden="true"></span>
+          <button type="button" onclick="filterCompletedWork('all', this)" aria-pressed="true" class="work-filter-btn apple-seg-btn active py-2 px-2 sm:px-4 text-xs sm:text-sm font-bold text-white whitespace-nowrap flex items-center justify-center rounded-full cursor-pointer">All</button>
+          <button type="button" onclick="filterCompletedWork('residential', this)" aria-pressed="false" class="work-filter-btn apple-seg-btn py-2 px-2 sm:px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-900 whitespace-nowrap flex items-center justify-center rounded-full cursor-pointer">Residential</button>
+          <button type="button" onclick="filterCompletedWork('commercial', this)" aria-pressed="false" class="work-filter-btn apple-seg-btn py-2 px-2 sm:px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-900 whitespace-nowrap flex items-center justify-center rounded-full cursor-pointer">Commercial</button>
+          <button type="button" onclick="filterCompletedWork('industrial', this)" aria-pressed="false" class="work-filter-btn apple-seg-btn py-2 px-2 sm:px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-900 whitespace-nowrap flex items-center justify-center rounded-full cursor-pointer">Industrial</button>
         </div>
       </div>
 
@@ -166,45 +283,48 @@
       <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6" id="completedWorkGrid">
 
         <!-- 1: 24/7 Night Commercial Dispatch -->
-        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="commercial" data-map-id="job-makati-night" data-city="Makati &amp; Metro Manila" data-lat="14.5547" data-lng="121.0244" data-title="Night Restaurant Dispatch" data-img="assets/work-night-dispatch.jpg" role="button" tabindex="0" aria-label="Locate Night Restaurant Dispatch in Makati on satellite map" class="work-card card card-flush flex flex-col is-map-selected">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-night-dispatch.jpg" loading="lazy" alt="24/7 Night Emergency Commercial Siphoning" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
-              <span class="block text-[11px] sm:text-xs text-slate-500">Commercial · 24/7</span>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Commercial &middot; 24/7</span>
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Night Restaurant Dispatch</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">After-hours vacuum siphoning so restaurant operations never pause.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">Metro Manila Commercial</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">Metro Manila Commercial</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
-        <!-- 2: Compliant Hazardous Tanker CBS 4939 -->
-        <div data-cat="industrial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
-            <img src="assets/work-hazmat-tanker.jpg" loading="lazy" alt="Compliant Hazardous Waste Hauling Tanker" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+        <!-- 2: Commercial & Industrial Vacuum Tanker Unit -->
+        <div data-cat="industrial" data-map-id="job-starosa-tanker" data-city="Sta. Rosa, Laguna" data-lat="14.2835" data-lng="121.0956" data-title="Commercial &amp; Industrial Tank Siphoning" data-img="assets/work-hazmat-tanker.jpg" role="button" tabindex="0" aria-label="Locate Commercial and Industrial Tank Siphoning in Sta. Rosa Laguna on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
+            <img src="assets/work-hazmat-tanker.jpg" loading="lazy" alt="Commercial and Industrial Tank Siphoning Vacuum Tanker" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
-              <span class="block text-[11px] sm:text-xs text-slate-500">Industrial · Compliant Hauling</span>
-              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Hazardous Effluent Hauling</h3>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Toxic 6, Corrosive 8 &amp; Flammable 3 compliant tanker unit with complete documentation.</p>
+              <span class="block text-[11px] sm:text-xs text-slate-500">Industrial &middot; Tank Siphoning</span>
+              <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Commercial &amp; Industrial Tank Siphoning</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Heavy-duty vacuum tanker unit for commercial &amp; industrial wastewater and sludge cleaning.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">Cavite &amp; Laguna Ecozones</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">Cavite &amp; Laguna Ecozones</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 3: Night Grease Trap Servicing -->
-        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="commercial" data-map-id="job-bgc-grease" data-city="BGC &amp; Makati" data-lat="14.5515" data-lng="121.0498" data-title="Commercial Grease Trap Clean" data-img="assets/work-grease-trap.jpg" role="button" tabindex="0" aria-label="Locate Commercial Grease Trap Clean in BGC and Makati on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-grease-trap.jpg" loading="lazy" alt="Commercial Grease Trap Cleaning" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -212,17 +332,18 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Commercial Grease Trap Clean</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Deep grease trap scooping, vacuuming, and drain line flushing.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">BGC, Makati &amp; QC</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">BGC, Makati &amp; QC</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 4: Imus Cavite Commercial Manhole -->
-        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="commercial" data-map-id="job-imus-cavite" data-city="Imus, Cavite" data-lat="14.4297" data-lng="120.9367" data-title="Parking &amp; Mall Vault Siphoning" data-img="assets/work-cavite-commercial.jpg" role="button" tabindex="0" aria-label="Locate Parking and Mall Vault Siphoning in Imus Cavite on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-cavite-commercial.jpg" loading="lazy" alt="Imus Cavite Commercial Vault Siphoning" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -230,17 +351,18 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Parking &amp; Mall Vault Siphoning</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Safety-barricaded commercial septic vault inspection &amp; pumping.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">Imus, Cavite</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">Imus, Cavite</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 5: Commercial Manhole Inspection -->
-        <div data-cat="industrial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="industrial" data-map-id="job-binan-stp" data-city="San Pedro &amp; Biñan, Laguna" data-lat="14.3389" data-lng="121.0804" data-title="STP &amp; Mainline Inspection" data-img="assets/work-manhole-inspect.jpg" role="button" tabindex="0" aria-label="Locate STP and Mainline Inspection in San Pedro and Binan on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-manhole-inspect.jpg" loading="lazy" alt="A.M.A. Crew Manhole & Pipeline Inspection" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -248,17 +370,18 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">STP &amp; Mainline Inspection</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Uniformed A.M.A. technicians checking baffle chambers &amp; flow.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">CALABARZON Facilities</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">CALABARZON Facilities</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 6: Heavy-Duty Drain Snake Dispatch -->
-        <div data-cat="residential" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="residential" data-map-id="job-paranaque-snake" data-city="Parañaque &amp; Bacoor" data-lat="14.4793" data-lng="121.0198" data-title="Heavy-Duty Drain Snake Job" data-img="assets/work-drain-snake.jpg" role="button" tabindex="0" aria-label="Locate Heavy-Duty Drain Snake Job in Paranaque and Bacoor on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-drain-snake.jpg" loading="lazy" alt="A.M. Aliman Crew Motorized Drain Snake Declogging" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -266,17 +389,18 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Heavy-Duty Drain Snake Job</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Motorized mechanical cable clearing tough drainage blockages.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">NCR &amp; Cavite</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">NCR &amp; Cavite</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 7: Industrial Tanker Hose Setup -->
-        <div data-cat="industrial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="industrial" data-map-id="job-calamba-hose" data-city="Calamba &amp; Cabuyao, Laguna" data-lat="14.2117" data-lng="121.1653" data-title="Industrial Tanker Hose Setup" data-img="assets/work-industrial-hose.jpg" role="button" tabindex="0" aria-label="Locate Industrial Tanker Hose Setup in Calamba Laguna on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-industrial-hose.jpg" loading="lazy" alt="Industrial Vacuum Tanker Hose Setup" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -284,17 +408,18 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Industrial Tanker Hose Setup</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Long-reach heavy suction hoses for factory &amp; plant hauling.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">Laguna Ecozones</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">Laguna Ecozones</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 8: Real Indoor Kitchen Sink & Grease Trap Declogging -->
-        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="commercial" data-map-id="job-qc-kitchen" data-city="Quezon City, Metro Manila" data-lat="14.6507" data-lng="121.0495" data-title="Tile-Safe Kitchen Sink Declogging" data-img="assets/work-kitchen-declog.jpg" role="button" tabindex="0" aria-label="Locate Tile-Safe Kitchen Sink Declogging in Quezon City on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-kitchen-declog.jpg" loading="lazy" alt="A.M.A. Uniformed Crew Indoor Kitchen Sink Declogging" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -302,17 +427,18 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Tile-Safe Kitchen Sink Declogging</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Motorized mechanical snake clearing under commercial sinks.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">Metro Manila Kitchens</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">Metro Manila Kitchens</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 10: Motorized Mainline Rodding + Isuzu Tanker -->
-        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="commercial" data-map-id="job-manila-rodding" data-city="Pasay &amp; Manila" data-lat="14.5548" data-lng="120.9968" data-title="Motorized Mainline Rodding" data-img="assets/work-rodding-fleet.jpg" role="button" tabindex="0" aria-label="Locate Motorized Mainline Rodding in Pasay and Manila on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-rodding-fleet.jpg" loading="lazy" alt="Motorized Mainline Rodding Machine & Isuzu Tanker" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -320,17 +446,18 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Motorized Mainline Rodding</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Heavy-duty root &amp; grease clearing beside tanker CBS 4939.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">Metro Manila Campuses</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">Metro Manila Campuses</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 11: Commercial Vault Opening & Baffle Check -->
-        <div data-cat="industrial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="industrial" data-map-id="job-carmona-vault" data-city="Carmona, Cavite" data-lat="14.3133" data-lng="121.0574" data-title="Warehouse Vault &amp; Sludge Check" data-img="assets/work-vault-open.jpg" role="button" tabindex="0" aria-label="Locate Warehouse Vault and Sludge Check in Carmona Cavite on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-vault-open.jpg" loading="lazy" alt="Commercial Vault Opening & Hard Sludge Check" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -338,17 +465,18 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Warehouse Vault &amp; Sludge Check</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Loading bay septic vault access &amp; heavy sediment clearing.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">Industrial Logistics Hubs</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">Industrial Logistics Hubs</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
 
         <!-- 12: Via Appia Tagaytay Hotel Dispatch -->
-        <div data-cat="commercial" class="work-card card card-flush flex flex-col">
-          <div class="aspect-[4/3] overflow-hidden bg-slate-200">
+        <div data-cat="commercial" data-map-id="job-tagaytay-hotel" data-city="Tagaytay City, Cavite" data-lat="14.1153" data-lng="120.9621" data-title="Via Appia Tagaytay Service" data-img="assets/work-tagaytay-hotel.jpg" role="button" tabindex="0" aria-label="Locate Via Appia Tagaytay Service in Tagaytay City on satellite map" class="work-card card card-flush flex flex-col">
+          <div class="aspect-[4/3] overflow-hidden bg-slate-200 relative">
             <img src="assets/work-tagaytay-hotel.jpg" loading="lazy" alt="Via Appia Tagaytay Hotel Night Dispatch" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <span class="map-active-tag absolute top-2.5 left-2.5 items-center gap-1 px-2.5 py-1 rounded-full bg-brand-900/90 text-white text-[10px] font-bold shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>On Map</span>
           </div>
           <div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
@@ -356,9 +484,9 @@
               <h3 class="font-semibold text-xs sm:text-base text-slate-900 mt-1 leading-snug">Via Appia Tagaytay Service</h3>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Nighttime hotel &amp; resort septic siphoning in Tagaytay.</p>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-600">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
-              <span class="truncate">Tagaytay City, Cavite</span>
+            <div class="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-slate-600">
+              <span class="flex items-center gap-1.5 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 flex-shrink-0"></i><span class="truncate">Tagaytay City, Cavite</span></span>
+              <span class="hidden sm:inline text-[10px] font-bold text-brand-700 shrink-0">View Map</span>
             </div>
           </div>
         </div>
@@ -482,7 +610,7 @@
         <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Contact</h2>
         <p class="hand text-2xl text-brand-700 mt-1 -rotate-1">tawag lang, open 24/7</p>
       </div>
-      <div class="mt-8 grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <a href="tel:09499777000" class="tile tile-link">
           <span class="keycap keycap-accent"><i data-lucide="phone" class="w-6 h-6"></i></span>
           <span class="mt-4 text-xs text-slate-500">Smart</span>
@@ -498,14 +626,9 @@
           <span class="mt-4 text-xs text-slate-500">Facebook</span>
           <span class="mt-0.5 font-semibold text-sm sm:text-base text-slate-900">A.M. Aliman Services</span>
         </a>
-        <a href="mailto:adrianaliman86@gmail.com" class="tile tile-link min-w-0">
+        <a href="mailto:amalimansiphoning@gmail.com" class="tile tile-link min-w-0">
           <span class="keycap"><i data-lucide="mail" class="w-6 h-6"></i></span>
-          <span class="mt-4 text-xs text-slate-500">Owner&rsquo;s email</span>
-          <span class="mt-0.5 font-semibold text-xs sm:text-sm text-slate-900">adrianaliman86<wbr>@gmail.com</span>
-        </a>
-        <a href="mailto:amalimansiphoning@gmail.com" class="tile tile-link min-w-0 col-span-2 lg:col-span-1">
-          <span class="keycap"><i data-lucide="send" class="w-6 h-6"></i></span>
-          <span class="mt-4 text-xs text-slate-500">Office email</span>
+          <span class="mt-4 text-xs text-slate-500">Work email</span>
           <span class="mt-0.5 font-semibold text-xs sm:text-sm text-slate-900">amalimansiphoning<wbr>@gmail.com</span>
         </a>
       </div>
@@ -550,11 +673,30 @@
       window.addEventListener('resize', () => { if (activeNavLink) moveNavPill(activeNavLink); });
     }
 
+    const workFilterRail = document.getElementById('workFilterRail');
+    const workFilterPill = document.getElementById('workFilterPill');
+    function positionWorkFilterPill(activeBtn) {
+      if (!workFilterRail || !workFilterPill || !activeBtn) return;
+      const railRect = workFilterRail.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      if (!railRect.width || !btnRect.width) return;
+      workFilterPill.style.width = btnRect.width + 'px';
+      workFilterPill.style.transform = `translate3d(${btnRect.left - railRect.left}px, 0, 0)`;
+      workFilterPill.style.opacity = '1';
+    }
+    requestAnimationFrame(() => positionWorkFilterPill(document.querySelector('.work-filter-btn.active')));
+    window.addEventListener('load', () => positionWorkFilterPill(document.querySelector('.work-filter-btn.active')));
+    window.addEventListener('resize', () => positionWorkFilterPill(document.querySelector('.work-filter-btn.active')), { passive: true });
+
     function filterCompletedWork(category, btn) {
       document.querySelectorAll('.work-filter-btn').forEach(b => {
-        b.className = 'work-filter-btn py-2 px-1 sm:px-3 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95';
+        const isOn = b === btn;
+        b.className = isOn
+          ? 'work-filter-btn apple-seg-btn active py-2 px-2 sm:px-4 text-xs sm:text-sm font-bold text-white whitespace-nowrap flex items-center justify-center rounded-full cursor-pointer'
+          : 'work-filter-btn apple-seg-btn py-2 px-2 sm:px-4 text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-900 whitespace-nowrap flex items-center justify-center rounded-full cursor-pointer';
+        b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
       });
-      btn.className = 'work-filter-btn active py-2 px-1 sm:px-3 text-xs sm:text-sm font-semibold bg-brand-800 text-white shadow-sm transition-all whitespace-nowrap flex items-center justify-center rounded-full active:scale-95';
+      positionWorkFilterPill(btn);
 
       document.querySelectorAll('#completedWorkGrid .work-card').forEach(card => {
         if (category === 'all' || card.dataset.cat === category) {
@@ -563,11 +705,467 @@
           card.classList.add('hidden');
         }
       });
+      const currentSelected = document.querySelector('#completedWorkGrid .work-card.is-map-selected');
+      if (!currentSelected || currentSelected.classList.contains('hidden')) {
+        const firstVisible = document.querySelector('#completedWorkGrid .work-card:not(.hidden)');
+        if (firstVisible) focusJobOnMap(firstVisible, false);
+      }
       if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const shown = document.querySelectorAll('#completedWorkGrid .work-card:not(.hidden)');
         gsap.fromTo(shown, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', stagger: 0.04, clearProps: 'transform,opacity' });
       }
       if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }
+
+    /* --- Real Interactive Satellite Map (Leaflet + Esri World Imagery + Live Distance & ETA) --- */
+    const HQ_LAT = 14.3595;
+    const HQ_LNG = 121.0473; // A.M. Aliman Dispatch HQ — San Pedro, Laguna
+
+    const PH_CITY_LOOKUP = [
+      { keys: ['san pedro', 'pacita', 'chrysanthemum', 'san vicente'], name: 'San Pedro, Laguna', lat: 14.3595, lng: 121.0473 },
+      { keys: ['binan', 'biñan', 'southwoods', 'pavilion'], name: 'Biñan, Laguna', lat: 14.3389, lng: 121.0804 },
+      { keys: ['sta rosa', 'santa rosa', 'nuvali', 'balibago', 'technopark'], name: 'Sta. Rosa, Laguna', lat: 14.2835, lng: 121.0956 },
+      { keys: ['cabuyao', 'pulo', 'banlic'], name: 'Cabuyao, Laguna', lat: 14.2471, lng: 121.1367 },
+      { keys: ['calamba', 'canlubang', 'turbina', 'crossing calamba'], name: 'Calamba, Laguna', lat: 14.2117, lng: 121.1653 },
+      { keys: ['los banos', 'los baños', 'uplb', 'bay laguna'], name: 'Los Baños, Laguna', lat: 14.1667, lng: 121.2413 },
+      { keys: ['san pablo'], name: 'San Pablo, Laguna', lat: 14.0683, lng: 121.3256 },
+      { keys: ['sta cruz laguna', 'santa cruz laguna'], name: 'Sta. Cruz, Laguna', lat: 14.2814, lng: 121.4161 },
+      { keys: ['muntinlupa', 'alabang', 'filinvest', 'ayala alabang', 'tunasan', 'putatan'], name: 'Alabang / Muntinlupa', lat: 14.4197, lng: 121.0413 },
+      { keys: ['las pinas', 'las piñas', 'bf resort', 'zapote', 'almanza'], name: 'Las Piñas City', lat: 14.4445, lng: 120.9939 },
+      { keys: ['paranaque', 'parañaque', 'bf homes', 'bicutan', 'sucat', 'moonwalk'], name: 'Parañaque City', lat: 14.4793, lng: 121.0198 },
+      { keys: ['bacoor', 'molino', 'talaba', 'niog'], name: 'Bacoor, Cavite', lat: 14.4589, lng: 120.9585 },
+      { keys: ['imus', 'anabu', 'buhay na tubig'], name: 'Imus, Cavite', lat: 14.4297, lng: 120.9367 },
+      { keys: ['kawit', 'noveleta', 'rosario cavite'], name: 'Kawit, Cavite', lat: 14.4441, lng: 120.9039 },
+      { keys: ['carmona', 'gma cavite', 'general mariano alvarez'], name: 'Carmona, Cavite', lat: 14.3133, lng: 121.0574 },
+      { keys: ['dasmarinas', 'dasmariñas', 'dasma', 'salitran', 'pala-pala'], name: 'Dasmariñas, Cavite', lat: 14.3294, lng: 120.9367 },
+      { keys: ['general trias', 'gentri', 'manggahan'], name: 'General Trias, Cavite', lat: 14.3863, lng: 120.8806 },
+      { keys: ['silang', 'biga silang'], name: 'Silang, Cavite', lat: 14.2306, lng: 120.9750 },
+      { keys: ['tagaytay', 'via appia', 'pine suites', 'mahogany'], name: 'Tagaytay City, Cavite', lat: 14.1153, lng: 120.9621 },
+      { keys: ['tanza', 'trece martires', 'naic'], name: 'Tanza / Trece Martires, Cavite', lat: 14.3547, lng: 120.8543 },
+      { keys: ['cavite city'], name: 'Cavite City', lat: 14.4825, lng: 120.8969 },
+      { keys: ['bgc', 'bonifacio global', 'taguig', 'mckinley'], name: 'BGC / Taguig', lat: 14.5515, lng: 121.0498 },
+      { keys: ['makati', 'ayala', 'poblacion', 'salcedo', 'legaspi'], name: 'Makati City', lat: 14.5547, lng: 121.0244 },
+      { keys: ['pasay', 'moa', 'mall of asia', 'naia'], name: 'Pasay City', lat: 14.5378, lng: 121.0014 },
+      { keys: ['manila', 'ermita', 'malate', 'binondo', 'sampaloc', 'tondo', 'intramuros'], name: 'Manila', lat: 14.5995, lng: 120.9842 },
+      { keys: ['mandaluyong', 'ortigas', 'shaw'], name: 'Mandaluyong / Ortigas', lat: 14.5794, lng: 121.0359 },
+      { keys: ['pasig', 'kapitolyo', 'rosario pasig', 'eastwood'], name: 'Pasig City', lat: 14.5764, lng: 121.0851 },
+      { keys: ['san juan', 'greenhills'], name: 'San Juan City', lat: 14.6019, lng: 121.0355 },
+      { keys: ['quezon city', 'qc', 'cubao', 'commonwealth', 'fairview', 'diliman', 'katipunan', 'novaliches'], name: 'Quezon City', lat: 14.6507, lng: 121.0495 },
+      { keys: ['marikina'], name: 'Marikina City', lat: 14.6507, lng: 121.1029 },
+      { keys: ['caloocan', 'malabon', 'navotas', 'valenzuela'], name: 'CAMANAVA, Metro Manila', lat: 14.6571, lng: 120.9841 },
+      { keys: ['antipolo', 'cainta', 'taytay', 'rizal'], name: 'Cainta / Antipolo, Rizal', lat: 14.5865, lng: 121.1481 },
+      { keys: ['santo tomas', 'sto tomas', 'tanauan', 'lipa', 'batangas'], name: 'Batangas (SLEX / STAR)', lat: 14.0882, lng: 121.1487 }
+    ];
+
+    let satMap = null;
+    let satLayerGroup = null;
+    let streetLayer = null;
+    let isSatelliteMode = true;
+    let activeDestMarker = null;
+    let routeHaloLine = null;
+    let routeCoreLine = null;
+    let activeRouteAbort = null;
+    let phMapSwapTimer = null;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = (d) => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function computeTruckEta(roadKm, driveMinsOverride = null) {
+      const road = Math.max(0.8, roadKm);
+      const rawDrive = driveMinsOverride != null ? driveMinsOverride : (road * 2.15);
+      // Add realistic dispatch rollout (10-12m) + PH highway/city traffic buffer
+      const minM = Math.max(15, Math.round((rawDrive + 10) / 5) * 5);
+      const maxM = Math.max(minM + 15, Math.round((rawDrive * 1.45 + 22) / 5) * 5);
+      return {
+        roadKm: road,
+        distText: `${road < 10 ? road.toFixed(1) : Math.round(road)} km away`,
+        etaText: road > 120 ? 'Call for schedule' : `Est. ${minM}–${maxM} min`,
+        shortEta: road > 120 ? 'Schedule' : `${minM}–${maxM}m`
+      };
+    }
+
+    function buildCurvedLatLngs(lat1, lng1, lat2, lng2) {
+      const pts = [];
+      const dLat = lat2 - lat1;
+      const dLng = lng2 - lng1;
+      const midLat = (lat1 + lat2) / 2 - dLng * 0.14;
+      const midLng = (lng1 + lng2) / 2 + dLat * 0.14;
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24;
+        const u = 1 - t;
+        pts.push([
+          u * u * lat1 + 2 * u * t * midLat + t * t * lat2,
+          u * u * lng1 + 2 * u * t * midLng + t * t * lng2
+        ]);
+      }
+      return pts;
+    }
+
+    function escapePinText(str) {
+      return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderRouteLines(latLngs, isDashed = false) {
+      if (!satMap) return;
+      if (routeHaloLine) satMap.removeLayer(routeHaloLine);
+      if (routeCoreLine) satMap.removeLayer(routeCoreLine);
+      routeHaloLine = L.polyline(latLngs, {
+        color: '#041428',
+        weight: 8,
+        opacity: 0.65,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(satMap);
+      routeCoreLine = L.polyline(latLngs, {
+        color: '#38bdf8',
+        weight: 4,
+        opacity: 0.98,
+        dashArray: isDashed ? '8 8' : null,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(satMap);
+    }
+
+    function updateDestinationPin(lat, lng, label, etaShort) {
+      if (!satMap) return;
+      const shortName = label.split(',')[0].trim().slice(0, 22);
+      const html = `<div class="ph-sat-pin-dest"><span class="ph-sat-pin-dot"></span><span>${escapePinText(shortName)} &middot; ${escapePinText(etaShort)}</span></div>`;
+      const icon = L.divIcon({ className: '', html, iconSize: [0, 0], iconAnchor: [14, 14] });
+      if (activeDestMarker) {
+        activeDestMarker.setLatLng([lat, lng]);
+        activeDestMarker.setIcon(icon);
+      } else {
+        activeDestMarker = L.marker([lat, lng], { icon, zIndexOffset: 900 }).addTo(satMap);
+      }
+    }
+
+    function updateReadoutBar({ city, distText, etaText, subtitle, img }) {
+      const jobBar = document.getElementById('phMapJobBar');
+      const thumb = document.getElementById('phMapThumb');
+      const cityEl = document.getElementById('phMapCityLabel');
+      const distEl = document.getElementById('phMapDistBadge');
+      const etaEl = document.getElementById('phMapEtaBadge');
+      const titleEl = document.getElementById('phMapJobTitle');
+      const bookLink = document.getElementById('phMapBookLink');
+      const pricingLink = document.getElementById('phPricingBookCta');
+      const pricingLbl = document.getElementById('phPricingBookLabel');
+      const bookHref = `index.html?city=${encodeURIComponent(city)}#book-now`;
+
+      const applyText = () => {
+        if (thumb && img) { thumb.src = img; thumb.alt = city; }
+        if (cityEl) cityEl.textContent = city;
+        if (distEl) distEl.textContent = distText;
+        if (etaEl) etaEl.textContent = etaText;
+        if (titleEl) titleEl.textContent = subtitle;
+        if (bookLink) bookLink.href = bookHref;
+        if (pricingLink) pricingLink.href = bookHref;
+        if (pricingLbl) pricingLbl.textContent = `Book Dispatch in ${city}`;
+        if (jobBar) jobBar.classList.remove('is-swapping');
+      };
+
+      if (jobBar) {
+        jobBar.classList.add('is-swapping');
+        clearTimeout(phMapSwapTimer);
+        phMapSwapTimer = setTimeout(applyText, 90);
+      } else {
+        applyText();
+      }
+    }
+
+    async function plotLocationOnSatelliteMap({ lat, lng, city, subtitle, img, shouldScroll = false }) {
+      const straightKm = haversineKm(HQ_LAT, HQ_LNG, lat, lng);
+      const approx = computeTruckEta(straightKm * 1.28);
+
+      // 1. Instant visual feedback: move pin, draw smooth curved arc, fly satellite camera cleanly
+      updateDestinationPin(lat, lng, city, approx.shortEta);
+      renderRouteLines(buildCurvedLatLngs(HQ_LAT, HQ_LNG, lat, lng), true);
+      updateReadoutBar({
+        city,
+        distText: `~${approx.distText}`,
+        etaText: approx.etaText,
+        subtitle,
+        img
+      });
+
+      if (satMap) {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isMob = window.innerWidth < 640;
+        const bounds = L.latLngBounds([[HQ_LAT, HQ_LNG], [lat, lng]]);
+        satMap.flyToBounds(bounds, {
+          duration: reduced ? 0 : 1.05,
+          paddingTopLeft: isMob ? [26, 195] : [48, 165],
+          paddingBottomRight: isMob ? [26, 150] : [56, 124],
+          maxZoom: isMob ? 12 : 13
+        });
+      }
+
+      if (shouldScroll) {
+        const mapSection = document.getElementById('coverage-map');
+        if (mapSection) {
+          const rect = mapSection.getBoundingClientRect();
+          if (rect.top < 40 || rect.bottom > window.innerHeight + 120) {
+            mapSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }
+
+      // 2. Fetch real highway driving route & distance via OSRM (with graceful fallback to curved arc)
+      if (activeRouteAbort) activeRouteAbort.abort();
+      activeRouteAbort = new AbortController();
+      const timeoutId = setTimeout(() => activeRouteAbort && activeRouteAbort.abort(), 4500);
+      try {
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${HQ_LNG},${HQ_LAT};${lng},${lat}?overview=full&geometries=geojson`;
+        const res = await fetch(osrmUrl, { signal: activeRouteAbort.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) return;
+        const data = await res.json();
+        const route = data && data.routes && data.routes[0];
+        if (!route || !route.geometry || !Array.isArray(route.geometry.coordinates)) return;
+
+        const roadKm = route.distance / 1000;
+        const driveMins = route.duration / 60;
+        const exact = computeTruckEta(roadKm, driveMins);
+        const coords = route.geometry.coordinates.map(([x, y]) => [y, x]);
+        renderRouteLines(coords, false);
+        updateDestinationPin(lat, lng, city, exact.shortEta);
+        updateReadoutBar({
+          city,
+          distText: exact.distText,
+          etaText: exact.etaText,
+          subtitle: subtitle.includes('Tap any photo') ? subtitle : `${subtitle} · Real road route`,
+          img
+        });
+      } catch {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    function focusJobOnMap(card, shouldScrollToMap = true) {
+      if (!card) return;
+      const lat = Number(card.dataset.lat || 14.5547);
+      const lng = Number(card.dataset.lng || 121.0244);
+      const city = card.dataset.city || 'Metro Manila';
+      const title = card.dataset.title || 'Completed Service';
+      const img = card.dataset.img || 'assets/work-night-dispatch.jpg';
+
+      document.querySelectorAll('#completedWorkGrid .work-card').forEach(c => {
+        c.classList.toggle('is-map-selected', c === card);
+      });
+
+      plotLocationOnSatelliteMap({
+        lat,
+        lng,
+        city,
+        subtitle: `${title} · From San Pedro, Laguna HQ`,
+        img,
+        shouldScroll: shouldScrollToMap
+      });
+    }
+
+    function showEtaStatus(msg) {
+      const el = document.getElementById('etaSearchStatus');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    async function geocodePhilippineAddress(query) {
+      const norm = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      // 1. Check built-in fast PH city dictionary for exact/clean matches first
+      const exactDict = PH_CITY_LOOKUP.find(item => item.keys.some(k => norm === k || norm === `${k} city` || norm === `${k}, laguna` || norm === `${k}, cavite`));
+      if (exactDict) return exactDict;
+
+      // 2. Live Philippines geocoding via Photon (biased near San Pedro / Greater Manila)
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 5000);
+      try {
+        const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(query + ', Philippines')}&lat=${HQ_LAT}&lon=${HQ_LNG}&limit=5`;
+        const res = await fetch(photonUrl, { signal: controller.signal });
+        clearTimeout(t);
+        if (res.ok) {
+          const json = await res.json();
+          const feat = (json.features || []).find(f => {
+            const p = f.properties || {};
+            const cc = (p.countrycode || '').toUpperCase();
+            return cc === 'PH' || /philippines/i.test(p.country || '');
+          });
+          if (feat && feat.geometry && Array.isArray(feat.geometry.coordinates)) {
+            const [lng, lat] = feat.geometry.coordinates;
+            const p = feat.properties || {};
+            const parts = [p.name, p.city || p.county || p.state].filter(Boolean);
+            const cleanName = parts.filter((v, i) => parts.indexOf(v) === i).slice(0, 2).join(', ') || query;
+            return { name: cleanName, lat, lng };
+          }
+        }
+      } catch {
+        clearTimeout(t);
+      }
+
+      // 3. Fallback to OpenStreetMap Nominatim (Philippines restricted)
+      try {
+        const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=ph&limit=1&q=${encodeURIComponent(query)}`;
+        const res2 = await fetch(nomUrl);
+        if (res2.ok) {
+          const arr = await res2.json();
+          if (arr && arr[0]) {
+            const shortName = arr[0].display_name.split(',').slice(0, 2).join(',').trim() || query;
+            return { name: shortName, lat: Number(arr[0].lat), lng: Number(arr[0].lon) };
+          }
+        }
+      } catch {}
+
+      // 4. Final fallback: substring match against built-in PH cities
+      const looseDict = PH_CITY_LOOKUP.find(item => item.keys.some(k => norm.includes(k)));
+      return looseDict || null;
+    }
+
+    async function handleEtaSearch(e) {
+      e.preventDefault();
+      const input = document.getElementById('etaAddressInput');
+      const btnLbl = document.getElementById('etaSearchBtnLabel');
+      const query = (input ? input.value : '').trim();
+      if (query.length < 2) {
+        showEtaStatus('Type a city or barangay (e.g. Imus, BGC, Alabang, Calamba).');
+        if (input) input.focus();
+        return;
+      }
+      showEtaStatus(`Locating "${query}" on satellite map...`);
+      if (btnLbl) btnLbl.textContent = 'Finding...';
+
+      const found = await geocodePhilippineAddress(query);
+      if (btnLbl) btnLbl.textContent = 'Check ETA';
+
+      if (!found) {
+        showEtaStatus(`Couldn't pinpoint "${query}". Try adding the city name (e.g. "${query}, Cavite" or "Laguna").`);
+        return;
+      }
+
+      showEtaStatus('');
+      document.querySelectorAll('#completedWorkGrid .work-card').forEach(c => c.classList.remove('is-map-selected'));
+      plotLocationOnSatelliteMap({
+        lat: found.lat,
+        lng: found.lng,
+        city: found.name,
+        subtitle: `Measured from San Pedro, Laguna HQ`,
+        img: 'assets/logo.jpg',
+        shouldScroll: false
+      });
+    }
+
+    function toggleSatelliteLayer() {
+      if (!satMap || !satLayerGroup || !streetLayer) return;
+      const lbl = document.getElementById('mapLayerToggleText');
+      if (isSatelliteMode) {
+        satMap.removeLayer(satLayerGroup);
+        streetLayer.addTo(satMap);
+        isSatelliteMode = false;
+        if (lbl) lbl.textContent = 'Satellite';
+      } else {
+        satMap.removeLayer(streetLayer);
+        satLayerGroup.addTo(satMap);
+        isSatelliteMode = true;
+        if (lbl) lbl.textContent = 'Street View';
+      }
+    }
+
+    function resetCoverageMapView() {
+      if (!satMap) return;
+      satMap.flyTo([14.39, 121.03], 10, { duration: 0.85 });
+    }
+
+    function initSatelliteCoverageMap() {
+      const container = document.getElementById('phSatelliteMap');
+      if (!container || typeof L === 'undefined') return;
+
+      satMap = L.map(container, {
+        center: [14.42, 121.03],
+        zoom: 11,
+        zoomControl: false,
+        scrollWheelZoom: false
+      });
+      L.control.zoom({ position: 'topright' }).addTo(satMap);
+
+      // Satellite Hybrid: Real Esri World Imagery + Clean Esri Road & City Labels (100% Free, Zero Watermarks)
+      const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: 'Imagery &copy; Esri'
+      });
+      const esriRoads = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        opacity: 0.72
+      });
+      const esriLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18
+      });
+      satLayerGroup = L.layerGroup([esriSat, esriRoads, esriLabels]).addTo(satMap);
+
+      streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: 'Map &copy; Esri'
+      });
+
+      // Permanent San Pedro HQ Pin
+      const hqIcon = L.divIcon({
+        className: '',
+        html: '<div class="ph-sat-pin-hq"><span class="w-2 h-2 rounded-full bg-white shrink-0"></span><span>HQ &middot; San Pedro</span></div>',
+        iconSize: [0, 0],
+        iconAnchor: [14, 14]
+      });
+      L.marker([HQ_LAT, HQ_LNG], { icon: hqIcon, zIndexOffset: 1000 }).addTo(satMap);
+
+      // Add clickable passive satellite dots for all 11 real completed jobs
+      document.querySelectorAll('#completedWorkGrid .work-card[data-map-id]').forEach(card => {
+        const lat = Number(card.dataset.lat);
+        const lng = Number(card.dataset.lng);
+        const city = card.dataset.city || '';
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const dotIcon = L.divIcon({
+          className: '',
+          html: '<div class="ph-sat-dot-passive"></div>',
+          iconSize: [11, 11],
+          iconAnchor: [5.5, 5.5]
+        });
+        const m = L.marker([lat, lng], { icon: dotIcon, title: city }).addTo(satMap);
+        m.on('click', () => {
+          if (card.classList.contains('hidden')) {
+            const allBtn = document.querySelector('.work-filter-btn');
+            if (allBtn) filterCompletedWork('all', allBtn);
+          }
+          focusJobOnMap(card, false);
+        });
+      });
+
+      // Initialize map on card #1 cleanly without scrolling
+      const firstCard = document.querySelector('#completedWorkGrid .work-card[data-map-id]');
+      if (firstCard) focusJobOnMap(firstCard, false);
+    }
+
+    // Bind click + keyboard selection on every Completed Job card
+    document.querySelectorAll('#completedWorkGrid .work-card[data-map-id]').forEach(card => {
+      card.addEventListener('click', () => focusJobOnMap(card, true));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          focusJobOnMap(card, true);
+        }
+      });
+    });
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initSatelliteCoverageMap);
+    } else {
+      initSatelliteCoverageMap();
     }
 
     // Apple-style 24/7 Dispatch Hotline Modal Functions
