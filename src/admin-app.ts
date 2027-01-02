@@ -165,6 +165,7 @@ const SHARED_AND_DOC_INPUT_IDS = [
   'bwCertDate',
   'bwCertQty',
   'bwCertService',
+  'bwCertBody',
   'bwCertPurpose',
 ] as const;
 
@@ -1615,14 +1616,70 @@ function syncPaperwork(): void {
       .join('');
   }
 
-  // 4. Certificate sync
+  // 4. Certificate sync (editable statement + truly optional quantity + clean spacing)
   setText('v-certTitle', inputVal('bwCertTitle').trim() || 'CERTIFICATE OF');
-  setText('v-certDate', fmtDateDisplay(inputVal('bwCertDate') || inputVal('bwDate')));
-  setText('v-certQty', inputVal('bwCertQty'));
-  setText('v-certService', inputVal('bwCertService'));
   setText('v-certPurpose', inputVal('bwCertPurpose'));
+  renderCertificateBody();
 
   applySignaturePreview();
+}
+
+function getCertBodyParts() {
+  const company = inputVal('bwCompany').trim();
+  const location = inputVal('bwLocation').trim();
+  const service = inputVal('bwCertService').trim() || 'siphoning services';
+  const dateStr = fmtDateDisplay(inputVal('bwCertDate') || inputVal('bwDate'));
+  const qty = inputVal('bwCertQty').trim();
+  return { company, location, service, dateStr, qty };
+}
+
+function buildDefaultCertBodyText(): string {
+  const { company, location, service, dateStr, qty } = getCertBodyParts();
+  const base =
+    `This is to certify that A.M. ALIMAN PLUMBING SERVICES, a Compliant Hazardous and Non-Hazardous Waste Transporter, ` +
+    `conducted and completed ${service} at ${company} located at ${location} dated ${dateStr}`;
+  return qty ? `${base}, with a total quantity of ${qty}.` : `${base}.`;
+}
+
+function renderCertificateBody(): void {
+  const targets = document.querySelectorAll<HTMLElement>('.v-certBody');
+  if (!targets.length) return;
+  const custom = inputVal('bwCertBody').trim();
+  const { company, location, service, dateStr, qty } = getCertBodyParts();
+
+  targets.forEach((node) => {
+    if (custom) {
+      node.textContent = custom;
+      return;
+    }
+    const makeStrong = (text: string, cls: string): HTMLElement => {
+      const s = document.createElement('strong');
+      s.className = cls;
+      s.textContent = text;
+      return s;
+    };
+    const frag = document.createDocumentFragment();
+    frag.appendChild(document.createTextNode('This is to certify that '));
+    frag.appendChild(makeStrong('A.M. ALIMAN PLUMBING SERVICES', 'text-slate-900'));
+    frag.appendChild(
+      document.createTextNode(
+        ', a Compliant Hazardous and Non-Hazardous Waste Transporter, conducted and completed ' +
+          service +
+          ' at '
+      )
+    );
+    frag.appendChild(makeStrong(company, 'text-slate-900'));
+    frag.appendChild(document.createTextNode(' located at '));
+    frag.appendChild(makeStrong(location, 'text-slate-900'));
+    frag.appendChild(document.createTextNode(' dated '));
+    frag.appendChild(makeStrong(dateStr, 'text-slate-900 tabular-nums'));
+    if (qty) {
+      frag.appendChild(document.createTextNode(', with a total quantity of '));
+      frag.appendChild(makeStrong(qty, 'text-emerald-800'));
+    }
+    frag.appendChild(document.createTextNode('.'));
+    node.replaceChildren(frag);
+  });
 }
 
 let pdfToastTimer: number | undefined;
@@ -2390,6 +2447,23 @@ function bindEvents(): void {
     }
     setInputVal('bwSigInput', '');
     applySignaturePreview();
+  });
+
+  el('clearCertQtyBtn')?.addEventListener('click', () => {
+    setInputVal('bwCertQty', '');
+    syncPaperwork();
+    schedulePaperworkDraftSave();
+  });
+  el('fillCertBodyBtn')?.addEventListener('click', () => {
+    setInputVal('bwCertBody', buildDefaultCertBodyText());
+    syncPaperwork();
+    schedulePaperworkDraftSave();
+    el<HTMLTextAreaElement>('bwCertBody')?.focus();
+  });
+  el('clearCertBodyBtn')?.addEventListener('click', () => {
+    setInputVal('bwCertBody', '');
+    syncPaperwork();
+    schedulePaperworkDraftSave();
   });
 
   el('bwRecWords')?.addEventListener('input', () => {
