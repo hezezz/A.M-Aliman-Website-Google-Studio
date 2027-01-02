@@ -6,6 +6,7 @@ import firebaseConfig from '../firebase-applet-config.json';
 export const ALLOWED_ADMINS: Record<string, 'Owner' | 'Social Media Manager'> = {
   'adrianaliman86@gmail.com': 'Owner',
   'nuevahezekiah00@gmail.com': 'Social Media Manager',
+  'amalimansiphoning@gmail.com': 'Owner',
 };
 
 const app = initializeApp(firebaseConfig);
