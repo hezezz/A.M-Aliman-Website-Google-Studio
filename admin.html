@@ -110,7 +110,17 @@
       background: rgba(7, 24, 47, 0.45);
       backdrop-filter: blur(3px);
     }
-    /* Fix iOS Safari intrinsic width overflow on date/select inputs inside CSS grids */
+    /* Smart Paste drag-over state (only dashed while actively dragging) */
+    #smartPasteDropZone.is-dragover {
+      border-color: #028090 !important;
+      background-color: #f0f9ff !important;
+      box-shadow: 0 0 0 3px rgba(2, 128, 144, 0.14);
+    }
+    /* Clean mobile-first scrollbar hiding for single-row pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Fix iOS Safari intrinsic width overflow & auto-zoom (<16px inputs trigger zoom!) */
+    html, body { overflow-x: clip; }
     .grid > * { min-width: 0; }
     input:not([type="checkbox"]):not([type="radio"]),
     select,
@@ -118,6 +128,23 @@
       box-sizing: border-box;
       max-width: 100%;
       min-width: 0;
+    }
+    @media (max-width: 639px) {
+      .admin-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      .admin-panel select,
+      .admin-panel textarea {
+        font-size: 16px !important;
+        min-height: 44px;
+      }
+      input[type="date"],
+      input[type="time"] {
+        min-height: 44px;
+      }
+      .admin-panel button.touch-btn,
+      .admin-tab,
+      .doc-tab {
+        min-height: 38px;
+      }
     }
     input[type="date"],
     input[type="time"] {
@@ -127,22 +154,37 @@
       width: 100%;
       background-color: #ffffff;
       color: #07182f;
-      min-height: 40px;
+      min-height: 38px;
       text-align: left;
     }
     input[type="date"]::-webkit-date-and-time-value {
       text-align: left;
     }
+    /* iPhone 13 safe-area spacing for bottom sticky action bar */
+    .mobile-safe-pb {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    /* Fit-to-screen A4 scaling wrapper (stripped cleanly during print/PDF) */
+    #paperworkScaleBox {
+      position: relative;
+      width: 100%;
+    }
+    #paperworkSheet {
+      transform-origin: top left;
+    }
     @page { size: A4 portrait; margin: 8mm; }
     @media print {
-      body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      header, .no-print, #adminGate, #panel-bookings, #panel-pastwork, #panel-copy, #adminHelpModal { display: none !important; }
-      #adminApp, #panel-billing { display: block !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
-      #paperworkSheet { box-shadow: none !important; border: none !important; border-radius: 0 !important; min-width: 0 !important; width: 100% !important; }
+      body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 0 !important; }
+      header, .no-print, #adminGate, #panel-bookings, #panel-pastwork, #panel-copy, #adminHelpModal, #mobilePaperBar { display: none !important; }
+      #adminApp, #panel-billing, #paperworkColumn, #paperworkScaleWrap, #paperworkScaleBox { display: block !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; height: auto !important; width: 100% !important; overflow: visible !important; }
+      #paperworkSheet { transform: none !important; box-shadow: none !important; border: none !important; border-radius: 0 !important; min-width: 0 !important; width: 100% !important; }
       #paperworkSheet .paper-edit { outline: none !important; background: transparent !important; }
+      #paperworkSheet .print-hide-empty { display: none !important; }
       #paperworkSheet thead { display: table-header-group; }
       #paperworkSheet tr, .pdf-avoid-break { break-inside: avoid; page-break-inside: avoid; }
     }
+    #paperworkSheet.pdf-export-mode { transform: none !important; }
+    #paperworkSheet.pdf-export-mode .print-hide-empty { display: none !important; }
   </style>
 </head>
 <body class="bg-paper text-brand-900 antialiased min-h-screen flex flex-col">
@@ -190,58 +232,56 @@
        ADMIN WORKSPACE: Native A.M. Aliman House Style
        ========================================================= -->
   <div id="adminApp" class="hidden flex-1 flex flex-col">
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="keycap keycap-sm">
-            <img src="assets/favicon.png" alt="A.M. Aliman" class="w-6 h-6 object-contain">
+    <!-- Top Bar (compact single-line header for iPhone 13) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80" style="padding-top: env(safe-area-inset-top)">
+      <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="keycap keycap-sm shrink-0">
+            <img src="assets/favicon.png" alt="A.M. Aliman" class="w-5 h-5 sm:w-6 sm:h-6 object-contain">
           </div>
           <div class="min-w-0">
-            <p class="font-display text-base font-extrabold text-brand-800 truncate">A.M. Aliman Admin</p>
-            <p id="sessionIdentity" class="text-xs text-slate-500 truncate"></p>
+            <p class="font-display text-sm sm:text-base font-extrabold text-brand-800 truncate leading-tight">A.M. Aliman<span class="hidden sm:inline"> Admin</span></p>
+            <p id="sessionIdentity" class="text-[11px] sm:text-xs text-slate-500 truncate"></p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="openHelpModalBtn" type="button" class="px-3 py-2 rounded-full border border-brand-600/30 bg-brand-50 hover:bg-brand-100 text-xs font-semibold text-brand-800 transition-colors inline-flex items-center gap-1.5 cursor-pointer" title="Quick guide to using the Admin Portal">
-            <i data-lucide="help-circle" class="w-3.5 h-3.5 text-brand-600"></i>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="openHelpModalBtn" type="button" aria-label="How to Use" class="h-9 w-9 sm:w-auto sm:px-3 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-brand-800 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer" title="Quick guide to using the Admin Portal">
+            <i data-lucide="help-circle" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-brand-600"></i>
             <span class="hidden sm:inline">How to Use</span>
-            <span class="sm:hidden">Guide</span>
           </button>
-          <a href="index.html" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-brand-800 transition-colors inline-flex items-center gap-1.5">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <a href="index.html" aria-label="View Site" class="h-9 w-9 sm:w-auto sm:px-3.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-brand-800 transition-colors inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="external-link" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
             <span class="hidden sm:inline">View Site</span>
-            <span class="sm:hidden">Site</span>
           </a>
-          <button id="signOutBtn" type="button" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+          <button id="signOutBtn" type="button" class="h-9 px-3 sm:px-3.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
             Sign out
           </button>
         </div>
       </div>
     </header>
 
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <!-- Segmented Section Switcher (matches projects.html pill style) -->
-      <div class="no-print flex flex-wrap items-center justify-between gap-3" data-anim>
-        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
-          <button type="button" role="tab" aria-selected="true" data-tab="bookings" class="admin-tab px-4 py-2 rounded-full text-xs font-semibold bg-brand-800 text-white transition-colors cursor-pointer">
-            Bookings <span id="bookingsCountLabel" class="opacity-75 tabular-nums ml-1">4</span>
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-28 lg:py-6 space-y-4 sm:space-y-5">
+      <!-- Segmented Section Switcher (all 4 tabs visible at once on iPhone 13 & Tablet!) -->
+      <div class="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-2" data-anim>
+        <div class="grid grid-cols-4 sm:flex sm:flex-wrap gap-1.5 sm:gap-2 w-full sm:w-auto" role="tablist" aria-label="Admin sections">
+          <button type="button" role="tab" aria-selected="true" data-tab="bookings" class="admin-tab whitespace-nowrap px-1.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-semibold bg-brand-800 text-white transition-colors cursor-pointer">
+            Bookings<span id="bookingsCountLabel" class="hidden sm:inline opacity-75 tabular-nums ml-1">0</span>
           </button>
-          <button type="button" role="tab" aria-selected="false" data-tab="pastwork" class="admin-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
-            Past Work <span id="pastworkCountLabel" class="text-slate-400 tabular-nums ml-1">3</span>
+          <button type="button" role="tab" aria-selected="false" data-tab="pastwork" class="admin-tab whitespace-nowrap px-1.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
+            <span class="sm:hidden">Work</span><span class="hidden sm:inline">Past Work</span><span id="pastworkCountLabel" class="hidden sm:inline text-slate-400 tabular-nums ml-1">0</span>
           </button>
-          <button type="button" role="tab" aria-selected="false" data-tab="copy" class="admin-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
-            Site Text &amp; Rates
+          <button type="button" role="tab" aria-selected="false" data-tab="copy" class="admin-tab whitespace-nowrap px-1.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
+            <span class="sm:hidden">Rates</span><span class="hidden sm:inline">Site Text &amp; Rates</span>
           </button>
-          <button type="button" role="tab" aria-selected="false" data-tab="billing" class="admin-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
-            Billing &amp; Paperwork
+          <button type="button" role="tab" aria-selected="false" data-tab="billing" class="admin-tab whitespace-nowrap px-1.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">
+            <span class="sm:hidden">Papers</span><span class="hidden sm:inline">Billing &amp; Paperwork</span>
           </button>
         </div>
 
-        <p class="text-xs text-slate-500 flex items-center gap-1.5">
+        <p class="hidden lg:flex text-xs text-slate-500 items-center gap-1.5 shrink-0">
           <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-          <span>Firestore live sync • 3-account allowlist</span>
+          <span>Live sync • 3 approved accounts</span>
         </p>
       </div>
 
@@ -274,26 +314,26 @@
           </div>
 
           <!-- Filter bar + Search + Manual Add -->
-          <div class="px-4 py-3 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2.5 bg-slate-50/70">
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-booking-filter="all" class="booking-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-800 text-white cursor-pointer">All</button>
-                <button type="button" data-booking-filter="Pending" class="booking-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer">Pending</button>
-                <button type="button" data-booking-filter="Dispatched" class="booking-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer">Dispatched</button>
-                <button type="button" data-booking-filter="Completed" class="booking-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer">Completed</button>
-                <button type="button" data-booking-filter="Cancelled" class="booking-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer">Cancelled</button>
+          <div class="px-3.5 sm:px-4 py-3 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50/70">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+              <div class="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" data-booking-filter="all" class="booking-filter shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-800 text-white cursor-pointer">All</button>
+                <button type="button" data-booking-filter="Pending" class="booking-filter shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer">Pending</button>
+                <button type="button" data-booking-filter="Dispatched" class="booking-filter shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer">Dispatched</button>
+                <button type="button" data-booking-filter="Completed" class="booking-filter shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer">Completed</button>
+                <button type="button" data-booking-filter="Cancelled" class="booking-filter shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer">Cancelled</button>
               </div>
-              <search class="relative">
+              <search class="relative w-full sm:w-auto">
                 <label for="bookingSearchInput" class="sr-only">Search bookings</label>
-                <input id="bookingSearchInput" type="search" placeholder="Search name, phone, city, ticket…" class="w-56 sm:w-64 pl-3 pr-3 py-1.5 rounded-full border border-slate-300 bg-white text-xs text-brand-900 placeholder:text-slate-400">
+                <input id="bookingSearchInput" type="search" placeholder="Search name, phone, city, ticket…" class="w-full sm:w-60 px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-xs text-brand-900 placeholder:text-slate-400">
               </search>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="exportBookingsCsvBtn" type="button" class="px-3 py-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-brand-800 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="exportBookingsCsvBtn" type="button" class="touch-btn px-3 py-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-brand-800 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>Export CSV</span>
+                <span>CSV</span>
               </button>
-              <button id="toggleManualBookingBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold cursor-pointer">+ Add Phone Booking</button>
+              <button id="toggleManualBookingBtn" type="button" class="touch-btn flex-1 sm:flex-initial px-3.5 py-1.5 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">+ Add Phone Booking</button>
             </div>
           </div>
 
@@ -429,81 +469,86 @@
           </div>
         </div>
 
-        <!-- Smart Paste-to-Autofill & Drag-and-Drop Zone (Zero API Key) -->
-        <div id="smartPasteDropZone" class="no-print card border-2 border-dashed border-slate-300 hover:border-brand-600/70 transition-colors space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-display text-sm sm:text-base font-bold text-brand-800 flex items-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
-                <span>Smart Paste &amp; Drag-and-Drop Auto-Fill</span>
-              </h2>
-              <p class="text-xs text-slate-500 mt-0.5">Paste client chat messages (Messenger/Viber/SMS), drop a `.txt`/`.csv` file, or drag a booking chip below. Unrelated words like <span class="font-semibold text-brand-800">Name:</span> or greetings are filtered out automatically—even when pasting straight into any single box below.</p>
+        <!-- Paste Client Details (Calm, native A.M. Aliman card style) -->
+        <div id="smartPasteDropZone" class="no-print card space-y-3 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+            <div class="min-w-0">
+              <h2 class="font-display text-sm sm:text-base font-bold text-brand-800">Paste Client Details</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Paste a message from Messenger, Viber, or SMS to fill all 4 papers. Labels like Name: and greetings are removed automatically.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="samplePasteBtn" type="button" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-500 text-slate-700 text-xs font-semibold cursor-pointer">Try Sample</button>
-              <button id="undoAutofillBtn" type="button" class="hidden px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold cursor-pointer">Undo</button>
-              <button id="clearPasteBtn" type="button" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 text-xs font-semibold cursor-pointer">Clear</button>
-              <button id="runAutofillBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Auto-Fill Paperwork</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="samplePasteBtn" type="button" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium cursor-pointer">Sample</button>
+              <button id="clearPasteBtn" type="button" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium cursor-pointer">Clear</button>
+              <button id="undoAutofillBtn" type="button" class="hidden px-3 py-1.5 rounded-full border border-slate-300 bg-slate-100 hover:bg-slate-200 text-brand-800 text-xs font-semibold cursor-pointer">Undo</button>
+              <button id="runAutofillBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold cursor-pointer">Fill Paperwork</button>
             </div>
           </div>
 
           <textarea
             id="smartPasteInput"
             rows="3"
-            placeholder="Paste client details here (e.g. Name: Juan Dela Cruz, Location: Marikina, W-4m x L-5m x H-1.8m Deep, Amount: 12500) or drop a booking card / text file here..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-brand-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+            placeholder="Paste client message here (or drop a .txt / .csv file or booking card)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-xs text-brand-900 placeholder:text-slate-400"
           ></textarea>
 
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <p id="smartPasteStatus" class="hidden text-xs font-semibold text-emerald-700"></p>
-            <div class="space-y-1.5 w-full">
-              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Recent Bookings (Drag onto box or click to fill)</p>
-              <div id="paperworkBookingsTray" class="flex flex-wrap gap-1.5"></div>
-            </div>
+          <p id="smartPasteStatus" class="hidden text-xs font-semibold text-emerald-700" role="status" aria-live="polite"></p>
+
+          <div class="pt-2 border-t border-slate-200/70 space-y-1.5">
+            <p class="text-xs font-medium text-slate-500">Recent bookings — tap or drag to fill</p>
+            <div id="paperworkBookingsTray" class="flex flex-wrap gap-1.5"></div>
           </div>
+        </div>
+
+        <!-- Mobile-Only Quick Switcher: Edit Form vs Preview Paper -->
+        <div class="no-print lg:hidden grid grid-cols-2 p-1 rounded-full bg-slate-200/80 gap-1" role="tablist" aria-label="Mobile view mode">
+          <button type="button" id="mobileModeEditBtn" data-mobile-mode="edit" aria-selected="true" class="py-2 rounded-full text-xs font-bold bg-white text-brand-800 shadow-sm cursor-pointer">Edit Details</button>
+          <button type="button" id="mobileModePreviewBtn" data-mobile-mode="preview" aria-selected="false" class="py-2 rounded-full text-xs font-bold text-slate-600 cursor-pointer">Preview Paper</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Left: Unified Auto-Arranging Paperwork Form -->
-          <div class="no-print lg:col-span-4 card space-y-4">
+          <div id="paperworkFormColumn" class="no-print lg:col-span-4 card space-y-4">
             <div class="pb-3 border-b border-slate-200/80 flex items-start justify-between gap-2">
               <div>
                 <h2 class="font-display text-base font-bold text-brand-800">Paperwork Details</h2>
-                <p id="bwFormHint" class="text-xs text-slate-500 mt-0.5">Fills all 4 papers at once. Paste into any box to auto-clean labels.</p>
+                <p id="bwFormHint" class="text-xs text-slate-500 mt-0.5">Syncs across all 4 papers. Blank optional fields stay hidden.</p>
               </div>
-              <button id="clearClientFieldsBtn" type="button" class="px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-[11px] font-semibold text-slate-600 shrink-0 cursor-pointer" title="Clear client name, attention, location, and project">Clear Client</button>
+              <button id="clearClientFieldsBtn" type="button" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-600 shrink-0 cursor-pointer" title="Clear client fields">Clear</button>
             </div>
 
-            <!-- Shared Fields (Always Visible) -->
+            <!-- Shared Fields (Clean stacked layout — no truncated names!) -->
             <div class="space-y-3">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-brand-600 flex items-center gap-1.5">
-                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-brand-800 text-white text-[10px]">1</span>
-                <span>Client Information (All 4 Papers)</span>
-              </p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <p class="text-xs font-bold text-brand-800">Client Details</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
                 <div>
-                  <label for="bwDate" class="block text-xs font-semibold text-brand-800 mb-1">Date</label>
-                  <input id="bwDate" type="date" value="2026-12-03" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
+                  <label for="bwDate" class="block text-xs font-semibold text-brand-800 mb-1">Date <span class="font-normal text-slate-500">(auto today)</span></label>
+                  <input id="bwDate" type="date" class="bw-input w-full sm:h-10 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                 </div>
                 <div>
-                  <label for="bwAttention" class="block text-xs font-semibold text-brand-800 mb-1">Attention</label>
-                  <input id="bwAttention" type="text" value="Ma'am Saira Joy Garcia" placeholder="Contact person" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
+                  <label for="bwRefNumber" class="block text-xs font-semibold text-brand-800 mb-1">Ref / Document No. <span class="font-normal text-slate-500">(optional)</span></label>
+                  <input id="bwRefNumber" type="text" placeholder="e.g. QTN-2027-001" class="bw-input w-full sm:h-10 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
                 </div>
+              </div>
+
+              <div>
+                <label for="bwAttention" class="block text-xs font-semibold text-brand-800 mb-1">Attention <span class="font-normal text-slate-500">(optional)</span></label>
+                <input id="bwAttention" type="text" value="" placeholder="Leave blank to hide line" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
               </div>
 
               <div>
                 <label for="bwCompany" class="block text-xs font-semibold text-brand-800 mb-1">Company / Client Name</label>
-                <input id="bwCompany" type="text" value="Atlas Copco Philippines, Inc." placeholder="e.g. Juan Dela Cruz or Company Inc." class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
+                <input id="bwCompany" type="text" value="" placeholder="Client or company name" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
               </div>
 
               <div>
                 <label for="bwLocation" class="block text-xs font-semibold text-brand-800 mb-1">Location / Address</label>
-                <textarea id="bwLocation" rows="2" placeholder="Street, Barangay, City" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">North Main Ave L12 B2 Ph2 Laguna Technopark Brgy. Malamig Biñan Laguna</textarea>
+                <textarea id="bwLocation" rows="2" placeholder="Street, Barangay, City" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs"></textarea>
               </div>
 
               <div>
                 <label for="bwProject" class="block text-xs font-semibold text-brand-800 mb-1">Project / Re:</label>
-                <input id="bwProject" type="text" value="Siphoning, Manual Cleaning &amp; Declogging Works" placeholder="Service scope title" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
+                <input id="bwProject" type="text" value="" placeholder="e.g. Septic Tank Siphoning" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
               </div>
             </div>
 
@@ -511,33 +556,53 @@
             <div id="fields-quotation" class="doc-fields pt-3 border-t border-slate-200/80 space-y-3">
               <div class="flex items-center justify-between">
                 <p class="text-xs font-bold text-brand-800">Quotation Line Items</p>
-                <button id="addQuoteRowBtn" type="button" class="px-2.5 py-1 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold cursor-pointer">+ Add Item</button>
+                <button id="addQuoteRowBtn" type="button" class="px-3 py-1.5 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold cursor-pointer">+ Add Item</button>
               </div>
               <div id="quoteRowsEditor" class="space-y-2.5"></div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
                 <div>
                   <label for="bwVatMode" class="block text-xs font-semibold text-brand-800 mb-1">VAT Mode</label>
-                  <select id="bwVatMode" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:border-brand-600">
-                    <option value="0.12">12% VAT</option>
-                    <option value="0">Non-VAT (0%)</option>
+                  <select id="bwVatMode" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white">
+                    <option value="0.12">Add 12% VAT</option>
+                    <option value="none">Non-VAT (hide VAT row)</option>
+                    <option value="inclusive">VAT-Inclusive (no extra charge)</option>
+                    <option value="0">Non-VAT (show 0% row)</option>
                   </select>
                 </div>
-                <div>
-                  <label for="bwQuoteValidDays" class="block text-xs font-semibold text-brand-800 mb-1">Valid For (Days)</label>
-                  <input id="bwQuoteValidDays" type="text" value="30" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs tabular-nums focus:outline-none focus:border-brand-600">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="bwQuoteDiscount" class="block text-xs font-semibold text-brand-800 mb-1">Discount (₱)</label>
+                    <input id="bwQuoteDiscount" type="number" step="0.01" min="0" value="" placeholder="Optional" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs tabular-nums">
+                  </div>
+                  <div>
+                    <label for="bwQuoteValidDays" class="block text-xs font-semibold text-brand-800 mb-1">Valid (Days)</label>
+                    <input id="bwQuoteValidDays" type="text" value="30" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs tabular-nums">
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <label for="bwQuoteWarranty" class="block text-xs font-semibold text-brand-800 mb-1">Warranty Note</label>
-                <input id="bwQuoteWarranty" type="text" value="Declogging 15 Days Warranty" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+              <!-- Optional / Removable Warranty -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-brand-800 cursor-pointer">
+                    <input id="bwQuoteWarrantyOn" type="checkbox" class="bw-input w-4 h-4 rounded accent-brand-800">
+                    <span>Include Warranty Note</span>
+                  </label>
+                  <button id="clearWarrantyBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-brand-800 cursor-pointer">Clear</button>
+                </div>
+                <input id="bwQuoteWarranty" type="text" value="Declogging 15 Days Warranty" placeholder="e.g. Declogging 15 Days Warranty" class="bw-input w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
               </div>
 
               <div>
                 <label for="bwQuotePayTerms" class="block text-xs font-semibold text-brand-800 mb-1">Payment Terms</label>
-                <input id="bwQuotePayTerms" type="text" value="30 days upon submission of Billing Statement &amp; Completion Report" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                <input id="bwQuotePayTerms" type="text" value="30 days upon submission of Billing Statement &amp; Completion Report" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
               </div>
+
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-brand-800 cursor-pointer">
+                <input id="bwQuoteTermsOn" type="checkbox" checked class="bw-input w-4 h-4 rounded accent-brand-800">
+                <span>Show Terms &amp; Conditions</span>
+              </label>
             </div>
 
             <!-- 2. ACCOMPLISHMENT REPORT FIELDS -->
@@ -546,53 +611,58 @@
 
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 cursor-pointer">
-                    <input id="bwAccAOn" type="checkbox" checked class="bw-input rounded accent-brand-800"> A. Siphoning of Wastewater
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-brand-800 cursor-pointer">
+                    <input id="bwAccAOn" type="checkbox" checked class="bw-input w-4 h-4 rounded accent-brand-800"> A. Siphoning of Wastewater
                   </label>
-                  <input id="bwAccAStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right tabular-nums" title="Completion %">
+                  <input id="bwAccAStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs text-right tabular-nums" title="Completion %">
                 </div>
-                <input id="bwAccATitle" type="text" value="Septic Tank" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Sub-item label">
-                <textarea id="bwAccALines" rows="3" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">Complete siphoning and hauling of hazardous wastewater
+                <input id="bwAccATitle" type="text" value="Septic Tank" class="bw-input w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Sub-item label">
+                <textarea id="bwAccALines" rows="3" class="bw-input w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">Complete siphoning and hauling of wastewater
 Full extraction and hauling using vacuum tanker
 Area left clean and odor controlled</textarea>
               </div>
 
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 cursor-pointer">
-                    <input id="bwAccBOn" type="checkbox" checked class="bw-input rounded accent-brand-800"> B. Manual Cleaning
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-brand-800 cursor-pointer">
+                    <input id="bwAccBOn" type="checkbox" checked class="bw-input w-4 h-4 rounded accent-brand-800"> B. Manual Cleaning
                   </label>
-                  <input id="bwAccBStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right tabular-nums" title="Completion %">
+                  <input id="bwAccBStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs text-right tabular-nums" title="Completion %">
                 </div>
-                <input id="bwAccBTitle" type="text" value="Grease Waste Removal" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Sub-item label">
-                <textarea id="bwAccBLines" rows="3" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">Siphoning and hauling of waste
+                <input id="bwAccBTitle" type="text" value="Grease Waste Removal" class="bw-input w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Sub-item label">
+                <textarea id="bwAccBLines" rows="3" class="bw-input w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">Siphoning and hauling of waste
 Application of deodorizer chemicals to prevent foul odor
 Provision of cleaning materials and trash bags</textarea>
               </div>
 
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 cursor-pointer">
-                    <input id="bwAccCOn" type="checkbox" checked class="bw-input rounded accent-brand-800"> C. Declogging Works
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-brand-800 cursor-pointer">
+                    <input id="bwAccCOn" type="checkbox" checked class="bw-input w-4 h-4 rounded accent-brand-800"> C. Declogging Works
                   </label>
-                  <input id="bwAccCStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs text-right tabular-nums" title="Completion %">
+                  <input id="bwAccCStatus" type="number" min="0" max="100" value="100" class="bw-input w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs text-right tabular-nums" title="Completion %">
                 </div>
-                <input id="bwAccCArea" type="text" value="Dirty Kitchen / Main Pipeline" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Declogging area">
-                <textarea id="bwAccCLines" rows="2" class="bw-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">Conducted flushing and testing to ensure free flow
-10-day service warranty for declogging works</textarea>
+                <input id="bwAccCArea" type="text" value="Dirty Kitchen / Main Pipeline" class="bw-input w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs" placeholder="Declogging area">
+                <textarea id="bwAccCLines" rows="2" placeholder="1 item per line (leave warranty out if not offered)" class="bw-input w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">Conducted flushing and testing to ensure free flow</textarea>
               </div>
 
               <div>
-                <label for="bwAccMaterials" class="block text-xs font-semibold text-brand-800 mb-1">Materials &amp; Equipment (1 per line)</label>
-                <textarea id="bwAccMaterials" rows="3" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">Vacuum truck with COT
+                <div class="flex items-center justify-between mb-1">
+                  <label for="bwAccMaterials" class="block text-xs font-semibold text-brand-800">Materials &amp; Equipment <span class="font-normal text-slate-500">(blank = hidden)</span></label>
+                  <button id="clearAccMatBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-brand-800 cursor-pointer">Hide</button>
+                </div>
+                <textarea id="bwAccMaterials" rows="3" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">Vacuum truck
 Siphoning hoses and accessories
 Deodorizer chemicals
 Cleaning materials and trash bags</textarea>
               </div>
 
               <div>
-                <label for="bwAccSafety" class="block text-xs font-semibold text-brand-800 mb-1">Safety &amp; Compliance (1 per line)</label>
-                <textarea id="bwAccSafety" rows="3" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">Waste handled in accordance with environmental standards
+                <div class="flex items-center justify-between mb-1">
+                  <label for="bwAccSafety" class="block text-xs font-semibold text-brand-800">Safety &amp; Compliance <span class="font-normal text-slate-500">(blank = hidden)</span></label>
+                  <button id="clearAccSafetyBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-brand-800 cursor-pointer">Hide</button>
+                </div>
+                <textarea id="bwAccSafety" rows="3" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">Waste handled in accordance with environmental standards
 No spillage or untoward incident recorded
 Work area turned over clean and safe</textarea>
               </div>
@@ -635,26 +705,26 @@ Work area turned over clean and safe</textarea>
                 <input id="bwRecRep" type="text" placeholder="Defaults to Attention" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
                 <div>
                   <label for="bwRecAmount" class="block text-xs font-semibold text-brand-800 mb-1">Amount Received (₱)</label>
-                  <input id="bwRecAmount" type="number" step="0.01" value="12345" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs tabular-nums focus:outline-none focus:border-brand-600">
+                  <input id="bwRecAmount" type="number" step="0.01" value="" placeholder="0.00" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs tabular-nums">
                 </div>
                 <div>
-                  <label for="bwRecQuoted" class="block text-xs font-semibold text-brand-800 mb-1">Total Quoted (₱)</label>
-                  <input id="bwRecQuoted" type="number" step="0.01" value="12345" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs tabular-nums focus:outline-none focus:border-brand-600">
+                  <label for="bwRecQuoted" class="block text-xs font-semibold text-brand-800 mb-1">Total Quoted (₱) <span class="font-normal text-slate-500">(optional)</span></label>
+                  <input id="bwRecQuoted" type="number" step="0.01" value="" placeholder="Leave blank to hide" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs tabular-nums">
                 </div>
               </div>
 
               <div>
                 <label for="bwRecWords" class="block text-xs font-semibold text-brand-800 mb-1">Amount in Words (Auto-filled)</label>
-                <input id="bwRecWords" type="text" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-600">
+                <input id="bwRecWords" type="text" value="" placeholder="Updates automatically from amount" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50 focus:bg-white">
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
                 <div>
                   <label for="bwRecMethod" class="block text-xs font-semibold text-brand-800 mb-1">Payment Method</label>
-                  <select id="bwRecMethod" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:border-brand-600">
+                  <select id="bwRecMethod" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white">
                     <option value="Cash">Cash</option>
                     <option value="Bank Transfer">Bank Transfer</option>
                     <option value="Check">Check</option>
@@ -662,24 +732,24 @@ Work area turned over clean and safe</textarea>
                   </select>
                 </div>
                 <div>
-                  <label for="bwRecRef" class="block text-xs font-semibold text-brand-800 mb-1">Ref / Check No.</label>
-                  <input id="bwRecRef" type="text" placeholder="Optional" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                  <label for="bwRecRef" class="block text-xs font-semibold text-brand-800 mb-1">Ref / Check No. <span class="font-normal text-slate-500">(optional)</span></label>
+                  <input id="bwRecRef" type="text" value="" placeholder="Leave blank to hide" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
                 </div>
               </div>
 
               <div id="bwRecOtherWrap" class="hidden">
                 <label for="bwRecOther" class="block text-xs font-semibold text-brand-800 mb-1">Specify Other Method</label>
-                <input id="bwRecOther" type="text" placeholder="e.g. GCash" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                <input id="bwRecOther" type="text" placeholder="e.g. GCash" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
               </div>
 
               <div>
                 <label for="bwRecFor" class="block text-xs font-semibold text-brand-800 mb-1">Payment For</label>
-                <input id="bwRecFor" type="text" value="Siphoning Septic Tank" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                <input id="bwRecFor" type="text" value="" placeholder="e.g. Septic Tank Siphoning" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
               </div>
 
               <div>
-                <label for="bwRecQtnRef" class="block text-xs font-semibold text-brand-800 mb-1">Quotation Reference / Date</label>
-                <input id="bwRecQtnRef" type="text" placeholder="e.g. Quotation Date: 12/03/2026" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                <label for="bwRecQtnRef" class="block text-xs font-semibold text-brand-800 mb-1">Quotation Reference / Date <span class="font-normal text-slate-500">(optional)</span></label>
+                <input id="bwRecQtnRef" type="text" value="" placeholder="Defaults to Quotation Date" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
               </div>
             </div>
 
@@ -689,51 +759,73 @@ Work area turned over clean and safe</textarea>
 
               <div>
                 <label for="bwCertTitle" class="block text-xs font-semibold text-brand-800 mb-1">Certificate Header</label>
-                <input id="bwCertTitle" type="text" value="CERTIFICATE OF " placeholder="e.g. CERTIFICATE OF SIPHONING / COMPLETION / DECLOGGING" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold uppercase focus:outline-none focus:border-brand-600">
+                <input id="bwCertTitle" type="text" value="CERTIFICATE OF " placeholder="e.g. CERTIFICATE OF SIPHONING / COMPLETION" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold uppercase">
               </div>
 
               <div class="space-y-2.5">
                 <div>
-                  <label for="bwCertDate" class="block text-xs font-semibold text-brand-800 mb-1">Service Date</label>
-                  <input id="bwCertDate" type="date" value="2026-12-03" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:border-brand-600">
+                  <label for="bwCertDate" class="block text-xs font-semibold text-brand-800 mb-1">Service Date <span class="font-normal text-slate-500">(auto today)</span></label>
+                  <input id="bwCertDate" type="date" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
                 </div>
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-1">
                     <label for="bwCertQty" class="block text-xs font-semibold text-brand-800">Total Quantity <span class="font-normal text-slate-500">(optional)</span></label>
                     <button id="clearCertQtyBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-brand-800 shrink-0 cursor-pointer">Clear</button>
                   </div>
-                  <input id="bwCertQty" type="text" value="4.0 cubic meter" placeholder="Leave blank to hide" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:border-brand-600">
+                  <input id="bwCertQty" type="text" value="" placeholder="Leave blank to hide" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
                 </div>
               </div>
 
               <div>
                 <label for="bwCertService" class="block text-xs font-semibold text-brand-800 mb-1">Service Conducted</label>
-                <input id="bwCertService" type="text" value="siphoning services" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">
+                <input id="bwCertService" type="text" value="" placeholder="e.g. siphoning services" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">
               </div>
 
               <div>
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <label for="bwCertBody" class="block text-xs font-semibold text-brand-800">Certificate Statement <span class="font-normal text-slate-500">(editable)</span></label>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                  <label for="bwCertBody" class="block text-xs font-semibold text-brand-800">Certificate Statement</label>
                   <span class="flex items-center gap-2 shrink-0">
-                    <button id="fillCertBodyBtn" type="button" class="text-[11px] font-semibold text-brand-700 hover:text-brand-900 cursor-pointer">Insert Default</button>
+                    <button id="fillCertBodyBtn" type="button" class="text-[11px] font-semibold text-brand-700 hover:text-brand-900 cursor-pointer">Insert Text</button>
                     <button id="clearCertBodyBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-brand-800 cursor-pointer">Auto</button>
                   </span>
                 </div>
-                <textarea id="bwCertBody" rows="4" maxlength="500" placeholder="Leave blank to auto-fill from the fields above — or click Insert Default to edit every word." class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600"></textarea>
+                <textarea id="bwCertBody" rows="4" maxlength="500" placeholder="Leave blank to auto-fill from the fields above — or tap Insert Text to edit every word." class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs"></textarea>
               </div>
 
               <div>
-                <label for="bwCertPurpose" class="block text-xs font-semibold text-brand-800 mb-1">Compliance Purpose</label>
-                <textarea id="bwCertPurpose" rows="2" class="bw-input w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-600">This certification is issued for environmental compliance documentation and for the client's official records and reference upon completion and verification of the service details above.</textarea>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="bwCertPurpose" class="block text-xs font-semibold text-brand-800">Compliance Purpose <span class="font-normal text-slate-500">(blank = hidden)</span></label>
+                  <button id="clearCertPurposeBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-brand-800 cursor-pointer">Clear</button>
+                </div>
+                <textarea id="bwCertPurpose" rows="2" class="bw-input w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs">This certification is issued for the client's official records and reference upon completion and verification of the service details above.</textarea>
               </div>
             </div>
 
-            <!-- Owner E-Signature (Built-in Default + Optional Custom PNG Upload) -->
-            <div class="pt-3 border-t border-slate-200/80 space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 cursor-pointer">
-                  <input id="bwShowSig" type="checkbox" checked class="bw-input rounded accent-brand-800"> Show Owner Signature
+            <!-- Letterhead Options & Signatures (All 4 Papers) -->
+            <div class="pt-3 border-t border-slate-200/80 space-y-2.5">
+              <p class="text-xs font-bold text-brand-800">Paper Options &amp; Signatures</p>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <input id="bwIncludeHazWaste" type="checkbox" class="bw-input w-4 h-4 mt-0.5 rounded accent-brand-800 shrink-0">
+                <span class="text-xs text-slate-700 leading-snug">
+                  <strong class="block text-brand-800">Include Hazardous Waste wording</strong>
+                  Off by default. Turn on only when needed for the letterhead and certificate.
+                </span>
+              </label>
+
+              <div class="grid grid-cols-1 gap-2">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-brand-800 cursor-pointer">
+                  <input id="bwShowSig" type="checkbox" checked class="bw-input w-4 h-4 rounded accent-brand-800">
+                  <span>Show Owner E-Signature</span>
                 </label>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-brand-800 cursor-pointer">
+                  <input id="bwShowClientSig" type="checkbox" checked class="bw-input w-4 h-4 rounded accent-brand-800">
+                  <span>Show Customer Signature Line</span>
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[11px] font-semibold text-slate-600">Custom signature image</span>
                 <button id="clearSigBtn" type="button" class="text-xs text-slate-500 hover:text-brand-800 font-medium cursor-pointer">Reset Default</button>
               </div>
               <input id="bwSigInput" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-brand-800 hover:file:bg-slate-200 cursor-pointer">
@@ -741,15 +833,15 @@ Work area turned over clean and safe</textarea>
           </div>
 
           <!-- Right: 4 Paper Tabs + Separate Print & Save as PDF + Formal Document Sheet -->
-          <div class="lg:col-span-8 space-y-4 min-w-0">
-            <div class="no-print flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Paperwork type">
-                <button type="button" data-doc="quotation" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-800 text-white cursor-pointer">1. Quotation</button>
-                <button type="button" data-doc="accomplishment" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">2. Accomplishment Report</button>
-                <button type="button" data-doc="receipt" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">3. Acknowledgement Receipt</button>
-                <button type="button" data-doc="certificate" class="doc-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer">4. Certificate</button>
+          <div id="paperworkPreviewColumn" class="lg:col-span-8 space-y-3.5 min-w-0">
+            <div class="no-print flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
+              <div class="grid grid-cols-4 sm:flex sm:flex-wrap gap-1.5" role="tablist" aria-label="Paperwork type">
+                <button type="button" data-doc="quotation" class="doc-tab whitespace-nowrap px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-brand-800 text-white cursor-pointer"><span class="sm:hidden">Quote</span><span class="hidden sm:inline">1. Quotation</span></button>
+                <button type="button" data-doc="accomplishment" class="doc-tab whitespace-nowrap px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer"><span class="sm:hidden">Report</span><span class="hidden sm:inline">2. Accomplishment</span></button>
+                <button type="button" data-doc="receipt" class="doc-tab whitespace-nowrap px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer"><span class="sm:hidden">Receipt</span><span class="hidden sm:inline">3. Receipt</span></button>
+                <button type="button" data-doc="certificate" class="doc-tab whitespace-nowrap px-1.5 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 cursor-pointer"><span class="sm:hidden">Cert</span><span class="hidden sm:inline">4. Certificate</span></button>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="hidden sm:flex flex-wrap items-center gap-2">
                 <button id="savePaperworkRecordBtn" type="button" class="px-3.5 py-2 rounded-full bg-brand-800 hover:bg-brand-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
                   <i data-lucide="save" class="w-3.5 h-3.5"></i>
                   <span>Save to Archive</span>
@@ -766,19 +858,21 @@ Work area turned over clean and safe</textarea>
               </div>
             </div>
 
-            <!-- Direct Edit Mode Bar (Click any text on the paper to edit in place) -->
+            <!-- Direct Edit Mode Bar + Mobile Fit-to-Screen Zoom Toggle -->
             <div class="no-print px-3.5 py-2 rounded-2xl bg-sky-50/80 border border-sky-200/80 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs text-brand-900">
+              <div class="flex items-center gap-2 text-xs text-brand-900 min-w-0">
                 <i data-lucide="pencil" class="w-3.5 h-3.5 text-brand-600 shrink-0"></i>
-                <span><strong class="font-bold">Direct Paper Edit:</strong> Click any text on the paper below to edit directly (layout stays fixed).</span>
+                <span class="truncate sm:whitespace-normal">Tap any text on the paper to edit directly.</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button id="toggleEditGuidesBtn" type="button" aria-pressed="false" class="px-2.5 py-1 rounded-full border border-sky-300 bg-white hover:bg-sky-100 text-brand-800 text-[11px] font-semibold cursor-pointer">Show Editable Spots</button>
-                <button id="resetPaperTextBtn" type="button" class="px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-semibold cursor-pointer">Reset Paper Text</button>
+                <button id="toggleFitZoomBtn" type="button" aria-pressed="true" class="sm:hidden px-2.5 py-1.5 rounded-full border border-sky-300 bg-brand-800 text-white text-[11px] font-semibold cursor-pointer">Fit: ON</button>
+                <button id="toggleEditGuidesBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 sm:py-1 rounded-full border border-sky-300 bg-white hover:bg-sky-100 text-brand-800 text-[11px] font-semibold cursor-pointer">Show Spots</button>
+                <button id="resetPaperTextBtn" type="button" class="px-2.5 py-1.5 sm:py-1 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-semibold cursor-pointer">Reset Text</button>
               </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <div id="paperworkScaleWrap" class="overflow-x-auto">
+              <div id="paperworkScaleBox">
               <article id="paperworkSheet" class="relative overflow-hidden bg-white border border-slate-300 shadow-sm min-w-[680px] text-slate-900">
                 <!-- Subtle Formal Blue-Green-Gold Top Rule -->
                 <div class="doc-top-rule w-full"></div>
@@ -793,7 +887,7 @@ Work area turned over clean and safe</textarea>
                       <img src="assets/favicon.png" alt="A.M. Aliman Logo" class="w-12 h-12 object-contain shrink-0 mt-0.5">
                       <div class="space-y-0.5">
                         <h3 class="font-display text-lg font-extrabold text-brand-800 leading-tight paper-edit" contenteditable="true" data-edit-key="lh_brand">A.M Aliman Plumbing Services</h3>
-                        <p class="text-xs font-semibold text-emerald-700 paper-edit" contenteditable="true" data-edit-key="lh_tagline">Including Hauling Hazardous Waste Services</p>
+                        <p id="lhTaglineWrap" class="hidden text-xs font-semibold text-emerald-700 paper-edit" contenteditable="true" data-edit-key="lh_tagline">Including Hauling Hazardous Waste Services</p>
                         <div class="pt-1 text-[11px] text-slate-600 leading-snug space-y-0.5">
                           <p><span class="font-semibold text-brand-800 paper-edit" contenteditable="true" data-edit-key="lh_fb_lbl">Facebook:</span> <span class="paper-edit" contenteditable="true" data-edit-key="lh_fb_val">A.M Aliman Siphoning and Plumbing Services</span></p>
                           <p><span class="font-semibold text-brand-800 paper-edit" contenteditable="true" data-edit-key="lh_web_lbl">Website:</span> <span class="paper-edit" contenteditable="true" data-edit-key="lh_web_val">https://amalimansiphoning.com</span></p>
@@ -820,11 +914,14 @@ Work area turned over clean and safe</textarea>
                   <div id="doc-quotation" class="doc-view space-y-4">
                     <div class="flex items-start justify-between gap-6 text-xs leading-relaxed">
                       <div class="space-y-0.5">
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="q_lbl_company">Company Name:</span> <strong class="text-slate-900 v-company paper-edit" contenteditable="true" data-sync-input="bwCompany"></strong></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="q_lbl_loc">Location:</span> <span class="text-slate-800 v-location paper-edit" contenteditable="true" data-sync-input="bwLocation"></span></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="q_lbl_attn">Attention:</span> <strong class="text-slate-900 v-attention paper-edit" contenteditable="true" data-sync-input="bwAttention"></strong></p>
+                        <p class="v-co-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="q_lbl_company">Company Name:</span> <strong class="text-slate-900 v-company paper-edit" contenteditable="true" data-sync-input="bwCompany"></strong></p>
+                        <p class="v-loc-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="q_lbl_loc">Location:</span> <span class="text-slate-800 v-location paper-edit" contenteditable="true" data-sync-input="bwLocation"></span></p>
+                        <p class="v-attn-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="q_lbl_attn">Attention:</span> <strong class="text-slate-900 v-attention paper-edit" contenteditable="true" data-sync-input="bwAttention"></strong></p>
                       </div>
-                      <p class="shrink-0 tabular-nums text-slate-700"><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="q_lbl_date">Date:</strong> <span class="v-date paper-edit" contenteditable="true" data-sync-date="bwDate"></span></p>
+                      <div class="shrink-0 text-right tabular-nums text-slate-700 space-y-0.5">
+                        <p><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="q_lbl_date">Date:</strong> <span class="v-date paper-edit" contenteditable="true" data-sync-date="bwDate"></span></p>
+                        <p class="v-ref-row hidden"><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="q_lbl_ref">Ref No.:</strong> <span class="v-refNumber paper-edit" contenteditable="true" data-sync-input="bwRefNumber"></span></p>
+                      </div>
                     </div>
 
                     <div class="text-center pt-1 pb-1">
@@ -833,7 +930,7 @@ Work area turned over clean and safe</textarea>
                     </div>
 
                     <div class="text-xs space-y-1.5 leading-relaxed">
-                      <p class="font-bold text-brand-800"><span class="paper-edit" contenteditable="true" data-edit-key="q_lbl_re">Re:</span> <span class="v-project paper-edit" contenteditable="true" data-sync-input="bwProject"></span></p>
+                      <p class="font-bold text-brand-800 v-proj-row"><span class="paper-edit" contenteditable="true" data-edit-key="q_lbl_re">Re:</span> <span class="v-project paper-edit" contenteditable="true" data-sync-input="bwProject"></span></p>
                       <p class="text-slate-700 whitespace-pre-line paper-edit" contenteditable="true" data-edit-key="q_intro">Dear Ma'am &amp; Sir,
 We are pleased to submit for your kind consideration and approval our quotation for the services detailed below:</p>
                     </div>
@@ -857,7 +954,11 @@ We are pleased to submit for your kind consideration and approval our quotation 
                           <td colspan="6" class="py-2 px-3 text-right font-semibold text-slate-600 border-r border-slate-200"><span class="paper-edit" contenteditable="true" data-edit-key="q_tf_sub">Total</span></td>
                           <td colspan="2" class="py-2 px-2 text-right font-bold text-slate-900 v-qSubtotal"></td>
                         </tr>
-                        <tr class="border-t border-slate-200 bg-slate-50">
+                        <tr id="qDiscountRow" class="hidden border-t border-slate-200 bg-slate-50">
+                          <td colspan="6" class="py-2 px-3 text-right font-semibold text-slate-600 border-r border-slate-200"><span class="paper-edit" contenteditable="true" data-edit-key="q_tf_disc">Less: Discount</span></td>
+                          <td colspan="2" class="py-2 px-2 text-right font-bold text-amber-800 v-qDiscount"></td>
+                        </tr>
+                        <tr id="qVatRow" class="border-t border-slate-200 bg-slate-50">
                           <td id="qVatLabel" colspan="6" class="py-2 px-3 text-right font-semibold text-emerald-700 border-r border-slate-200 paper-edit" contenteditable="true" data-edit-key="q_tf_vat">12% VAT</td>
                           <td colspan="2" class="py-2 px-2 text-right font-bold text-emerald-700 v-qVat"></td>
                         </tr>
@@ -868,11 +969,11 @@ We are pleased to submit for your kind consideration and approval our quotation 
                       </tfoot>
                     </table>
 
-                    <p id="qWarrantyBox" class="text-xs font-semibold text-amber-800">
+                    <p id="qWarrantyBox" class="hidden text-xs font-semibold text-amber-800">
                       <span class="paper-edit" contenteditable="true" data-edit-key="q_lbl_note">Note:</span> <span class="v-qWarranty paper-edit" contenteditable="true" data-sync-input="bwQuoteWarranty"></span>
                     </p>
 
-                    <div class="pdf-avoid-break text-[11px] text-slate-700 space-y-1 leading-relaxed pt-1">
+                    <div id="qTermsWrap" class="pdf-avoid-break text-[11px] text-slate-700 space-y-1 leading-relaxed pt-1">
                       <p class="font-bold text-brand-800 text-xs paper-edit" contenteditable="true" data-edit-key="q_terms_hdr">Terms &amp; Conditions:</p>
                       <ul class="list-disc pl-5 space-y-0.5">
                         <li><span class="paper-edit" contenteditable="true" data-edit-key="q_t1_pre">This quotation is valid for</span> <strong class="text-slate-900 v-qValidDays paper-edit" contenteditable="true" data-sync-input="bwQuoteValidDays">30</strong> <span class="paper-edit" contenteditable="true" data-edit-key="q_t1_post">days from the date above.</span></li>
@@ -885,7 +986,7 @@ We are pleased to submit for your kind consideration and approval our quotation 
                     </div>
 
                     <div class="pdf-avoid-break grid grid-cols-2 gap-12 pt-6 text-xs">
-                      <div>
+                      <div class="v-client-sig-wrap">
                         <p class="text-slate-600 font-semibold paper-edit" contenteditable="true" data-edit-key="q_sig_l_hdr">ACKNOWLEDGE &amp; ACCEPTED BY:</p>
                         <div class="h-16"></div>
                         <div class="pt-2 border-t border-slate-400">
@@ -913,12 +1014,15 @@ We are pleased to submit for your kind consideration and approval our quotation 
                   <div id="doc-accomplishment" class="doc-view hidden space-y-4">
                     <div class="flex items-start justify-between gap-6 text-xs leading-relaxed">
                       <div class="space-y-0.5">
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="a_lbl_proj">Project:</span> <strong class="text-slate-900 v-project paper-edit" contenteditable="true" data-sync-input="bwProject"></strong></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="a_lbl_co">Company Name:</span> <strong class="text-slate-900 v-company paper-edit" contenteditable="true" data-sync-input="bwCompany"></strong></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="a_lbl_loc">Location:</span> <span class="text-slate-800 v-location paper-edit" contenteditable="true" data-sync-input="bwLocation"></span></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="a_lbl_attn">Attention:</span> <strong class="text-slate-900 v-attention paper-edit" contenteditable="true" data-sync-input="bwAttention"></strong></p>
+                        <p class="v-proj-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="a_lbl_proj">Project:</span> <strong class="text-slate-900 v-project paper-edit" contenteditable="true" data-sync-input="bwProject"></strong></p>
+                        <p class="v-co-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="a_lbl_co">Company Name:</span> <strong class="text-slate-900 v-company paper-edit" contenteditable="true" data-sync-input="bwCompany"></strong></p>
+                        <p class="v-loc-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="a_lbl_loc">Location:</span> <span class="text-slate-800 v-location paper-edit" contenteditable="true" data-sync-input="bwLocation"></span></p>
+                        <p class="v-attn-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="a_lbl_attn">Attention:</span> <strong class="text-slate-900 v-attention paper-edit" contenteditable="true" data-sync-input="bwAttention"></strong></p>
                       </div>
-                      <p class="shrink-0 tabular-nums text-slate-700"><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="a_lbl_date">Date:</strong> <span class="v-date paper-edit" contenteditable="true" data-sync-date="bwDate"></span></p>
+                      <div class="shrink-0 text-right tabular-nums text-slate-700 space-y-0.5">
+                        <p><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="a_lbl_date">Date:</strong> <span class="v-date paper-edit" contenteditable="true" data-sync-date="bwDate"></span></p>
+                        <p class="v-ref-row hidden"><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="a_lbl_ref">Ref No.:</strong> <span class="v-refNumber paper-edit" contenteditable="true" data-sync-input="bwRefNumber"></span></p>
+                      </div>
                     </div>
 
                     <div class="text-center pt-1 pb-1">
@@ -932,12 +1036,12 @@ We are pleased to submit for your kind consideration and approval our quotation 
                       <div id="accScopePreview" class="space-y-2 pl-2"></div>
                     </div>
 
-                    <div class="pdf-avoid-break grid grid-cols-2 gap-6 pt-1 text-xs">
-                      <div class="space-y-1.5">
+                    <div id="accMatSafetyWrap" class="pdf-avoid-break grid grid-cols-2 gap-6 pt-1 text-xs">
+                      <div id="accMatWrap" class="space-y-1.5">
                         <h4 class="font-display text-xs font-extrabold text-emerald-700 border-b border-slate-200 pb-1 paper-edit" contenteditable="true" data-edit-key="a_sec2">2. Materials &amp; Equipment Utilized</h4>
                         <ul id="accMaterialsPreview" class="space-y-0.5 text-[11px] text-slate-700 pl-2"></ul>
                       </div>
-                      <div class="space-y-1.5">
+                      <div id="accSafetyWrap" class="space-y-1.5">
                         <h4 class="font-display text-xs font-extrabold text-emerald-700 border-b border-slate-200 pb-1 paper-edit" contenteditable="true" data-edit-key="a_sec3">3. Safety &amp; Environmental Compliance</h4>
                         <ul id="accSafetyPreview" class="space-y-0.5 text-[11px] text-slate-700 pl-2"></ul>
                       </div>
@@ -962,18 +1066,18 @@ We are pleased to submit for your kind consideration and approval our quotation 
                       </table>
                     </div>
 
-                    <div class="space-y-3 text-xs">
+                    <div id="accPhotoWrap" class="space-y-3 text-xs">
                       <div class="flex items-center justify-between border-b border-slate-200 pb-1">
                         <h4 class="font-display text-xs font-extrabold text-emerald-700 paper-edit" contenteditable="true" data-edit-key="a_sec5">5. Photo Documentation</h4>
                         <span id="accPhotoLabelPreview" class="text-[11px] font-semibold text-brand-800 paper-edit" contenteditable="true" data-sync-input="bwAccPhotoLabel"></span>
                       </div>
 
-                      <div class="pdf-avoid-break space-y-1.5">
+                      <div id="accBeforeSection" class="pdf-avoid-break space-y-1.5">
                         <p class="text-[11px] font-bold text-brand-800 paper-edit" contenteditable="true" data-edit-key="a_lbl_before">Before</p>
                         <div id="accBeforeGrid" class="grid grid-cols-2 gap-2.5"></div>
                       </div>
 
-                      <div class="pdf-avoid-break space-y-1.5">
+                      <div id="accAfterSection" class="pdf-avoid-break space-y-1.5">
                         <p class="text-[11px] font-bold text-emerald-800 paper-edit" contenteditable="true" data-edit-key="a_lbl_after">After</p>
                         <div id="accAfterGrid" class="grid grid-cols-2 gap-2.5"></div>
                       </div>
@@ -1000,11 +1104,14 @@ We are pleased to submit for your kind consideration and approval our quotation 
                   <div id="doc-receipt" class="doc-view hidden space-y-3">
                     <div class="flex items-start justify-between gap-6 text-xs leading-relaxed">
                       <div class="space-y-0.5">
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="r_lbl_co">Company Name:</span> <strong class="text-slate-900 v-company paper-edit" contenteditable="true" data-sync-input="bwCompany"></strong></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="r_lbl_loc">Location:</span> <span class="text-slate-800 v-location paper-edit" contenteditable="true" data-sync-input="bwLocation"></span></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="r_lbl_attn">Attention:</span> <strong class="text-slate-900 v-attention paper-edit" contenteditable="true" data-sync-input="bwAttention"></strong></p>
+                        <p class="v-co-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="r_lbl_co">Company Name:</span> <strong class="text-slate-900 v-company paper-edit" contenteditable="true" data-sync-input="bwCompany"></strong></p>
+                        <p class="v-loc-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="r_lbl_loc">Location:</span> <span class="text-slate-800 v-location paper-edit" contenteditable="true" data-sync-input="bwLocation"></span></p>
+                        <p class="v-attn-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="r_lbl_attn">Attention:</span> <strong class="text-slate-900 v-attention paper-edit" contenteditable="true" data-sync-input="bwAttention"></strong></p>
                       </div>
-                      <p class="shrink-0 tabular-nums text-slate-700"><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="r_lbl_date">Date:</strong> <span class="v-date paper-edit" contenteditable="true" data-sync-date="bwDate"></span></p>
+                      <div class="shrink-0 text-right tabular-nums text-slate-700 space-y-0.5">
+                        <p><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="r_lbl_date">Date:</strong> <span class="v-date paper-edit" contenteditable="true" data-sync-date="bwDate"></span></p>
+                        <p class="v-ref-row hidden"><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="r_lbl_ref">Ref No.:</strong> <span class="v-refNumber paper-edit" contenteditable="true" data-sync-input="bwRefNumber"></span></p>
+                      </div>
                     </div>
 
                     <div class="text-center pt-0.5 pb-0.5">
@@ -1057,7 +1164,7 @@ We are pleased to submit for your kind consideration and approval our quotation 
                           <p class="text-[11px] text-slate-600 paper-edit" contenteditable="true" data-edit-key="r_sig_l_co">A.M Aliman Siphoning Services</p>
                         </div>
                       </div>
-                      <div>
+                      <div class="v-client-sig-wrap">
                         <p class="text-slate-600 font-semibold paper-edit" contenteditable="true" data-edit-key="r_sig_r_hdr">Paid / Conformed by:</p>
                         <div class="h-14"></div>
                         <div class="pt-2 border-t border-slate-400">
@@ -1074,11 +1181,14 @@ We are pleased to submit for your kind consideration and approval our quotation 
                   <div id="doc-certificate" class="doc-view hidden space-y-6">
                     <div class="flex items-start justify-between gap-6 text-xs leading-relaxed">
                       <div class="space-y-0.5">
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="c_lbl_co">Company Name:</span> <strong class="text-slate-900 v-company paper-edit" contenteditable="true" data-sync-input="bwCompany"></strong></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="c_lbl_loc">Location:</span> <span class="text-slate-800 v-location paper-edit" contenteditable="true" data-sync-input="bwLocation"></span></p>
-                        <p><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="c_lbl_attn">Attention:</span> <strong class="text-slate-900 v-attention paper-edit" contenteditable="true" data-sync-input="bwAttention"></strong></p>
+                        <p class="v-co-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="c_lbl_co">Company Name:</span> <strong class="text-slate-900 v-company paper-edit" contenteditable="true" data-sync-input="bwCompany"></strong></p>
+                        <p class="v-loc-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="c_lbl_loc">Location:</span> <span class="text-slate-800 v-location paper-edit" contenteditable="true" data-sync-input="bwLocation"></span></p>
+                        <p class="v-attn-row"><span class="text-slate-500 paper-edit" contenteditable="true" data-edit-key="c_lbl_attn">Attention:</span> <strong class="text-slate-900 v-attention paper-edit" contenteditable="true" data-sync-input="bwAttention"></strong></p>
                       </div>
-                      <p class="shrink-0 tabular-nums text-slate-700"><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="c_lbl_date">Date:</strong> <span class="v-date paper-edit" contenteditable="true" data-sync-date="bwDate"></span></p>
+                      <div class="shrink-0 text-right tabular-nums text-slate-700 space-y-0.5">
+                        <p><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="c_lbl_date">Date:</strong> <span class="v-date paper-edit" contenteditable="true" data-sync-date="bwDate"></span></p>
+                        <p class="v-ref-row hidden"><strong class="text-brand-800 paper-edit" contenteditable="true" data-edit-key="c_lbl_ref">Ref No.:</strong> <span class="v-refNumber paper-edit" contenteditable="true" data-sync-input="bwRefNumber"></span></p>
+                      </div>
                     </div>
 
                     <div class="text-center pt-3 pb-2 space-y-1">
@@ -1121,10 +1231,11 @@ We are pleased to submit for your kind consideration and approval our quotation 
                   </footer>
                 </div>
               </article>
+              </div>
             </div>
 
-            <!-- Bottom Quick Action Bar (Save as PDF & Print Always Accessible on Long Reports) -->
-            <div class="no-print flex flex-wrap items-center justify-between gap-2">
+            <!-- Bottom Quick Action Bar (Save as PDF & Print Always Accessible on Desktop) -->
+            <div class="no-print hidden sm:flex flex-wrap items-center justify-between gap-2">
               <span id="pdfSaveStatus" class="text-xs font-semibold text-emerald-700 opacity-0 transition-opacity"></span>
               <div class="flex items-center gap-2 ml-auto">
                 <button type="button" data-action="print" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-brand-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
@@ -1146,14 +1257,14 @@ We are pleased to submit for your kind consideration and approval our quotation 
               <h3 class="font-display text-sm font-bold text-brand-800">Saved Paperwork Archive</h3>
               <span id="archiveCountLabel" class="px-2 py-0.5 rounded-full bg-brand-800 text-white text-[11px] font-semibold tabular-nums">0</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="archiveSearchInput" type="search" placeholder="Search client or ref…" class="px-3 py-1 rounded-full border border-slate-300 bg-white text-xs focus:outline-none focus:border-brand-600">
-              <div class="flex flex-wrap gap-1">
-                <button type="button" data-archive-filter="all" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-800 text-white cursor-pointer">All</button>
-                <button type="button" data-archive-filter="Draft" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Draft</button>
-                <button type="button" data-archive-filter="Sent" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Sent</button>
-                <button type="button" data-archive-filter="Approved" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Approved</button>
-                <button type="button" data-archive-filter="Paid" class="archive-filter px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Paid</button>
+            <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
+              <input id="archiveSearchInput" type="search" placeholder="Search client or ref…" class="w-full sm:w-52 px-3 py-1.5 rounded-full border border-slate-300 bg-white text-xs">
+              <div class="flex flex-nowrap sm:flex-wrap gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" data-archive-filter="all" class="archive-filter shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-800 text-white cursor-pointer">All</button>
+                <button type="button" data-archive-filter="Draft" class="archive-filter shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Draft</button>
+                <button type="button" data-archive-filter="Sent" class="archive-filter shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Sent</button>
+                <button type="button" data-archive-filter="Approved" class="archive-filter shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Approved</button>
+                <button type="button" data-archive-filter="Paid" class="archive-filter shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">Paid</button>
               </div>
               <div class="flex items-center gap-1">
                 <button id="exportArchiveCsvBtn" type="button" class="px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-brand-800 text-[11px] font-semibold cursor-pointer">Export CSV</button>
@@ -1165,6 +1276,16 @@ We are pleased to submit for your kind consideration and approval our quotation 
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Sticky Mobile Bottom Action Bar for iPhone 13 (shown inside Billing & Paperwork tab only) -->
+  <div id="mobilePaperBar" class="no-print hidden lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3.5 pt-2.5 mobile-safe-pb shadow-[0_-6px_20px_rgba(7,24,47,0.08)]">
+    <div class="max-w-lg mx-auto grid grid-cols-4 gap-2">
+      <button id="mobileBarToggleBtn" type="button" class="h-11 rounded-full border border-slate-300 bg-white text-brand-800 text-xs font-bold cursor-pointer">Preview</button>
+      <button id="mobileBarNewBtn" type="button" class="h-11 rounded-full border border-slate-300 bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">New</button>
+      <button id="mobileBarSaveBtn" type="button" class="h-11 rounded-full bg-brand-800 text-white text-xs font-bold cursor-pointer">Save</button>
+      <button id="mobileBarPdfBtn" type="button" class="h-11 rounded-full bg-emerald-600 text-white text-xs font-bold cursor-pointer">PDF</button>
+    </div>
   </div>
 
   <!-- Accessible Quick Guide Modal -->
@@ -1182,12 +1303,12 @@ We are pleased to submit for your kind consideration and approval our quotation 
         <p>First, only <strong>ops.amalimansiphoning.com</strong> opens this page (hidden from customers). Second, Cloudflare sends a 1-time email code to your approved Gmail. Third, Google Sign-In + Firestore only allow your 3 team emails.</p>
       </div>
       <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
-        <p class="font-bold text-emerald-900">2. Smart Paste &amp; Auto-Filter (No Re-Typing)</p>
-        <p>Copy a whole client message from Messenger/Viber and paste it in the <strong>Smart Paste box</strong>—or even straight into <strong>any single text box</strong>. Labels like <em>Name:</em>, <em>Location:</em>, and chat words like <em>Good morning po</em> are removed automatically, and each detail goes into its right box.</p>
+        <p class="font-bold text-emerald-900">2. Paste Client Details (No Re-Typing)</p>
+        <p>Copy a client message from Messenger or Viber and paste it into the <strong>Paste Client Details</strong> box, or directly into any single input box. Labels like <em>Name:</em>, <em>Location:</em>, and greetings like <em>Good morning po</em> are stripped automatically.</p>
       </div>
       <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-1">
-        <p class="font-bold text-brand-800">3. Click Any Text on the Paper to Edit</p>
-        <p>Every part of your Quotation, Accomplishment Report, Receipt, and Certificate can be clicked and edited right on the paper preview—letterhead, titles, table cells, terms, and signatures—without messing up the A4 layout. Click <strong>Reset Paper Text</strong> anytime to undo custom wording.</p>
+        <p class="font-bold text-brand-800">3. Tap Any Text on the Paper to Edit</p>
+        <p>Every part of your Quotation, Accomplishment Report, Receipt, and Certificate can be edited right on the paper preview (letterhead, titles, table cells, terms, and signatures) without changing the A4 layout. Optional lines like Attention, Ref No., Warranty, and Hazardous Waste wording stay hidden unless you turn them on.</p>
       </div>
       <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1">
         <p class="font-bold text-amber-900">4. Drag &amp; Drop Shortcuts</p>
