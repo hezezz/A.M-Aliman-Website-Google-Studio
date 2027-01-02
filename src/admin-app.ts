@@ -21,7 +21,14 @@ import {
   handleFirestoreError,
   OperationType,
 } from './firebase';
-import { parseClientText, type ParsedClientDetails, type ParsedLineItem } from './paperwork-parser';
+import {
+  cleanSingleFieldPaste,
+  normalizeIsoDate,
+  parseClientText,
+  parsePesoAmount,
+  type ParsedClientDetails,
+  type ParsedLineItem,
+} from './paperwork-parser';
 
 interface BookingRecord {
   id: string;
@@ -86,6 +93,7 @@ interface PaperworkSnapshot {
   values: Record<string, string>;
   checks: Record<string, boolean>;
   quoteRows: ParsedLineItem[];
+  paperOverrides?: Record<string, string>;
 }
 
 declare global {
@@ -387,6 +395,7 @@ let paperworkList: PaperworkRecord[] = [];
 let siteSettings: SiteSettings = { ...DEFAULT_SETTINGS };
 
 let activeFilter = 'all';
+let bookingSearch = '';
 let archiveFilter = 'all';
 let archiveSearch = '';
 let activeDoc: 'quotation' | 'accomplishment' | 'receipt' | 'certificate' = 'quotation';
@@ -401,6 +410,9 @@ let pendingDeletePaperworkId = '';
 let editingNoteBookingId = '';
 let draftSaveTimer: number | undefined;
 let draftHydratedThisSession = false;
+let draggingQuoteIdx = -1;
+const defaultPaperTexts: Record<string, string> = {};
+let paperTextOverrides: Record<string, string> = {};
 
 const beforePhotos: string[] = [];
 const afterPhotos: string[] = [];
@@ -499,6 +511,7 @@ function captureSnapshot(): PaperworkSnapshot {
     values,
     checks,
     quoteRows: quoteRows.map((r) => ({ ...r })),
+    paperOverrides: { ...paperTextOverrides },
   };
 }
 
@@ -510,6 +523,8 @@ function restoreSnapshot(snap: PaperworkSnapshot): void {
     if (id in snap.checks) setCheckVal(id, snap.checks[id]);
   }
   quoteRows = snap.quoteRows.length ? snap.quoteRows.map((r) => ({ ...r })) : [{ desc: '', loc: '', qty: '1', unit: 'lot', unitDesc: '-', amount: '0' }];
+  paperTextOverrides = snap.paperOverrides && typeof snap.paperOverrides === 'object' ? { ...snap.paperOverrides } : {};
+  applyPaperTextOverrides();
   recWordsManual = false;
   renderQuoteRowsEditor();
   syncPaperwork();
@@ -633,6 +648,7 @@ function hydratePaperworkFromBooking(booking: BookingRecord, shouldSwitchTab = t
     date: /^\d{4}-\d{2}-\d{2}$/.test(booking.date) ? booking.date : getManilaTodayIso(),
     qty: '1',
     unit: 'lot',
+    dimensions: '',
     amount: '',
     paymentMethod: '',
     paymentRef: `Ticket #${booking.ticketId}`,
@@ -672,7 +688,19 @@ function renderBookings(): void {
   if (statCompleted) statCompleted.textContent = String(completed);
   if (countLabel) countLabel.textContent = String(bookingsList.length);
 
-  const filtered = activeFilter === 'all' ? bookingsList : bookingsList.filter((b) => b.status === activeFilter);
+  const bq = bookingSearch.trim().toLowerCase();
+  const filtered = bookingsList.filter((b) => {
+    if (activeFilter !== 'all' && b.status !== activeFilter) return false;
+    if (!bq) return true;
+    return (
+      b.name.toLowerCase().includes(bq) ||
+      b.phone.toLowerCase().includes(bq) ||
+      b.ticketId.toLowerCase().includes(bq) ||
+      b.address.toLowerCase().includes(bq) ||
+      b.service.toLowerCase().includes(bq) ||
+      b.notes.toLowerCase().includes(bq)
+    );
+  });
   const container = el('bookingsList');
   if (!container) return;
 
@@ -1123,12 +1151,28 @@ function renderPaperworkArchive(): void {
       setInputVal('bwProject', rec.service);
       if (rec.docDate) setInputVal('bwDate', rec.docDate);
 
+      paperTextOverrides = {};
       if (rec.fields && typeof rec.fields === 'object') {
         for (const [k, v] of Object.entries(rec.fields)) {
-          if (typeof v === 'boolean') setCheckVal(k, v);
-          else setInputVal(k, String(v));
+          if (k === 'bwPaperOverrides' && typeof v === 'string') {
+            try {
+              const parsedOv = JSON.parse(v) as Record<string, unknown>;
+              if (parsedOv && typeof parsedOv === 'object') {
+                for (const [ok, ov] of Object.entries(parsedOv)) {
+                  if (typeof ov === 'string') paperTextOverrides[ok] = ov;
+                }
+              }
+            } catch {
+              // ignore malformed override json
+            }
+          } else if (typeof v === 'boolean') {
+            setCheckVal(k, v);
+          } else {
+            setInputVal(k, String(v));
+          }
         }
       }
+      applyPaperTextOverrides();
       if (Array.isArray(rec.lineItems) && rec.lineItems.length > 0) {
         quoteRows = rec.lineItems.map((row) => ({
           desc: String(row.desc || ''),
@@ -1200,6 +1244,12 @@ async function saveCurrentPaperworkToFirestore(): Promise<void> {
   }
   for (const id of DOC_CHECKBOX_IDS) {
     fields[id] = checkVal(id);
+  }
+  if (Object.keys(paperTextOverrides).length > 0) {
+    const serialized = JSON.stringify(paperTextOverrides);
+    if (serialized.length <= 4000) {
+      fields.bwPaperOverrides = serialized;
+    }
   }
 
   const boundedLineItems = quoteRows.slice(0, 25).map((r) => ({
@@ -1318,6 +1368,54 @@ function setOfflineBanner(show: boolean, message?: string): void {
   banner.classList.toggle('hidden', !show);
 }
 
+// --- Direct Inline Paper Editing Helpers ---
+function captureDefaultPaperTexts(): void {
+  document.querySelectorAll<HTMLElement>('#paperworkSheet [data-edit-key]').forEach((node) => {
+    const key = node.getAttribute('data-edit-key');
+    if (key && !(key in defaultPaperTexts)) {
+      defaultPaperTexts[key] = node.textContent || '';
+    }
+  });
+}
+
+function updateResetPaperButton(): void {
+  const btn = el('resetPaperTextBtn');
+  if (!btn) return;
+  const count = Object.keys(paperTextOverrides).length;
+  btn.textContent = count > 0 ? `Reset Paper Text (${count})` : 'Reset Paper Text';
+  btn.className =
+    count > 0
+      ? 'px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold cursor-pointer'
+      : 'px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-semibold cursor-pointer';
+}
+
+function applyPaperTextOverrides(): void {
+  document.querySelectorAll<HTMLElement>('#paperworkSheet [data-edit-key]').forEach((node) => {
+    const key = node.getAttribute('data-edit-key');
+    if (!key) return;
+    if (node === document.activeElement) return;
+    if (key in paperTextOverrides) {
+      node.textContent = paperTextOverrides[key];
+    } else if (key in defaultPaperTexts) {
+      node.textContent = defaultPaperTexts[key];
+    }
+  });
+  updateResetPaperButton();
+}
+
+function insertPlainTextAtCursor(text: string): void {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return;
+  sel.deleteFromDocument();
+  const range = sel.getRangeAt(0);
+  const textNode = document.createTextNode(text);
+  range.insertNode(textNode);
+  range.setStartAfter(textNode);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
 // --- Paperwork Preview & Sync ---
 function renderQuoteRowsEditor(): void {
   const wrap = el('quoteRowsEditor');
@@ -1325,21 +1423,24 @@ function renderQuoteRowsEditor(): void {
   wrap.innerHTML = quoteRows
     .map((row, idx) => {
       return (
-        `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2" data-qrow="${idx}">` +
-          '<div class="flex items-center justify-between">' +
-            `<span class="text-[11px] font-bold text-brand-800">Item #${idx + 1}</span>` +
-            (quoteRows.length > 1
-              ? `<button type="button" data-qdel="${idx}" class="text-[11px] text-red-600 hover:underline font-semibold cursor-pointer">Remove</button>`
-              : '') +
+        `<div draggable="true" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-brand-500/60 transition-colors space-y-2" data-qrow="${idx}">` +
+          '<div class="flex items-center justify-between gap-2">' +
+            `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-800 cursor-grab active:cursor-grabbing" title="Drag to reorder item"><span class="text-slate-400 select-none">⋮⋮</span>Item #${idx + 1}</span>` +
+            '<div class="flex items-center gap-2">' +
+              `<button type="button" data-qdup="${idx}" class="text-[11px] text-brand-700 hover:underline font-semibold cursor-pointer">Duplicate</button>` +
+              (quoteRows.length > 1
+                ? `<button type="button" data-qdel="${idx}" class="text-[11px] text-red-600 hover:underline font-semibold cursor-pointer">Remove</button>`
+                : '') +
+            '</div>' +
           '</div>' +
-          `<input type="text" data-qfield="desc" value="${esc(row.desc)}" placeholder="Service Description" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">` +
-          `<input type="text" data-qfield="loc" value="${esc(row.loc)}" placeholder="Location / Tank" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">` +
+          `<input type="text" data-qfield="desc" value="${esc(row.desc)}" placeholder="Service Description" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">` +
+          `<input type="text" data-qfield="loc" value="${esc(row.loc)}" placeholder="Location / Tank" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">` +
           '<div class="grid grid-cols-3 gap-1.5">' +
-            `<input type="text" data-qfield="qty" value="${esc(row.qty)}" placeholder="Qty" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs tabular-nums">` +
-            `<input type="text" data-qfield="unit" value="${esc(row.unit)}" placeholder="Unit" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">` +
-            `<input type="number" step="0.01" data-qfield="amount" value="${esc(row.amount)}" placeholder="Amount ₱" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs tabular-nums">` +
+            `<input type="text" data-qfield="qty" value="${esc(row.qty)}" placeholder="Qty" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs tabular-nums">` +
+            `<input type="text" data-qfield="unit" value="${esc(row.unit)}" placeholder="Unit" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs">` +
+            `<input type="number" step="0.01" data-qfield="amount" value="${esc(row.amount)}" placeholder="Amount ₱" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs tabular-nums">` +
           '</div>' +
-          `<input type="text" data-qfield="unitDesc" value="${esc(row.unitDesc)}" placeholder="Unit Description (optional)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">` +
+          `<input type="text" data-qfield="unitDesc" value="${esc(row.unitDesc)}" placeholder="Unit Desc. (e.g. W-4m x L-5m x H-1.8m Deep)" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">` +
         '</div>'
       );
     })
@@ -1347,14 +1448,69 @@ function renderQuoteRowsEditor(): void {
 
   wrap.querySelectorAll<HTMLElement>('[data-qrow]').forEach((box) => {
     const idx = Number(box.getAttribute('data-qrow'));
+    box.addEventListener('dragstart', (ev) => {
+      if ((ev.target as HTMLElement)?.tagName === 'INPUT') {
+        ev.preventDefault();
+        return;
+      }
+      draggingQuoteIdx = idx;
+      box.classList.add('opacity-60');
+      if (ev.dataTransfer) {
+        ev.dataTransfer.effectAllowed = 'move';
+        ev.dataTransfer.setData('text/plain', String(idx));
+      }
+    });
+    box.addEventListener('dragend', () => {
+      draggingQuoteIdx = -1;
+      box.classList.remove('opacity-60');
+      wrap.querySelectorAll<HTMLElement>('[data-qrow]').forEach((elRow) => elRow.classList.remove('ring-2', 'ring-brand-500'));
+    });
+    box.addEventListener('dragover', (ev) => {
+      if (draggingQuoteIdx < 0 || draggingQuoteIdx === idx) return;
+      ev.preventDefault();
+      box.classList.add('ring-2', 'ring-brand-500');
+    });
+    box.addEventListener('dragleave', () => {
+      box.classList.remove('ring-2', 'ring-brand-500');
+    });
+    box.addEventListener('drop', (ev) => {
+      if (draggingQuoteIdx < 0 || draggingQuoteIdx === idx) return;
+      ev.preventDefault();
+      const [moved] = quoteRows.splice(draggingQuoteIdx, 1);
+      if (moved) {
+        quoteRows.splice(idx, 0, moved);
+        draggingQuoteIdx = -1;
+        renderQuoteRowsEditor();
+        syncPaperwork();
+        schedulePaperworkDraftSave();
+      }
+    });
+
     box.querySelectorAll<HTMLInputElement>('[data-qfield]').forEach((inp) => {
       inp.addEventListener('input', () => {
         const key = inp.getAttribute('data-qfield') as keyof ParsedLineItem;
         if (quoteRows[idx] && key) {
           quoteRows[idx][key] = inp.value;
           syncPaperwork();
+          schedulePaperworkDraftSave();
         }
       });
+    });
+  });
+
+  wrap.querySelectorAll<HTMLElement>('[data-qdup]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-qdup'));
+      if (quoteRows.length >= 25) {
+        showAdminBanner('Maximum of 25 quotation line items reached.', true);
+        return;
+      }
+      if (quoteRows[idx]) {
+        quoteRows.splice(idx + 1, 0, { ...quoteRows[idx] });
+        renderQuoteRowsEditor();
+        syncPaperwork();
+        schedulePaperworkDraftSave();
+      }
     });
   });
 
@@ -1365,6 +1521,7 @@ function renderQuoteRowsEditor(): void {
         quoteRows.splice(idx, 1);
         renderQuoteRowsEditor();
         syncPaperwork();
+        schedulePaperworkDraftSave();
       }
     });
   });
@@ -1460,6 +1617,7 @@ function selectDocTab(docType: 'quotation' | 'accomplishment' | 'receipt' | 'cer
 function syncPaperwork(): void {
   const setText = (cls: string, txt: string): void => {
     document.querySelectorAll<HTMLElement>('#paperworkSheet .' + cls).forEach((node) => {
+      if (node === document.activeElement) return;
       node.textContent = txt;
     });
   };
@@ -1479,10 +1637,11 @@ function syncPaperwork(): void {
   setText('v-attention', inputVal('bwAttention'));
   setText('v-project', inputVal('bwProject'));
 
-  // 1. Quotation sync
+  // 1. Quotation sync (every cell directly editable on the A4 sheet)
   let qSub = 0;
   const qBody = el('quotePreviewBody');
-  if (qBody) {
+  const activeQCell = document.activeElement?.getAttribute('data-qcell') || '';
+  if (qBody && !activeQCell) {
     qBody.innerHTML = quoteRows
       .map((row, i) => {
         const qNum = parseFloat(row.qty);
@@ -1493,34 +1652,49 @@ function syncPaperwork(): void {
         return (
           '<tr>' +
             `<td class="py-2 px-2 text-center font-semibold text-slate-600 tabular-nums border-r border-slate-200">${i + 1}</td>` +
-            `<td class="py-2 px-2 font-medium text-slate-900 border-r border-slate-200">${esc(row.desc || '-')}</td>` +
-            `<td class="py-2 px-2 text-slate-700 border-r border-slate-200">${esc(row.loc || '-')}</td>` +
-            `<td class="py-2 px-2 text-center tabular-nums border-r border-slate-200">${esc(row.qty || '-')}</td>` +
-            `<td class="py-2 px-2 text-center border-r border-slate-200">${esc(row.unit || '-')}</td>` +
-            `<td class="py-2 px-2 text-slate-600 border-r border-slate-200">${esc(row.unitDesc || '-')}</td>` +
-            `<td class="py-2 px-2 text-right tabular-nums border-r border-slate-200">${esc(phpFmt(amt))}</td>` +
-            `<td class="py-2 px-2 text-right font-semibold tabular-nums">${esc(phpFmt(lineTotal))}</td>` +
+            `<td contenteditable="true" data-qcell="${i}:desc" class="py-2 px-2 font-medium text-slate-900 border-r border-slate-200 paper-edit">${esc(row.desc || '-')}</td>` +
+            `<td contenteditable="true" data-qcell="${i}:loc" class="py-2 px-2 text-slate-700 border-r border-slate-200 paper-edit">${esc(row.loc || '-')}</td>` +
+            `<td contenteditable="true" data-qcell="${i}:qty" class="py-2 px-2 text-center tabular-nums border-r border-slate-200 paper-edit">${esc(row.qty || '-')}</td>` +
+            `<td contenteditable="true" data-qcell="${i}:unit" class="py-2 px-2 text-center border-r border-slate-200 paper-edit">${esc(row.unit || '-')}</td>` +
+            `<td contenteditable="true" data-qcell="${i}:unitDesc" class="py-2 px-2 text-slate-600 border-r border-slate-200 paper-edit">${esc(row.unitDesc || '-')}</td>` +
+            `<td contenteditable="true" data-qcell="${i}:amount" class="py-2 px-2 text-right tabular-nums border-r border-slate-200 paper-edit">${esc(phpFmt(amt))}</td>` +
+            `<td data-qtotal="${i}" class="py-2 px-2 text-right font-semibold tabular-nums">${esc(phpFmt(lineTotal))}</td>` +
           '</tr>'
         );
       })
       .join('');
+  } else {
+    quoteRows.forEach((row, i) => {
+      const qNum = parseFloat(row.qty);
+      const mult = Number.isFinite(qNum) && qNum > 0 ? qNum : 1;
+      const amt = parseFloat(row.amount) || 0;
+      const lineTotal = amt * mult;
+      qSub += lineTotal;
+      const totCell = qBody?.querySelector<HTMLElement>(`[data-qtotal="${i}"]`);
+      if (totCell) totCell.textContent = phpFmt(lineTotal);
+    });
   }
   const vatRate = parseFloat(inputVal('bwVatMode')) || 0;
   const qVat = qSub * vatRate;
   const qGrand = qSub + qVat;
   const vatLabel = el('qVatLabel');
-  if (vatLabel) vatLabel.textContent = vatRate > 0 ? '12% VAT' : 'VAT (Non-VAT)';
+  if (vatLabel && !('q_tf_vat' in paperTextOverrides) && vatLabel !== document.activeElement) {
+    vatLabel.textContent = vatRate > 0 ? '12% VAT' : 'VAT (Non-VAT)';
+  }
   setText('v-qSubtotal', phpFmt(qSub));
   setText('v-qVat', phpFmt(qVat));
   setText('v-qGrand', phpFmt(qGrand));
   const wText = inputVal('bwQuoteWarranty').trim();
   const wBox = el('qWarrantyBox');
-  if (wBox) wBox.classList.toggle('hidden', !wText);
+  if (wBox) wBox.classList.toggle('hidden', !wText && document.activeElement?.getAttribute('data-sync-input') !== 'bwQuoteWarranty');
   setText('v-qWarranty', wText);
   setText('v-qValidDays', inputVal('bwQuoteValidDays') || '30');
   setText('v-qPayTerms', inputVal('bwQuotePayTerms'));
 
-  // 2. Accomplishment Report sync
+  // 2. Accomplishment Report sync (headers & text directly editable)
+  const accHdrA = paperTextOverrides.acc_hdr_a || 'A. Siphoning of Wastewater';
+  const accHdrB = paperTextOverrides.acc_hdr_b || 'B. Manual Cleaning';
+  const accHdrC = paperTextOverrides.acc_hdr_c || 'C. Declogging Works';
   let scopeHtml = '';
   const summaryRows: Array<{ label: string; pct: number }> = [];
   if (checkVal('bwAccAOn')) {
@@ -1528,9 +1702,9 @@ function syncPaperwork(): void {
       .map((l) => `<li>&rarr; ${esc(l)}</li>`)
       .join('');
     scopeHtml +=
-      '<div class="space-y-0.5"><p class="font-bold text-brand-800">A. Siphoning of Wastewater</p>' +
-      (inputVal('bwAccATitle').trim() ? `<p class="pl-3 font-semibold text-slate-700">1. ${esc(inputVal('bwAccATitle'))}</p>` : '') +
-      `<ul class="pl-6 space-y-0.5 text-[11px] text-slate-700">${aBullets}</ul></div>`;
+      `<div class="space-y-0.5"><p class="font-bold text-brand-800 paper-edit" contenteditable="true" data-edit-key="acc_hdr_a">${esc(accHdrA)}</p>` +
+      (inputVal('bwAccATitle').trim() ? `<p class="pl-3 font-semibold text-slate-700">1. <span class="paper-edit" contenteditable="true" data-sync-input="bwAccATitle">${esc(inputVal('bwAccATitle'))}</span></p>` : '') +
+      `<ul class="pl-6 space-y-0.5 text-[11px] text-slate-700 paper-edit" contenteditable="true" data-sync-lines="bwAccALines">${aBullets}</ul></div>`;
     summaryRows.push({ label: 'Siphoning', pct: Math.max(0, Math.min(100, Number(inputVal('bwAccAStatus')) || 0)) });
   }
   if (checkVal('bwAccBOn')) {
@@ -1538,9 +1712,9 @@ function syncPaperwork(): void {
       .map((l) => `<li>&rarr; ${esc(l)}</li>`)
       .join('');
     scopeHtml +=
-      '<div class="space-y-0.5"><p class="font-bold text-brand-800">B. Manual Cleaning</p>' +
-      (inputVal('bwAccBTitle').trim() ? `<p class="pl-3 font-semibold text-slate-700">${esc(inputVal('bwAccBTitle'))}</p>` : '') +
-      `<ul class="pl-6 space-y-0.5 text-[11px] text-slate-700">${bBullets}</ul></div>`;
+      `<div class="space-y-0.5"><p class="font-bold text-brand-800 paper-edit" contenteditable="true" data-edit-key="acc_hdr_b">${esc(accHdrB)}</p>` +
+      (inputVal('bwAccBTitle').trim() ? `<p class="pl-3 font-semibold text-slate-700 paper-edit" contenteditable="true" data-sync-input="bwAccBTitle">${esc(inputVal('bwAccBTitle'))}</p>` : '') +
+      `<ul class="pl-6 space-y-0.5 text-[11px] text-slate-700 paper-edit" contenteditable="true" data-sync-lines="bwAccBLines">${bBullets}</ul></div>`;
     summaryRows.push({ label: 'Manual Cleaning', pct: Math.max(0, Math.min(100, Number(inputVal('bwAccBStatus')) || 0)) });
   }
   if (checkVal('bwAccCOn')) {
@@ -1548,20 +1722,33 @@ function syncPaperwork(): void {
       .map((l, idx) => `<li>${idx + 2}. ${esc(l)}</li>`)
       .join('');
     scopeHtml +=
-      '<div class="space-y-0.5"><p class="font-bold text-brand-800">C. Declogging Works</p>' +
-      `<p class="pl-3 font-semibold text-slate-700">1. Declogging of: <span class="font-normal">${esc(inputVal('bwAccCArea'))}</span></p>` +
-      `<ul class="pl-3 space-y-0.5 text-[11px] text-slate-700">${cBullets}</ul></div>`;
+      `<div class="space-y-0.5"><p class="font-bold text-brand-800 paper-edit" contenteditable="true" data-edit-key="acc_hdr_c">${esc(accHdrC)}</p>` +
+      `<p class="pl-3 font-semibold text-slate-700">1. Declogging of: <span class="font-normal paper-edit" contenteditable="true" data-sync-input="bwAccCArea">${esc(inputVal('bwAccCArea'))}</span></p>` +
+      `<ul class="pl-3 space-y-0.5 text-[11px] text-slate-700 paper-edit" contenteditable="true" data-sync-lines="bwAccCLines">${cBullets}</ul></div>`;
     summaryRows.push({ label: 'Declogging Works', pct: Math.max(0, Math.min(100, Number(inputVal('bwAccCStatus')) || 0)) });
   }
 
   const accScope = el('accScopePreview');
-  if (accScope) accScope.innerHTML = scopeHtml || '<p class="text-slate-400 italic">Enable at least one scope item on the left.</p>';
+  const activeInAcc = Boolean(document.activeElement && accScope?.contains(document.activeElement));
+  if (accScope && !activeInAcc) {
+    accScope.innerHTML = scopeHtml || '<p class="text-slate-400 italic">Enable at least one scope item on the left.</p>';
+  }
 
   const accMat = el('accMaterialsPreview');
-  if (accMat) accMat.innerHTML = linesToBullets(inputVal('bwAccMaterials')).map((l) => `<li>&rarr; ${esc(l)}</li>`).join('');
+  if (accMat && accMat !== document.activeElement && !accMat.contains(document.activeElement)) {
+    accMat.setAttribute('contenteditable', 'true');
+    accMat.setAttribute('data-sync-lines', 'bwAccMaterials');
+    accMat.classList.add('paper-edit');
+    accMat.innerHTML = linesToBullets(inputVal('bwAccMaterials')).map((l) => `<li>&rarr; ${esc(l)}</li>`).join('');
+  }
 
   const accSaf = el('accSafetyPreview');
-  if (accSaf) accSaf.innerHTML = linesToBullets(inputVal('bwAccSafety')).map((l) => `<li>&rarr; ${esc(l)}</li>`).join('');
+  if (accSaf && accSaf !== document.activeElement && !accSaf.contains(document.activeElement)) {
+    accSaf.setAttribute('contenteditable', 'true');
+    accSaf.setAttribute('data-sync-lines', 'bwAccSafety');
+    accSaf.classList.add('paper-edit');
+    accSaf.innerHTML = linesToBullets(inputVal('bwAccSafety')).map((l) => `<li>&rarr; ${esc(l)}</li>`).join('');
+  }
 
   const accSum = el('accSummaryBody');
   if (accSum) {
@@ -1574,16 +1761,18 @@ function syncPaperwork(): void {
   if (overallEl) overallEl.textContent = `${overall}%`;
 
   const photoLbl = el('accPhotoLabelPreview');
-  if (photoLbl) photoLbl.textContent = inputVal('bwAccPhotoLabel').trim() || inputVal('bwCompany');
-  renderAutoPhotoGrid(beforePhotos, 'accBeforeGrid', 'Upload Before photos in the left panel — they will auto-arrange here.');
-  renderAutoPhotoGrid(afterPhotos, 'accAfterGrid', 'Upload After photos in the left panel — they will auto-arrange here.');
+  if (photoLbl && photoLbl !== document.activeElement) {
+    photoLbl.textContent = inputVal('bwAccPhotoLabel').trim() || inputVal('bwCompany');
+  }
+  renderAutoPhotoGrid(beforePhotos, 'accBeforeGrid', 'Drop or upload Before photos in the left panel — they will auto-arrange here.');
+  renderAutoPhotoGrid(afterPhotos, 'accAfterGrid', 'Drop or upload After photos in the left panel — they will auto-arrange here.');
 
   // 3. Acknowledgement Receipt sync
   const recAmt = parseFloat(inputVal('bwRecAmount')) || 0;
   const recQuoted = parseFloat(inputVal('bwRecQuoted')) || 0;
   const recBal = Math.max(0, recQuoted - recAmt);
   const wordsInp = el<HTMLInputElement>('bwRecWords');
-  if (!recWordsManual && wordsInp) {
+  if (!recWordsManual && wordsInp && document.activeElement?.getAttribute('data-sync-input') !== 'bwRecWords') {
     wordsInp.value = numberToPesosWords(recAmt);
   }
   setText('v-recRep', inputVal('bwRecRep').trim() || inputVal('bwAttention'));
@@ -1648,6 +1837,7 @@ function renderCertificateBody(): void {
   const { company, location, service, dateStr, qty } = getCertBodyParts();
 
   targets.forEach((node) => {
+    if (node === document.activeElement) return;
     if (custom) {
       node.textContent = custom;
       return;
@@ -1726,6 +1916,9 @@ function triggerPdfDownload(btn: HTMLButtonElement | null): void {
   if (btn) btn.disabled = true;
   if (labelSpan) labelSpan.textContent = 'Saving…';
 
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
   window.scrollTo(0, 0);
   sheet.classList.add('pdf-export-mode');
 
@@ -1999,6 +2192,24 @@ function bindEvents(): void {
     });
   });
 
+  // Quick Guide Help Modal
+  const helpModal = el<HTMLDialogElement>('adminHelpModal');
+  el('openHelpModalBtn')?.addEventListener('click', () => {
+    helpModal?.showModal();
+  });
+  el('closeHelpModalBtn')?.addEventListener('click', () => {
+    helpModal?.close();
+  });
+  helpModal?.addEventListener('click', (ev) => {
+    if (ev.target === helpModal) helpModal.close();
+  });
+
+  // Bookings live search
+  el<HTMLInputElement>('bookingSearchInput')?.addEventListener('input', (e) => {
+    bookingSearch = (e.target as HTMLInputElement).value;
+    renderBookings();
+  });
+
   // Booking filter pills
   document.querySelectorAll<HTMLElement>('.booking-filter').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2006,8 +2217,8 @@ function bindEvents(): void {
       document.querySelectorAll<HTMLElement>('.booking-filter').forEach((b) => {
         const active = b === btn;
         b.className = active
-          ? 'booking-filter px-3 py-1 rounded-full text-xs font-semibold bg-brand-800 text-white cursor-pointer'
-          : 'booking-filter px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer';
+          ? 'booking-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-800 text-white cursor-pointer'
+          : 'booking-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-brand-500 cursor-pointer';
       });
       renderBookings();
     });
@@ -2081,6 +2292,51 @@ function bindEvents(): void {
     }
   });
 
+  // Past Work Photo drag-and-drop & preview
+  const pwPhotoInp = el<HTMLInputElement>('pwPhoto');
+  const pwPhotoPreview = el<HTMLImageElement>('pwPhotoPreview');
+  const pwDropZone = el('pwPhotoDropZone');
+  const previewPastWorkFile = (file: File | undefined): void => {
+    if (!file || !pwPhotoPreview) return;
+    if (!ALLOWED_IMAGE_MIMES.has(file.type)) {
+      showAdminBanner('Please choose a JPG, PNG, WebP, or GIF image.', true);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (typeof ev.target?.result === 'string') {
+        pwPhotoPreview.src = ev.target.result;
+        pwPhotoPreview.classList.remove('hidden');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+  pwPhotoInp?.addEventListener('change', () => {
+    previewPastWorkFile(pwPhotoInp.files?.[0]);
+  });
+  if (pwDropZone) {
+    pwDropZone.addEventListener('dragover', (ev) => {
+      ev.preventDefault();
+      pwDropZone.classList.add('border-emerald-500', 'bg-emerald-50/70');
+    });
+    pwDropZone.addEventListener('dragleave', () => {
+      pwDropZone.classList.remove('border-emerald-500', 'bg-emerald-50/70');
+    });
+    pwDropZone.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      pwDropZone.classList.remove('border-emerald-500', 'bg-emerald-50/70');
+      const file = ev.dataTransfer?.files?.[0];
+      if (file) {
+        if (pwPhotoInp && typeof DataTransfer !== 'undefined') {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          pwPhotoInp.files = dt.files;
+        }
+        previewPastWorkFile(file);
+      }
+    });
+  }
+
   // Past Work Form
   el<HTMLFormElement>('pastWorkForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -2102,6 +2358,10 @@ function bindEvents(): void {
         updatedAt: serverTimestamp(),
       });
       el<HTMLFormElement>('pastWorkForm')?.reset();
+      if (pwPhotoPreview) {
+        pwPhotoPreview.src = '';
+        pwPhotoPreview.classList.add('hidden');
+      }
       const msg = el('pwSavedMsg');
       if (msg) {
         msg.classList.remove('hidden');
@@ -2234,6 +2494,19 @@ function bindEvents(): void {
         }
       }
 
+      const droppedFile = ev.dataTransfer.files?.[0];
+      if (droppedFile && /\.(txt|csv|tsv|md)$/i.test(droppedFile.name) && droppedFile.size <= 512 * 1024) {
+        droppedFile.text().then((content) => {
+          if (content.trim()) {
+            if (pasteInput) pasteInput.value = content;
+            runSmartAutofill(content, `Dropped ${droppedFile.name}`);
+          }
+        }).catch(() => {
+          showAdminBanner('Could not read dropped text file.', true);
+        });
+        return;
+      }
+
       const plainText = ev.dataTransfer.getData('text/plain');
       if (plainText && plainText.trim()) {
         if (pasteInput) pasteInput.value = plainText;
@@ -2241,6 +2514,231 @@ function bindEvents(): void {
       }
     });
   }
+
+  // Clear Client Fields button
+  el('clearClientFieldsBtn')?.addEventListener('click', () => {
+    lastUndoSnapshot = captureSnapshot();
+    setInputVal('bwCompany', '');
+    setInputVal('bwAttention', '');
+    setInputVal('bwLocation', '');
+    setInputVal('bwProject', '');
+    setInputVal('bwRecRep', '');
+    activeBookingId = '';
+    activeClientPhone = '';
+    activeClientEmail = '';
+    el('undoAutofillBtn')?.classList.remove('hidden');
+    syncPaperwork();
+    schedulePaperworkDraftSave();
+    el<HTMLInputElement>('bwCompany')?.focus();
+  });
+
+  // Smart Auto-Filter Paste on ANY individual Paperwork or Manual Booking input
+  const handleSmartInputPaste = (ev: ClipboardEvent, target: HTMLInputElement | HTMLTextAreaElement, scope: 'paperwork' | 'booking'): void => {
+    const pasted = ev.clipboardData?.getData('text/plain') || '';
+    if (!pasted.trim()) return;
+    const qField = target.getAttribute('data-qfield');
+    const fieldKey = qField ? `qfield-${qField}` : target.id || '';
+    // Do not auto-route multi-field paste when editing multi-line scope/clause textareas
+    const allowMulti =
+      scope === 'paperwork'
+        ? !['bwAccALines', 'bwAccBLines', 'bwAccCLines', 'bwAccMaterials', 'bwAccSafety', 'bwCertBody', 'bwCertPurpose'].includes(fieldKey)
+        : true;
+    const res = cleanSingleFieldPaste(fieldKey, pasted, allowMulti);
+
+    if (res.mode === 'multi') {
+      ev.preventDefault();
+      if (scope === 'paperwork') {
+        applyParsedDetailsToPaperwork(res.parsed, 'Auto-Filtered Paste');
+      } else {
+        if (res.parsed.company || res.parsed.attention) setInputVal('mbName', res.parsed.company || res.parsed.attention);
+        if (res.parsed.phone) setInputVal('mbPhone', res.parsed.phone);
+        if (res.parsed.email) setInputVal('mbEmail', res.parsed.email);
+        if (res.parsed.service || res.parsed.project) setInputVal('mbService', res.parsed.service || res.parsed.project);
+        if (res.parsed.location) setInputVal('mbAddress', res.parsed.location);
+        if (res.parsed.date) setInputVal('mbDate', res.parsed.date);
+        showAdminBanner(`Auto-filled booking fields: ${res.parsed.filledFields.join(', ')}`);
+      }
+      return;
+    }
+
+    if (res.cleaned && res.value !== pasted) {
+      ev.preventDefault();
+      target.value = res.value;
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      if (target.id) flashAutofilledInputs([target.id]);
+      const statusEl = el('smartPasteStatus');
+      if (scope === 'paperwork' && statusEl) {
+        statusEl.textContent = `Auto-filtered label/extra words → "${res.value.slice(0, 60)}"`;
+        statusEl.className = 'text-xs font-semibold text-emerald-700';
+        statusEl.classList.remove('hidden');
+      }
+    }
+  };
+
+  el('panel-billing')?.addEventListener('paste', (ev) => {
+    const target = ev.target as HTMLElement | null;
+    if (!target || target.id === 'smartPasteInput' || target.id === 'archiveSearchInput') return;
+    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && (target.classList.contains('bw-input') || target.hasAttribute('data-qfield'))) {
+      handleSmartInputPaste(ev, target, 'paperwork');
+    }
+  });
+
+  el('manualBookingForm')?.addEventListener('paste', (ev) => {
+    const target = ev.target as HTMLElement | null;
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+      handleSmartInputPaste(ev, target, 'booking');
+    }
+  });
+
+  // Direct Inline Paper Editing on #paperworkSheet (plain text only, zero XSS)
+  const sheet = el('paperworkSheet');
+  if (sheet) {
+    sheet.addEventListener('paste', (ev) => {
+      const target = (ev.target as HTMLElement | null)?.closest<HTMLElement>('.paper-edit');
+      if (!target) return;
+      ev.preventDefault();
+      const raw = ev.clipboardData?.getData('text/plain') || '';
+      if (!raw) return;
+      const syncId = target.getAttribute('data-sync-input') || target.getAttribute('data-sync-date') || target.getAttribute('data-sync-number') || '';
+      const qCell = target.getAttribute('data-qcell');
+      const fieldKey = qCell ? `qfield-${qCell.split(':')[1]}` : syncId;
+      if (fieldKey) {
+        const res = cleanSingleFieldPaste(fieldKey, raw, false);
+        const textToInsert = res.mode === 'single' ? res.value : raw;
+        insertPlainTextAtCursor(textToInsert);
+      } else {
+        insertPlainTextAtCursor(raw);
+      }
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    sheet.addEventListener('keydown', (ev) => {
+      const target = (ev.target as HTMLElement | null)?.closest<HTMLElement>('.paper-edit');
+      if (!target) return;
+      // Enter commits single-line inline fields instead of inserting stray <div> breaks
+      const allowNewline =
+        target.getAttribute('data-edit-key') === 'q_intro' ||
+        target.getAttribute('data-sync-input') === 'bwCertBody' ||
+        target.hasAttribute('data-sync-lines');
+      if (ev.key === 'Enter' && !allowNewline) {
+        ev.preventDefault();
+        target.blur();
+      }
+    });
+
+    sheet.addEventListener('input', (ev) => {
+      const target = (ev.target as HTMLElement | null)?.closest<HTMLElement>('.paper-edit');
+      if (!target) return;
+      const editKey = target.getAttribute('data-edit-key');
+      if (editKey) {
+        const text = target.textContent || '';
+        if (editKey in defaultPaperTexts && text === defaultPaperTexts[editKey]) {
+          delete paperTextOverrides[editKey];
+        } else {
+          paperTextOverrides[editKey] = text;
+        }
+        updateResetPaperButton();
+        schedulePaperworkDraftSave();
+        return;
+      }
+
+      const syncId = target.getAttribute('data-sync-input');
+      if (syncId) {
+        const text = (target.innerText || target.textContent || '').replace(/\r/g, '');
+        if (syncId === 'bwRecWords') recWordsManual = text.trim().length > 0;
+        setInputVal(syncId, text);
+        syncPaperwork();
+        schedulePaperworkDraftSave();
+        return;
+      }
+
+      const syncLinesId = target.getAttribute('data-sync-lines');
+      if (syncLinesId) {
+        const cleanedLines = (target.innerText || target.textContent || '')
+          .split(/\r?\n/)
+          .map((l) => l.replace(/^\s*(?:→|->|\d+\.)\s*/, '').trim())
+          .filter(Boolean)
+          .join('\n');
+        setInputVal(syncLinesId, cleanedLines);
+        schedulePaperworkDraftSave();
+        return;
+      }
+
+      const qCell = target.getAttribute('data-qcell');
+      if (qCell) {
+        const [idxStr, field] = qCell.split(':');
+        const idx = Number(idxStr);
+        const key = field as keyof ParsedLineItem;
+        if (quoteRows[idx] && key) {
+          const raw = (target.textContent || '').trim();
+          quoteRows[idx][key] = key === 'amount' ? parsePesoAmount(raw) || raw.replace(/[^0-9.]/g, '') || '0' : raw;
+          const editorInp = document.querySelector<HTMLInputElement>(`#quoteRowsEditor [data-qrow="${idx}"] [data-qfield="${key}"]`);
+          if (editorInp) editorInp.value = quoteRows[idx][key];
+          syncPaperwork();
+          schedulePaperworkDraftSave();
+        }
+      }
+    });
+
+    sheet.addEventListener(
+      'blur',
+      (ev) => {
+        const target = (ev.target as HTMLElement | null)?.closest<HTMLElement>('.paper-edit');
+        if (!target) return;
+
+        const syncDateId = target.getAttribute('data-sync-date');
+        if (syncDateId) {
+          const iso = normalizeIsoDate(target.textContent || '');
+          if (iso) {
+            setInputVal(syncDateId, iso);
+            syncPaperwork();
+            schedulePaperworkDraftSave();
+          }
+          return;
+        }
+
+        const syncNumId = target.getAttribute('data-sync-number');
+        if (syncNumId) {
+          const parsedAmt = parsePesoAmount(target.textContent || '');
+          if (parsedAmt) {
+            setInputVal(syncNumId, parsedAmt);
+            if (syncNumId === 'bwRecAmount') recWordsManual = false;
+            syncPaperwork();
+            schedulePaperworkDraftSave();
+          }
+          return;
+        }
+
+        if (target.hasAttribute('data-qcell') || target.hasAttribute('data-sync-lines')) {
+          syncPaperwork();
+        }
+      },
+      true
+    );
+  }
+
+  el('toggleEditGuidesBtn')?.addEventListener('click', (ev) => {
+    const btn = ev.currentTarget as HTMLButtonElement;
+    const isOn = el('paperworkSheet')?.classList.toggle('show-edit-guides') ?? false;
+    btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    btn.textContent = isOn ? 'Hide Editable Spots' : 'Show Editable Spots';
+    btn.className = isOn
+      ? 'px-2.5 py-1 rounded-full bg-brand-800 text-white text-[11px] font-semibold cursor-pointer'
+      : 'px-2.5 py-1 rounded-full border border-sky-300 bg-white hover:bg-sky-100 text-brand-800 text-[11px] font-semibold cursor-pointer';
+  });
+
+  el('resetPaperTextBtn')?.addEventListener('click', () => {
+    paperTextOverrides = {};
+    applyPaperTextOverrides();
+    syncPaperwork();
+    schedulePaperworkDraftSave();
+    showAdminBanner('Restored all paper headings, labels, and terms to defaults.');
+  });
+
+  el('bwVatMode')?.addEventListener('change', () => {
+    delete paperTextOverrides.q_tf_vat;
+    updateResetPaperButton();
+  });
 
   // Save to Firestore Archive & Archive filters
   el('savePaperworkRecordBtn')?.addEventListener('click', () => {
@@ -2357,52 +2855,70 @@ function bindEvents(): void {
     syncPaperwork();
   });
 
-  const bindMultiPhotoInput = (inputId: string, targetArr: string[], thumbId: string, type: 'before' | 'after'): void => {
-    const inp = el<HTMLInputElement>(inputId);
-    if (!inp) return;
-    inp.addEventListener('change', async () => {
-      const files = Array.from(inp.files || []);
-      inp.value = '';
-      if (!files.length) return;
+  const processMultiPhotoFiles = async (files: File[], targetArr: string[], thumbId: string, type: 'before' | 'after'): Promise<void> => {
+    if (!files.length) return;
+    const availableSlots = Math.max(0, MAX_PHOTOS_PER_SECTION - targetArr.length);
+    if (availableSlots === 0) {
+      showAdminBanner(`Maximum of ${MAX_PHOTOS_PER_SECTION} ${type} photos reached. Clear or remove one first.`, true);
+      return;
+    }
 
-      const availableSlots = Math.max(0, MAX_PHOTOS_PER_SECTION - targetArr.length);
-      if (availableSlots === 0) {
-        showAdminBanner(`Maximum of ${MAX_PHOTOS_PER_SECTION} ${type} photos reached. Clear or remove one first.`, true);
-        return;
+    const batch = files.slice(0, availableSlots);
+    let added = 0;
+    let heicCount = 0;
+    let rejectedCount = 0;
+
+    for (const file of batch) {
+      try {
+        const compressed = await compressImageFile(file);
+        targetArr.push(compressed);
+        added++;
+      } catch (err) {
+        const code = err instanceof Error ? err.message : '';
+        if (code === 'HEIC_UNSUPPORTED') heicCount++;
+        else rejectedCount++;
       }
+    }
 
-      const batch = files.slice(0, availableSlots);
-      let added = 0;
-      let heicCount = 0;
-      let rejectedCount = 0;
+    renderPhotoThumbs(targetArr, thumbId, type);
+    syncPaperwork();
 
-      for (const file of batch) {
-        try {
-          const compressed = await compressImageFile(file);
-          targetArr.push(compressed);
-          added++;
-        } catch (err) {
-          const code = err instanceof Error ? err.message : '';
-          if (code === 'HEIC_UNSUPPORTED') heicCount++;
-          else rejectedCount++;
-        }
-      }
-
-      renderPhotoThumbs(targetArr, thumbId, type);
-      syncPaperwork();
-
-      if (heicCount > 0) {
-        showAdminBanner('iPhone HEIC photo skipped — please upload JPG/PNG (or set iPhone Camera > Formats to Most Compatible).', true);
-      } else if (rejectedCount > 0) {
-        showAdminBanner(`Added ${added} photo(s); ${rejectedCount} skipped (only JPG, PNG, WebP, or GIF under 15 MB allowed).`, true);
-      } else if (files.length > availableSlots) {
-        showAdminBanner(`Added ${added} photo(s) (limit is ${MAX_PHOTOS_PER_SECTION} per section).`);
-      }
-    });
+    if (heicCount > 0) {
+      showAdminBanner('iPhone HEIC photo skipped — please upload JPG/PNG (or set iPhone Camera > Formats to Most Compatible).', true);
+    } else if (rejectedCount > 0) {
+      showAdminBanner(`Added ${added} photo(s); ${rejectedCount} skipped (only JPG, PNG, WebP, or GIF under 15 MB allowed).`, true);
+    } else if (files.length > availableSlots) {
+      showAdminBanner(`Added ${added} photo(s) (limit is ${MAX_PHOTOS_PER_SECTION} per section).`);
+    }
   };
 
-  bindMultiPhotoInput('bwBeforeInput', beforePhotos, 'beforeThumbs', 'before');
-  bindMultiPhotoInput('bwAfterInput', afterPhotos, 'afterThumbs', 'after');
+  const bindMultiPhotoInput = (inputId: string, dropZoneId: string, targetArr: string[], thumbId: string, type: 'before' | 'after'): void => {
+    const inp = el<HTMLInputElement>(inputId);
+    inp?.addEventListener('change', async () => {
+      const files = Array.from(inp.files || []);
+      inp.value = '';
+      await processMultiPhotoFiles(files, targetArr, thumbId, type);
+    });
+    const dz = el(dropZoneId);
+    if (dz) {
+      dz.addEventListener('dragover', (ev) => {
+        ev.preventDefault();
+        dz.classList.add('ring-2', 'ring-brand-500');
+      });
+      dz.addEventListener('dragleave', () => {
+        dz.classList.remove('ring-2', 'ring-brand-500');
+      });
+      dz.addEventListener('drop', async (ev) => {
+        ev.preventDefault();
+        dz.classList.remove('ring-2', 'ring-brand-500');
+        const files = Array.from(ev.dataTransfer?.files || []);
+        await processMultiPhotoFiles(files, targetArr, thumbId, type);
+      });
+    }
+  };
+
+  bindMultiPhotoInput('bwBeforeInput', 'beforeDropZone', beforePhotos, 'beforeThumbs', 'before');
+  bindMultiPhotoInput('bwAfterInput', 'afterDropZone', afterPhotos, 'afterThumbs', 'after');
 
   el('clearBeforeBtn')?.addEventListener('click', () => {
     beforePhotos.length = 0;
@@ -2505,11 +3021,13 @@ function bindEvents(): void {
 
 // --- Bootstrap ---
 function init(): void {
+  captureDefaultPaperTexts();
   bindEvents();
   renderQuoteRowsEditor();
   renderPhotoThumbs(beforePhotos, 'beforeThumbs', 'before');
   renderPhotoThumbs(afterPhotos, 'afterThumbs', 'after');
   syncPaperwork();
+  updateResetPaperButton();
 
   onAuthStateChanged(auth, async (user) => {
     if (!user) {

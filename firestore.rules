@@ -118,7 +118,7 @@ service cloud.firestore {
         isOptionalString(data, 'docDate', 32) &&
         data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000000 &&
         isOptionalString(data, 'bookingId', 128) &&
-        (!('fields' in data) || (data.fields is map && data.fields.size() <= 40)) &&
+        (!('fields' in data) || (data.fields is map && data.fields.size() <= 50)) &&
         isValidLineItems(data) &&
         data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
         data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 120 &&
